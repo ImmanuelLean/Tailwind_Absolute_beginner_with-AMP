@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 22 · Stacking Variants Correctly</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-cyan-400">Lesson 22 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-cyan-400 font-semibold">Level 5 · Advanced Variants & Selectors</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Combining & Stacking Variants Correctly</h1>
+        <p class="text-lg text-slate-400 mb-10">Turn responsive conditions, themes, relationships, attributes, and interaction states into precise rules you can still reason about.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. A stack is a logical intersection</h2>
+            <p class="mb-4">Each prefix adds a condition. The utility applies only when <strong class="text-white">every</strong> variant in that class matches.</p>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5 mb-4 md:hover:border-cyan-400 md:hover:bg-cyan-500/10 transition">
+                <code class="text-cyan-300">md:hover:border-cyan-400</code>
+                <p class="mt-1 text-sm text-slate-400">This changes only when the viewport is at least <code>md</code> <em>and</em> this panel is hovered.</p>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">md:hover:bg-cyan-500
+│  │     └─ utility
+│  └─────── element must be hovered
+└────────── viewport must be at least md</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Read stacked variants from left to right as a path toward the utility.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Stacked classes mean AND; separate classes are independent</h2>
+            <div class="grid sm:grid-cols-2 gap-3 mb-4">
+                <div class="rounded-lg border border-slate-800 bg-slate-900 p-4"><code class="text-cyan-300">md:hover:bg-cyan-500</code><p class="mt-2 text-sm text-slate-400"><strong class="text-white">AND:</strong> medium viewport and hover must both match.</p></div>
+                <div class="rounded-lg border border-slate-800 bg-slate-900 p-4"><code class="text-cyan-300">md:bg-cyan-500 hover:bg-cyan-500</code><p class="mt-2 text-sm text-slate-400"><strong class="text-white">Independent:</strong> either condition can apply its own rule.</p></div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;!-- Only hovered on md and above --&gt;
+&lt;button class="md:hover:bg-cyan-500"&gt;...&lt;/button&gt;
+
+&lt;!-- Cyan on md and above; also cyan on hover at any width --&gt;
+&lt;button class="md:bg-cyan-500 hover:bg-cyan-500"&gt;...&lt;/button&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Layer from broad context to specific state</h2>
+            <p class="mb-4">For most classes, a consistent reading order makes complex rules easier to review:</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800 mb-4">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Layer</th><th class="p-3">Examples</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">1. Environment</td><td class="p-3"><code>supports-*</code>, theme, motion</td></tr><tr><td class="p-3">2. Responsive context</td><td class="p-3"><code>md:</code>, <code>@lg:</code></td></tr><tr><td class="p-3">3. Relationship or attribute</td><td class="p-3"><code>group-hover:</code>, <code>aria-expanded:</code></td></tr><tr><td class="p-3">4. Element state</td><td class="p-3"><code>hover:</code>, <code>focus-visible:</code></td></tr><tr><td class="p-3">5. Utility</td><td class="p-3"><code>bg-cyan-500</code></td></tr></tbody>
+                </table>
+            </div>
+            <div data-theme="midnight" class="rounded-xl border border-slate-800 bg-slate-900 p-5 transition theme-midnight:md:hover:border-indigo-400 theme-midnight:md:hover:bg-indigo-950">
+                <code class="text-indigo-300">theme-midnight:md:hover:bg-indigo-950</code>
+                <p class="mt-1 text-sm text-slate-400">Theme boundary + medium viewport + hover.</p>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">This is a readability convention, not permission to reorder blindly. Selector-producing variants can change meaning when moved.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. In Tailwind v4, selector order can change the target</h2>
+            <p class="mb-4">Tailwind v4 applies stacked variants from left to right, in CSS-like order. This matters most with <code class="text-cyan-400">*:</code>, <code>**:</code>, and arbitrary selector variants.</p>
+            <div class="grid sm:grid-cols-2 gap-3 mb-4">
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4">
+                    <p class="mb-3 text-sm text-cyan-300"><code>*:first:bg-cyan-500</code></p>
+                    <ul class="*:rounded *:p-2 *:first:bg-cyan-500 *:first:text-slate-950"><li>First child</li><li>Second child</li><li>Third child</li></ul>
+                </div>
+                <div class="first:*:bg-cyan-500 first:*:text-slate-950 rounded-xl border border-slate-800 bg-slate-900 p-4">
+                    <p class="mb-3 text-sm"><code>first:*:bg-cyan-500</code></p>
+                    <p class="rounded p-2">All direct children change only if the parent itself is the first child.</p>
+                </div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">/* Select direct children, then select the first one */
+*:first:bg-cyan-500
+
+/* Test whether this element is first, then select all direct children */
+first:*:bg-cyan-500</code></pre>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Migrating from Tailwind v3?</strong> v3 applied stacked variants right to left. Reverse stacks involving child selectors or similar selector modifiers when their v4 behavior differs.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Combine relationships with local state</h2>
+            <p class="mb-4">A relationship variant and an element-state variant can require two interactions at once.</p>
+            <div class="group/card rounded-xl border border-slate-800 bg-slate-900 p-5 hover:border-cyan-500/50 mb-4">
+                <h3 class="font-bold text-white">Account security</h3>
+                <p class="text-sm text-slate-400">Hover the card, then focus the button.</p>
+                <button class="mt-4 rounded-lg bg-slate-800 px-4 py-2 text-slate-300 outline-none transition group-hover/card:focus-visible:bg-cyan-500 group-hover/card:focus-visible:text-slate-950 group-hover/card:focus-visible:ring-2 group-hover/card:focus-visible:ring-cyan-300">Review settings</button>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="group/card"&gt;
+  &lt;button class="group-hover/card:focus-visible:bg-cyan-500"&gt;
+    Review settings
+  &lt;/button&gt;
+&lt;/article&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">If either hover or focus should be sufficient, use two separate classes: <code>group-hover/card:bg-cyan-500 focus-visible:bg-cyan-500</code>.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Base styles are still the fallback</h2>
+            <p class="mb-4">Variants add conditional layers; they should not replace a usable default. Start with the smallest reliable state and enhance it.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;button class="
+  bg-slate-800 text-white
+  hover:bg-slate-700
+  md:px-6
+  aria-expanded:bg-cyan-500
+  aria-expanded:text-slate-950
+  motion-safe:hover:scale-105
+"&gt;Menu&lt;/button&gt;</code></pre>
+            <ul class="mt-4 space-y-2 text-sm text-slate-300"><li><strong class="text-white">Base:</strong> readable and usable everywhere.</li><li><strong class="text-white">Responsive:</strong> changes only what more space justifies.</li><li><strong class="text-white">State:</strong> communicates interaction or application state.</li><li><strong class="text-white">Preference:</strong> respects conditions such as reduced motion.</li></ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. Class-string order does not resolve conflicts</h2>
+            <p class="mb-4">Tailwind's generated stylesheet controls precedence—not the order classes appear in HTML. Do not keep contradictory utilities and try to fix them by moving text around.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;!-- ❌ Contradictory: class order is not a reliable tie-breaker --&gt;
+&lt;button class="hover:bg-cyan-500 hover:bg-rose-500"&gt;...&lt;/button&gt;
+
+&lt;!-- ✅ Give each value a distinct condition --&gt;
+&lt;button class="hover:bg-cyan-500 active:bg-rose-500"&gt;...&lt;/button&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">When a style appears not to work, inspect the generated selector and computed styles before adding <code>!</code> or duplicating utilities.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">8. Debug one condition at a time</h2>
+            <ol class="space-y-3 text-slate-300">
+                <li class="flex gap-3"><span class="font-bold text-cyan-400">1.</span><span>Confirm the base utility works without variants.</span></li>
+                <li class="flex gap-3"><span class="font-bold text-cyan-400">2.</span><span>Add one variant and verify its state or relationship.</span></li>
+                <li class="flex gap-3"><span class="font-bold text-cyan-400">3.</span><span>Add the next condition and test the intersection.</span></li>
+                <li class="flex gap-3"><span class="font-bold text-cyan-400">4.</span><span>Check marker placement, attribute values, viewport/container size, and DOM order.</span></li>
+                <li class="flex gap-3"><span class="font-bold text-cyan-400">5.</span><span>Inspect the browser's matched selector and overridden declaration.</span></li>
+            </ol>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-cyan-500/10 border border-cyan-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-cyan-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Build a responsive navigation link that:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Has a usable base style and a visible <code>focus-visible</code> ring.</li>
+                    <li>Uses a named <code>group/link</code>.</li>
+                    <li>Moves its arrow only when the link is hovered at <code>md</code> or above.</li>
+                    <li>Changes the label color when either hovered or focused.</li>
+                    <li>Disables motion when the user prefers reduced motion.</li>
+                </ol>
+                <details class="mt-6 border border-cyan-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-cyan-300 group-open:border-b group-open:border-cyan-500/30">View solution</summary>
+                    <div class="p-4">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;a href="/reports" class="group/link flex items-center justify-between
+  rounded-xl border border-slate-700 bg-slate-900 p-4 outline-none
+  hover:border-cyan-500 focus-visible:ring-2 focus-visible:ring-cyan-400"&gt;
+
+  &lt;span class="font-semibold text-white
+    group-hover/link:text-cyan-300 group-focus-visible/link:text-cyan-300"&gt;
+    View reports
+  &lt;/span&gt;
+
+  &lt;span class="text-cyan-400 transition-transform
+    motion-reduce:transition-none
+    md:group-hover/link:translate-x-1"&gt;
+    →
+  &lt;/span&gt;
+&lt;/a&gt;</code></pre>
+                        <p class="mt-3 text-sm text-slate-400"><code>md:group-hover/link:translate-x-1</code> requires both the viewport and named-group hover conditions. The two separate label classes intentionally allow hover <em>or</em> keyboard focus.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>A stacked class applies when all of its variants match.</li>
+                <li>Separate variant classes represent independent conditional rules.</li>
+                <li>Use a consistent broad-to-specific order for readability.</li>
+                <li>Selector-producing variants are order-sensitive and apply left to right in v4.</li>
+                <li>Class-string position does not reliably resolve contradictory utilities.</li>
+                <li>Debug complex stacks by adding one condition at a time.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-21.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 21</a>
+            <a href="./lesson-23.html" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: @theme Namespaces →</a>
+        </div>
+    </main>
+</body>
+</html>

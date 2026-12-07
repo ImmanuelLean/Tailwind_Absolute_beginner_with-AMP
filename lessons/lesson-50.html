@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 50 · Deployment &amp; Maintainable Project Structure</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-orange-400">Lesson 50 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-orange-400">Level 9 · Production Engineering</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Deployment &amp; Maintainable Project Structure</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Turn the stylesheet into a dependable release artifact. You will define ownership boundaries, create reproducible development and production commands, build once and promote the same bytes, configure caching safely, verify the deployed response, and design a rollback that restores HTML and CSS as one compatible release.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. Separate source, build, and release responsibilities</h2>
+            <p class="mb-4">Tailwind scans source candidates and writes static CSS; it has no runtime dependency in the browser. Keep that compiler responsibility separate from bundler fingerprinting, HTML generation, CDN caching, and release orchestration.</p>
+            <div class="grid gap-4 md:grid-cols-3">
+                <article class="rounded-xl border border-sky-500/30 bg-sky-500/10 p-5"><p class="text-xs font-bold uppercase tracking-widest text-sky-300">Source</p><h3 class="mt-2 font-bold text-white">Human-owned contracts</h3><p class="mt-1 text-sm text-slate-300">Templates, components, complete utility candidates, tokens, custom variants, and authored CSS.</p></article>
+                <article class="rounded-xl border border-orange-500/30 bg-orange-500/10 p-5"><p class="text-xs font-bold uppercase tracking-widest text-orange-300">Build</p><h3 class="mt-2 font-bold text-white">Reproducible transformation</h3><p class="mt-1 text-sm text-slate-300">Locked dependencies, explicit input/output, minification, tests, budgets, and a release manifest.</p></article>
+                <article class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5"><p class="text-xs font-bold uppercase tracking-widest text-emerald-300">Release</p><h3 class="mt-2 font-bold text-white">Immutable deployment unit</h3><p class="mt-1 text-sm text-slate-300">Compatible HTML, JavaScript, and fingerprinted CSS promoted together with monitoring and rollback.</p></article>
+            </div>
+            <div class="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-100"><strong>Never edit generated CSS.</strong> A production hotfix made directly in <code>dist/</code> disappears on the next build and leaves no durable source-of-truth change.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. Give every file one clear owner</h2>
+            <p class="mb-4">A maintainable project usually has one Tailwind entry per independently deployed application. Split authored concerns into imported CSS files, but compile through the application entry instead of running Tailwind once for every component.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">project/
+├── src/
+│   ├── styles/
+│   │   ├── app.css          # orchestration and explicit source boundary
+│   │   ├── theme.css        # @theme tokens shared by this application
+│   │   ├── base.css         # small global element defaults
+│   │   └── integrations.css # third-party selectors you cannot style in markup
+│   ├── components/          # UI and complete class candidates
+│   └── pages/               # route composition
+├── tests/                   # selector, visual, accessibility, and route checks
+├── public/                  # copied static assets
+├── dist/                    # generated, disposable release output
+├── package.json
+└── package-lock.json</code></pre>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">/* src/styles/app.css */
+@import "tailwindcss" source(none);
+@source "../components";
+@source "../pages";
+@source "../../packages/ui/src";
+
+@import "./theme.css";
+@import "./base.css";
+@import "./integrations.css";</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Tailwind bundles CSS imports and handles vendor prefixing. Explicit <code>source(none)</code> boundaries are useful when a monorepo has several stylesheets that must not scan each other. For a simple single app, automatic detection plus only the necessary <code>@source</code> additions is usually smaller and easier.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. Keep component and token APIs boring</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+                <article class="rounded-lg border border-slate-800 bg-slate-900 p-5"><h3 class="font-bold text-white">Components own composition</h3><ul class="mt-3 list-inside list-disc space-y-1 text-sm text-slate-300"><li>Map finite props to complete class strings.</li><li>Keep semantic state and accessibility behavior with the component.</li><li>Expose deliberate variants instead of arbitrary internal styling hooks.</li><li>Test the public contract rather than class ordering details.</li></ul></article>
+                <article class="rounded-lg border border-slate-800 bg-slate-900 p-5"><h3 class="font-bold text-white">CSS owns visual primitives</h3><ul class="mt-3 list-inside list-disc space-y-1 text-sm text-slate-300"><li>Put utility-generating tokens in top-level <code>@theme</code>.</li><li>Use ordinary custom properties for runtime values that create no utilities.</li><li>Register reusable custom utilities with <code>@utility</code>.</li><li>Publish shared themes as CSS instead of duplicating configuration.</li></ul></article>
+            </div>
+            <p class="mt-4 text-slate-300">Avoid a giant “utilities” file that hides ordinary component styling behind hundreds of names. Use classes in markup first, custom CSS for external markup or coherent reusable behavior, and new abstractions only when they establish a real shared contract.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Make development and production commands explicit</h2>
+            <p class="mb-4">A watch process optimizes feedback; a production build optimizes a finite artifact. Do not infer production mode from a machine name or rely on a developer remembering extra flags.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">{
+  "scripts": {
+    "dev:css": "npx @tailwindcss/cli -i ./src/styles/app.css -o ./dist/app.css --watch",
+    "build:css": "npx @tailwindcss/cli -i ./src/styles/app.css -o ./dist/app.css --minify",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean &amp;&amp; npm run build:css"
+  },
+  "engines": { "node": "&gt;=20" }
+}</code></pre>
+            <ul class="mt-4 list-inside list-disc space-y-1 text-slate-300"><li>Commit the lockfile and use <code>npm ci</code> in CI so dependency resolution is repeatable.</li><li>Pin the CI Node major version and intentionally review Tailwind updates.</li><li>Delete the output directory before production builds so stale files cannot survive.</li><li>Fail on build, test, accessibility, budget, or artifact-integrity errors; do not hide warnings in redirected logs.</li></ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Build once, then promote identical bytes</h2>
+            <p class="mb-4">Rebuilding separately for staging and production can resolve different dependencies, environment values, or source files. Create one versioned artifact after verification and promote that exact artifact.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <div class="flex min-w-3xl items-center justify-between gap-3 text-center text-sm">
+                    <div class="rounded-lg border border-slate-700 px-4 py-3"><strong class="text-white">Commit</strong><br><span class="text-slate-400">source + lock</span></div><span class="text-orange-400">→</span>
+                    <div class="rounded-lg border border-slate-700 px-4 py-3"><strong class="text-white">Clean build</strong><br><span class="text-slate-400">one artifact</span></div><span class="text-orange-400">→</span>
+                    <div class="rounded-lg border border-slate-700 px-4 py-3"><strong class="text-white">Quality gates</strong><br><span class="text-slate-400">test bytes</span></div><span class="text-orange-400">→</span>
+                    <div class="rounded-lg border border-sky-500/50 bg-sky-500/10 px-4 py-3"><strong class="text-sky-200">Staging</strong><br><span class="text-slate-400">promote</span></div><span class="text-orange-400">→</span>
+                    <div class="rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-4 py-3"><strong class="text-emerald-200">Production</strong><br><span class="text-slate-400">same hash</span></div>
+                </div>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">npm ci
+npm run build
+npm test
+
+test -s dist/assets/app.css
+gzip -c dist/assets/app.css | wc -c
+sha256sum dist/assets/app.css &gt; dist/assets/app.css.sha256
+
+# Package dist/ once; attach commit, build ID, and checksums to its manifest.
+tar -czf "release-${RELEASE_ID}.tgz" dist/</code></pre>
+            <p class="mt-3 text-sm text-slate-400">A real application bundler normally fingerprints CSS and rewrites the HTML reference. The raw Tailwind CLI writes the filename you request; it does not invent a content hash or update HTML for you.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. Treat HTML and CSS as one compatible release</h2>
+            <p class="mb-4">Fingerprinted assets allow aggressive caching because a content change creates a new URL. HTML must refresh often enough to discover that new URL.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800"><table class="w-full min-w-3xl text-left text-sm"><thead class="bg-slate-900 text-white"><tr><th class="p-3">Response</th><th class="p-3">Example policy</th><th class="p-3">Reason</th></tr></thead><tbody class="divide-y divide-slate-800"><tr><td class="p-3"><code>/assets/app.8f3c1.css</code></td><td class="p-3"><code>public, max-age=31536000, immutable</code></td><td class="p-3">The URL changes when bytes change.</td></tr><tr><td class="p-3"><code>/index.html</code></td><td class="p-3"><code>no-cache</code></td><td class="p-3">Caches may store it but must revalidate before reuse.</td></tr><tr><td class="p-3">Versioned release manifest</td><td class="p-3">Short-lived or revalidated</td><td class="p-3">Clients must discover the current compatible asset set.</td></tr></tbody></table></div>
+            <div class="mt-4 rounded-lg border border-orange-500/30 bg-orange-500/10 p-4 text-sm text-orange-100"><strong>Retain old fingerprinted assets during rollout and rollback.</strong> A browser can hold older HTML while a new release becomes active; deleting its referenced CSS immediately creates a partially unstyled page.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">7. Verify URLs, headers, and security at the edge</h2>
+            <p class="mb-4">A successful CI build does not prove the CDN serves the right file. Test the public origin after deployment.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">curl --fail --silent --show-error --location \
+  --dump-header /tmp/css.headers \
+  --output /tmp/app.css \
+  "https://example.com/assets/app.8f3c1.css"
+
+grep -i '^content-type: text/css' /tmp/css.headers
+grep -i '^cache-control: .*immutable' /tmp/css.headers
+grep -F '.app-shell' /tmp/app.css
+test "$(wc -c &lt; /tmp/app.css)" -gt 1000</code></pre>
+            <ul class="mt-4 grid gap-3 md:grid-cols-2"><li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Base path</strong><p class="mt-1 text-sm text-slate-400">Test root and sub-path deployments. A relative link can resolve differently on nested routes.</p></li><li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">MIME and fallback</strong><p class="mt-1 text-sm text-slate-400">The CSS URL must return CSS with <code>text/css</code>, not an HTML SPA fallback with status 200.</p></li><li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Content Security Policy</strong><p class="mt-1 text-sm text-slate-400">An external same-origin stylesheet fits <code>style-src 'self'</code>. Coordinate any runtime inline style or nonce strategy explicitly.</p></li><li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Compression</strong><p class="mt-1 text-sm text-slate-400">Verify Brotli or gzip negotiation at the server/CDN; minification and transfer compression solve different problems.</p></li></ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">8. Gate the artifact with representative evidence</h2>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <article class="rounded-lg border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-orange-300">Structure</h3><p class="mt-1 text-sm text-slate-400">HTML parsing, local links, route generation, and asset manifest integrity.</p></article>
+                <article class="rounded-lg border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-orange-300">Selectors</h3><p class="mt-1 text-sm text-slate-400">Critical shell, shared-package, state, responsive, theme, and safelisted candidates.</p></article>
+                <article class="rounded-lg border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-orange-300">Behavior</h3><p class="mt-1 text-sm text-slate-400">Navigation, forms, overlays, errors, loading, empty states, keyboard, and touch.</p></article>
+                <article class="rounded-lg border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-orange-300">Visuals</h3><p class="mt-1 text-sm text-slate-400">Reviewed screenshot diffs across themes, widths, and supported browser engines.</p></article>
+                <article class="rounded-lg border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-orange-300">Accessibility</h3><p class="mt-1 text-sm text-slate-400">Automated state scans plus keyboard, zoom, contrast, forced-colors, and screen-reader checks.</p></article>
+                <article class="rounded-lg border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-orange-300">Budgets</h3><p class="mt-1 text-sm text-slate-400">Compressed CSS, build duration, route performance, and explained deltas from baseline.</p></article>
+            </div>
+            <p class="mt-4 text-sm text-slate-400">Test the packaged or deployed output, not only a development server. Development can include different source roots, middleware, unminified assets, and filesystem behavior.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">9. Roll out progressively and make rollback ordinary</h2>
+            <ol class="grid gap-3 md:grid-cols-2"><li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Deploy an immutable release</strong><p class="mt-1 text-sm text-slate-400">Upload under a release ID without mutating the currently active version.</p></li><li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Run origin smoke tests</strong><p class="mt-1 text-sm text-slate-400">Verify direct release URLs before exposing user traffic.</p></li><li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Shift traffic deliberately</strong><p class="mt-1 text-sm text-slate-400">Use preview, canary, or blue/green activation where platform risk justifies it.</p></li><li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Observe user outcomes</strong><p class="mt-1 text-sm text-slate-400">Watch asset failures, route errors, layout signals, performance, and critical-task completion.</p></li><li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Rollback the release pointer</strong><p class="mt-1 text-sm text-slate-400">Restore compatible HTML and assets together; do not overwrite only the CSS.</p></li><li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Confirm recovery</strong><p class="mt-1 text-sm text-slate-400">Repeat public smoke tests and preserve evidence for the incident review.</p></li></ol>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">10. Maintain the system after launch</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800"><table class="w-full min-w-3xl text-left text-sm"><thead class="bg-slate-900 text-white"><tr><th class="p-3">Cadence</th><th class="p-3">Work</th><th class="p-3">Evidence</th></tr></thead><tbody class="divide-y divide-slate-800"><tr><td class="p-3">Every change</td><td class="p-3">Build, tests, selector checks, visual review, budget comparison</td><td class="p-3">CI report attached to commit</td></tr><tr><td class="p-3">Dependency update</td><td class="p-3">Read changelog, update lockfile, inspect generated diff, run full matrix</td><td class="p-3">Reviewed update pull request</td></tr><tr><td class="p-3">Quarterly</td><td class="p-3">Audit explicit sources, safelists, custom CSS, token ownership, and browser policy</td><td class="p-3">Removed obsolete contracts and documented exceptions</td></tr><tr><td class="p-3">After incident</td><td class="p-3">Improve detection, runbook, test, or rollback—not only the failed line</td><td class="p-3">A regression test and owned follow-up</td></tr></tbody></table></div>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-orange-500/40 bg-orange-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-orange-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Prepare a dashboard for reproducible deployment. The current project scans the whole monorepo, writes an unminified fixed filename, rebuilds independently in each environment, caches every response for a year, and has no artifact checks or rollback record.</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>Propose a maintainable source and stylesheet structure.</li>
+                    <li>Create explicit watch and minified production commands.</li>
+                    <li>Limit candidate detection to the dashboard and shared UI package.</li>
+                    <li>Design one build artifact with checksums and quality gates.</li>
+                    <li>Define safe HTML/CSS cache behavior and deployed-origin smoke tests.</li>
+                    <li>Describe activation, monitoring, and whole-release rollback.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-orange-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-orange-300 group-open:border-b group-open:border-orange-500/30">View deployment-ready solution</summary>
+                    <div class="space-y-5 p-4">
+                        <div><h3 class="mb-2 font-bold text-white">Owned source boundary</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">apps/dashboard/
+├── src/components/
+├── src/pages/
+├── src/styles/{app,theme,base}.css
+├── tests/
+└── package.json
+packages/ui/src/
+
+/* apps/dashboard/src/styles/app.css */
+@import "tailwindcss" source(none);
+@source "../components";
+@source "../pages";
+@source "../../../../packages/ui/src";
+@import "./theme.css";
+@import "./base.css";</code></pre></div>
+
+                        <div><h3 class="mb-2 font-bold text-white">Commands and CI release</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">{
+  "scripts": {
+    "dev:css": "npx @tailwindcss/cli -i src/styles/app.css -o dist/assets/app.css --watch",
+    "build:css": "npx @tailwindcss/cli -i src/styles/app.css -o dist/assets/app.css --minify",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean &amp;&amp; npm run build:css",
+    "test:release": "npm run test &amp;&amp; npm run test:a11y &amp;&amp; npm run test:visual"
+  }
+}
+
+# CI uses a pinned Node image and the committed lockfile.
+npm ci
+npm run build
+npm run test:release
+test -s dist/assets/app.css
+grep -F '.dashboard-shell' dist/assets/app.css
+grep -F '.data-\\[state\\=error\\]\\:border-red-500' dist/assets/app.css
+gzip -c dist/assets/app.css | wc -c
+sha256sum dist/assets/app.css &gt; dist/assets/app.css.sha256
+tar -czf "dashboard-${RELEASE_ID}.tgz" dist/</code></pre></div>
+
+                        <div><h3 class="mb-2 font-bold text-white">Release contract</h3><ul class="list-inside list-disc space-y-1 text-sm text-slate-300"><li>The application bundler fingerprints <code>app.css</code>, writes the resulting URL into HTML, and records both in the release manifest.</li><li>CI uploads one immutable archive; staging and production promote that archive without rebuilding.</li><li>Fingerprint assets receive <code>public, max-age=31536000, immutable</code>; HTML uses <code>no-cache</code> and revalidates.</li><li>The deploy retains prior assets, verifies public CSS status, MIME type, cache header, minimum bytes, checksum, and critical selectors, then runs route and visual smoke tests.</li><li>Traffic shifts from preview to canary to active while monitoring asset 404s, frontend errors, Web Vitals, and dashboard task completion.</li><li>Rollback changes the active release pointer to the previous manifest so HTML, CSS, and JavaScript move together; smoke tests then confirm recovery.</li></ul></div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>Keep authored source, generated output, and release orchestration as separate ownership layers.</li>
+                <li>Use one explicit Tailwind entry per deployed application and narrow monorepo source boundaries deliberately.</li>
+                <li>Make watch and minified production commands explicit; lock dependencies and clean output first.</li>
+                <li>Build once, test the packaged bytes, and promote the same immutable artifact.</li>
+                <li>Fingerprint changed assets, cache them immutably, revalidate HTML, and retain previous assets.</li>
+                <li>Verify public URLs, MIME type, caching, compression, critical selectors, routes, visuals, and accessibility.</li>
+                <li>Activate progressively, observe user outcomes, and rollback the compatible release—not one file.</li>
+                <li>Keep the system healthy through owned updates, audits, budgets, runbooks, and regression tests.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-49.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 49</a>
+            <a href="./advanced-project-01.html" class="inline-flex items-center gap-2 rounded-xl bg-lime-400 px-6 py-3 font-bold text-slate-950 transition hover:bg-lime-300">Advanced Project 1 →</a>
+        </div>
+    </main>
+</body>
+</html>

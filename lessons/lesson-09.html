@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 9 · Forms & Inputs</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-sky-400">Lesson 9 of 16</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-sky-400 font-semibold">Phase 2 · Real Components</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Forms & Inputs</h1>
+        <p class="text-lg text-slate-400 mb-10">Browsers barely style form fields — that's on purpose, so you control them. Here's how to make inputs look great.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. A styled text input</h2>
+            <p class="mb-4">The base recipe: full width, border, rounded, and comfortable padding.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <input type="text" placeholder="you@example.com" class="w-full border border-slate-700 bg-slate-900 rounded-lg px-4 py-2 mb-4">
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;input class="w-full border border-slate-700 bg-slate-900 rounded-lg px-4 py-2"&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Focus rings</h2>
+            <p class="mb-4">Remove the default outline and add your own ring so keyboard users can see focus. Click the field:</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <input type="text" placeholder="Click me — I glow on focus" class="w-full border border-slate-700 bg-slate-900 rounded-lg px-4 py-2 mb-4 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;input class="... focus:outline-none focus:ring-2 focus:ring-sky-500"&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Labels, help text & spacing</h2>
+            <p class="mb-4">Wrap fields in a <code class="text-sky-400">space-y</code> stack; each field gets a label above and optional help text below.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="space-y-1 mb-4">
+                <label class="block text-sm font-medium text-slate-300">Email</label>
+                <input type="email" placeholder="you@example.com" class="w-full border border-slate-700 bg-slate-900 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <p class="text-xs text-slate-500">We'll never share your email.</p>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;label class="block text-sm font-medium"&gt;Email&lt;/label&gt;
+&lt;input class="w-full ..."&gt;
+&lt;p class="text-xs text-slate-500"&gt;Help text&lt;/p&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Textarea & select</h2>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="space-y-3 mb-4">
+                <textarea rows="3" placeholder="Your message" class="w-full border border-slate-700 bg-slate-900 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                <select class="w-full border border-slate-700 bg-slate-900 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    <option>General enquiry</option>
+                    <option>Support</option>
+                    <option>Sales</option>
+                </select>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;textarea rows="3" class="w-full ..."&gt;&lt;/textarea&gt;
+&lt;select class="w-full ..."&gt;&lt;option&gt;...&lt;/option&gt;&lt;/select&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Checkboxes & radios (accent-*)</h2>
+            <p class="mb-4">The <code class="text-sky-400">accent-*</code> utility colors native checkboxes and radios with almost no effort.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="space-y-2 mb-4">
+                <label class="flex items-center gap-2"><input type="checkbox" class="accent-sky-500 size-4" checked> Email me updates</label>
+                <label class="flex items-center gap-2"><input type="radio" name="plan" class="accent-sky-500 size-4" checked> Monthly</label>
+                <label class="flex items-center gap-2"><input type="radio" name="plan" class="accent-sky-500 size-4"> Annual</label>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;input type="checkbox" class="accent-sky-500 size-4"&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Error & disabled states</h2>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="space-y-3 mb-4">
+                <input type="text" value="not-an-email" class="w-full border border-red-500 bg-slate-900 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-500">
+                <p class="text-xs text-red-400 -mt-2">Please enter a valid email.</p>
+                <input type="text" placeholder="Disabled" disabled class="w-full border border-slate-700 bg-slate-800 rounded-lg px-4 py-2 opacity-50 cursor-not-allowed">
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;input class="border-red-500 focus:ring-red-500"&gt;   &lt;!-- error --&gt;
+&lt;input disabled class="opacity-50 cursor-not-allowed"&gt; &lt;!-- disabled --&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-sky-500/10 border border-sky-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-sky-300 mb-4">🎯 Your Exercise</h2>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Build a login card: a heading, an Email field, a Password field, a "Remember me" checkbox, and a full-width Sign in button.</li>
+                    <li>Wrap the fields in a <code class="text-sky-400">space-y-4</code> stack inside a <code class="text-sky-400">max-w-sm mx-auto</code> card.</li>
+                    <li>Give every input a <code class="text-sky-400">focus:ring-2 focus:ring-sky-500</code>.</li>
+                </ol>
+                <details class="mt-6 border border-sky-500/40 rounded-lg bg-slate-950/40 group"><summary class="cursor-pointer p-4 font-semibold text-sky-300 group-open:border-b group-open:border-sky-500/30">View solution</summary><div class="p-4"><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;form class="max-w-sm mx-auto bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-4"&gt;
+  &lt;h2 class="text-2xl font-bold text-white"&gt;Sign in&lt;/h2&gt;
+  &lt;label class="block"&gt;&lt;span&gt;Email&lt;/span&gt;&lt;input type="email" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" required&gt;&lt;/label&gt;
+  &lt;label class="block"&gt;&lt;span&gt;Password&lt;/span&gt;&lt;input type="password" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" required&gt;&lt;/label&gt;
+  &lt;label class="flex items-center gap-2"&gt;&lt;input type="checkbox" class="focus:ring-2 focus:ring-sky-500"&gt; Remember me&lt;/label&gt;
+  &lt;button class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-2 rounded-lg"&gt;Sign in&lt;/button&gt;
+&lt;/form&gt;</code></pre></div></details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Base input: <code>w-full border rounded-lg px-4 py-2</code>.</li>
+                <li>Always add a visible <code>focus:ring-2</code> for accessibility.</li>
+                <li>Stack fields with <code>space-y-*</code>; label above, help text below.</li>
+                <li><code>accent-*</code> colors checkboxes/radios; <code>disabled</code> + <code>opacity-50</code> for disabled.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./lesson-08.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./lesson-10.html" class="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: Buttons & Badges →</a>
+        </div>
+    </main>
+</body>
+</html>

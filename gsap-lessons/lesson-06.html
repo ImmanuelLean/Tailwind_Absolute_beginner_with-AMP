@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 6 — Staggers and keyframes</title>
+  <link rel="stylesheet" href="../dist/output.css">
+</head>
+<body class="bg-slate-950 text-slate-200 antialiased">
+  <header class="border-b border-cyan-900 bg-slate-900">
+    <nav aria-label="Course navigation" class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 p-4">
+      <a class="text-cyan-300 underline" href="index.html">Course</a><span>Lesson 6 of 15</span>
+      <div class="flex gap-4"><a class="underline" href="lesson-05.html">← Previous</a><a class="underline" href="lesson-07.html">Next →</a></div>
+    </nav>
+  </header>
+  <main data-lesson="6" class="mx-auto max-w-5xl space-y-10 p-5 md:p-10">
+    <section aria-labelledby="title">
+      <p class="font-semibold uppercase tracking-widest text-cyan-400">Choreography</p>
+      <h1 id="title" class="mt-2 text-4xl font-bold text-white">Staggers + keyframes</h1>
+      <p class="mt-4 max-w-3xl text-lg">A stagger does not animate anything by itself: it offsets the start time of one tween per target. Keyframes describe phases inside each target’s tween. Together they separate <em>when each actor enters</em> from <em>what each actor performs</em>.</p>
+    </section>
+
+    <section aria-labelledby="demo-title" class="rounded-2xl border border-cyan-800 bg-slate-900 p-5">
+      <h2 id="demo-title" class="text-2xl font-bold text-cyan-300">Grid wave laboratory</h2>
+      <p class="mt-2">Twenty cells run the same three-phase pulse, with starts measured from a grid origin.</p>
+      <div class="my-6 grid grid-cols-5 gap-3" aria-label="Animated four by five cell grid">
+        <span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span>
+        <span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span>
+        <span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span>
+        <span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span><span data-cell class="aspect-square rounded bg-cyan-950"></span>
+      </div>
+      <div class="flex flex-wrap items-end gap-3">
+        <label>Origin <select data-pattern class="ml-2 rounded bg-slate-800 p-2"><option value="center">Center</option><option value="edges">Edges</option><option value="random">Random</option></select></label>
+        <button data-action="play" type="button" class="rounded bg-cyan-500 px-4 py-2 font-bold text-slate-950">Run choreography</button>
+        <button data-action="reset" type="button" class="rounded border border-cyan-500 px-4 py-2">Reset</button>
+      </div>
+    </section>
+
+    <section class="grid gap-6 md:grid-cols-2">
+      <article><h2 class="text-2xl font-bold text-cyan-300">API anatomy</h2><pre class="mt-3 overflow-auto rounded bg-black p-4"><code>stagger: {
+  each: 0.045,     // gap between starts
+  from: "center", // index/origin/edges/random
+  grid: [4, 5]    // rows, columns
+}</code></pre><p class="mt-3"><code>amount</code> fixes the total spread instead of the per-item gap. Use <code>each</code> when rhythm matters; use <code>amount</code> when the group must fit a fixed window. A plain number, <code>stagger: .1</code>, is shorthand for <code>each</code>.</p></article>
+      <article><h2 class="text-2xl font-bold text-cyan-300">Keyframe forms</h2><p class="mt-3">The array form gives every phase its own duration and properties. The property form—<code>{x: [0, 20, 0], opacity: [0, 1]}</code>—is compact for aligned values. Percentage keys such as <code>"0%"</code>, <code>"60%"</code> and <code>"100%"</code> express normalized choreography. Avoid a parent ease distorting phase timing; this demo uses <code>ease: "none"</code>.</p></article>
+    </section>
+
+    <section><h2 class="text-2xl font-bold text-cyan-300">Annotated implementation</h2><pre class="mt-3 overflow-auto rounded bg-black p-4"><code>gsap.to(cells, {
+  keyframes: [
+    { scale: 1.18, rotation: 6, duration: .24 }, // anticipation
+    { scale: .92, rotation: -3, duration: .16 }, // recoil
+    { scale: 1, rotation: 0, duration: .2 }       // settle
+  ],
+  stagger: { each: .045, from, grid: [4, 5] },
+  ease: "none"
+});</code></pre></section>
+    <section><h2 class="text-2xl font-bold text-cyan-300">Experiment</h2><p>Compare center and edges, then random. Replace <code>each</code> with <code>amount: .8</code>: adding cells now compresses their spacing while total spread stays constant. Try <code>axis: "x"</code> to group equal columns.</p></section>
+    <section><h2 class="text-2xl font-bold text-cyan-300">Exercise</h2><p>Create a 3 × 3 ripple: reveal from the center, overshoot once, then recolor from the last cell back to the first. Reduced motion must reveal immediately.</p><details class="mt-3 rounded border border-cyan-900 p-4"><summary class="cursor-pointer font-bold text-cyan-300">Actual solution</summary><pre class="mt-3 overflow-auto"><code>const tl = gsap.timeline();
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  tl.set(cells, { autoAlpha: 1 });
+} else {
+  tl.from(cells, { autoAlpha: 0, keyframes: [{scale:.4},{scale:1.15},{scale:1}],
+    stagger: { each:.06, from:"center", grid:[3,3] } })
+    .to(cells, { backgroundColor:"#22d3ee", stagger:{amount:.3, from:"end"} });
+}</code></pre></details></section>
+    <section><h2 class="text-2xl font-bold text-cyan-300">Mistakes and professional guidance</h2><ul class="mt-3 list-disc space-y-2 pl-6"><li>Do not create one manual tween per cell; a stagger remains retimeable.</li><li>The declared grid must match DOM ordering, or distance calculations look wrong.</li><li>Large stagger × large collections creates long waits; budget the final start time.</li><li>Animate transforms and opacity for smooth rendering, and preserve a meaningful static state.</li></ul></section>
+    <section class="rounded border-l-4 border-cyan-400 bg-cyan-950 p-5"><h2 class="text-xl font-bold">Recap</h2><p><code>each</code>/<code>amount</code> control spread, <code>from</code>/<code>grid</code> control order, and keyframes control each actor’s internal phases.</p></section>
+  </main>
+  <script type="module" src="../src/gsap-lessons/lesson-06.js"></script>
+</body>
+</html>

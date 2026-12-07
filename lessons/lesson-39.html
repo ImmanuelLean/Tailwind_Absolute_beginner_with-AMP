@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 39 · Fluid Type & Modern Sizing</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-violet-400">Lesson 39 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-violet-400">Level 8 · Advanced Layout & Visual Design</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Fluid Typography, Dynamic Viewport Units & Modern Sizing</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Move beyond abrupt size jumps and fragile full-screen layouts. You will bound fluid values with <code>clamp()</code>, choose the correct viewport unit, combine intrinsic and constrained sizing, and preserve zoom, content growth, and mobile browser behavior.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. Choose fixed, stepped, or fluid intentionally</h2>
+            <p class="mb-4">These strategies solve different problems. A stable control may need a fixed token, a layout may change structure at breakpoints, and a display heading may benefit from bounded interpolation.</p>
+            <div class="grid gap-3 md:grid-cols-3">
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5"><p class="text-xs font-bold uppercase tracking-widest text-violet-400">Fixed token</p><h3 class="mt-2 text-xl font-bold text-white">Predictable UI</h3><p class="mt-2 text-sm text-slate-400"><code>text-base</code> remains stable until you deliberately change it.</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5"><p class="text-xs font-bold uppercase tracking-widest text-violet-400">Breakpoint steps</p><h3 class="mt-2 text-xl font-bold text-white md:text-2xl">Structural change</h3><p class="mt-2 text-sm text-slate-400"><code>text-xl md:text-2xl</code> changes at a known threshold.</p></article>
+                <article class="rounded-xl border border-violet-500/40 bg-violet-500/10 p-5"><p class="text-xs font-bold uppercase tracking-widest text-violet-300">Fluid range</p><h3 class="mt-2 text-[clamp(1.25rem,1rem+1vw,2rem)] leading-tight font-bold text-white">Continuous emphasis</h3><p class="mt-2 text-sm text-slate-400">A bounded preferred value grows smoothly between minimum and maximum.</p></article>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. <code>clamp()</code> gives fluid values guardrails</h2>
+            <p class="mb-4"><code>clamp(minimum, preferred, maximum)</code> returns the preferred value while it fits between two hard bounds. Below the range it returns the minimum; above it returns the maximum.</p>
+            <div class="rounded-2xl border border-violet-500/40 bg-gradient-to-br from-violet-500/20 to-slate-900 p-[clamp(1.25rem,4vw,3rem)]">
+                <p class="text-sm font-semibold text-violet-300">Resize the browser to inspect the bounded value</p>
+                <h2 id="fluid-heading" class="mt-3 max-w-4xl text-fluid-display font-extrabold tracking-tight text-white">Type that responds without running away</h2>
+                <p id="fluid-measurement" class="mt-4 font-mono text-sm text-slate-400"></p>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;h1 class="text-[clamp(2rem,1.1667rem+4.1667vw,4.5rem)]
+           leading-[1.05] tracking-tight"&gt;
+  Bounded fluid heading
+&lt;/h1&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">The middle expression mixes a relative unit with viewport growth. Avoid pure <code>vw</code> type: it can become unreadably small and may not respond sufficiently to browser text zoom.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. Derive the preferred value instead of guessing</h2>
+            <p class="mb-4">To grow from 2rem at a 20rem viewport to 4.5rem at an 80rem viewport, describe a line between those points.</p>
+            <div class="grid gap-4 lg:grid-cols-2">
+                <ol class="space-y-3 rounded-xl border border-slate-800 bg-slate-900 p-5 text-sm">
+                    <li><strong class="text-white">1 · Slope:</strong> <code>(4.5 − 2) ÷ (80 − 20) = 0.041667</code></li>
+                    <li><strong class="text-white">2 · Viewport term:</strong> <code>0.041667 × 100vw = 4.1667vw</code></li>
+                    <li><strong class="text-white">3 · Intercept:</strong> <code>2 − (0.041667 × 20) = 1.1667rem</code></li>
+                    <li><strong class="text-white">4 · Result:</strong> <code>clamp(2rem, 1.1667rem + 4.1667vw, 4.5rem)</code></li>
+                </ol>
+                <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-5 text-amber-100"><h3 class="font-bold">Accessibility check</h3><p class="mt-2 text-sm">The rem term lets text participate in user font scaling while the viewport term supplies fluid growth. Still test at 200% and 400% zoom: a mathematically correct formula can create clipping or overlap in a rigid component.</p><p class="mt-3 text-sm">Prefer conservative ranges for body copy. Fluid display type and spacing usually provide more value than making every label continuously scale.</p></div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Promote repeated fluid values into theme tokens</h2>
+            <p class="mb-4">An arbitrary value is ideal for a one-off. If the value encodes a shared type role, define a Tailwind v4 theme token so every use gets the same size, line height, and tracking.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">@theme {
+  --text-fluid-display: clamp(2rem, 1.1667rem + 4.1667vw, 4.5rem);
+  --text-fluid-display--line-height: 1.05;
+  --text-fluid-display--letter-spacing: -0.035em;
+}
+
+&lt;h1 class="text-fluid-display"&gt;Shared display role&lt;/h1&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Name the semantic role, not the implementation. Consumers should choose “display,” not memorize a formula.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Fluid spacing can reduce breakpoint noise</h2>
+            <p class="mb-4">The same bounded functions work in arbitrary padding, margin, gap, width, and size values. Use them where continuous adaptation improves rhythm—not as a reason to eliminate structural breakpoints.</p>
+            <div class="grid gap-[clamp(0.75rem,2vw,1.5rem)] sm:grid-cols-3">
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-[clamp(1rem,3vw,2rem)]"><strong class="text-white">Bounded padding</strong><p class="mt-2 text-sm text-slate-400">Comfortable without consuming the narrow viewport.</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-[clamp(1rem,3vw,2rem)]"><strong class="text-white">Bounded gap</strong><p class="mt-2 text-sm text-slate-400">Rhythm grows gently across available space.</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-[clamp(1rem,3vw,2rem)]"><strong class="text-white">Breakpoint structure</strong><p class="mt-2 text-sm text-slate-400">Columns still change discretely at <code>sm</code>.</p></article>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;section class="grid gap-[clamp(.75rem,2vw,1.5rem)]
+                p-[clamp(1rem,4vw,3rem)] sm:grid-cols-3"&gt;
+  ...
+&lt;/section&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. Choose the viewport height you actually mean</h2>
+            <p class="mb-4">Mobile browser controls change the visible area. Modern viewport units expose the smallest, largest, and current viewport states instead of forcing every use case through legacy <code>vh</code>.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Utility</th><th class="p-3">Meaning</th><th class="p-3">Useful for</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr><td class="p-3"><code>min-h-svh</code></td><td class="p-3">Small viewport height</td><td class="p-3">A stable region that must fit while browser UI is visible</td></tr>
+                        <tr><td class="p-3"><code>min-h-lvh</code></td><td class="p-3">Large viewport height</td><td class="p-3">The maximum viewport when browser UI is retracted</td></tr>
+                        <tr><td class="p-3"><code>min-h-dvh</code></td><td class="p-3">Dynamic viewport height</td><td class="p-3">App shells that follow the currently visible viewport</td></tr>
+                        <tr><td class="p-3"><code>min-h-screen</code></td><td class="p-3">Legacy 100vh</td><td class="p-3">Compatibility when modern behavior is unnecessary</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;div class="grid min-h-dvh grid-rows-[auto_1fr_auto]"&gt;
+  &lt;header&gt;...&lt;/header&gt;
+  &lt;main&gt;...&lt;/main&gt;
+  &lt;footer&gt;...&lt;/footer&gt;
+&lt;/div&gt;</code></pre>
+            <div class="mt-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm"><strong class="text-emerald-300">Prefer minimum height for documents.</strong> <code>min-h-dvh</code> fills short screens but still allows long or zoomed content to expand. A hard <code>h-dvh</code> often needs deliberate internal scrolling and can clip content.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">7. Width viewport units and safe areas need restraint</h2>
+            <p class="mb-4">Tailwind also provides <code>w-svw</code>, <code>w-lvw</code>, and <code>w-dvw</code>. Full viewport width can create horizontal overflow when scrollbars or parent padding are involved, so <code>w-full</code> is usually safer inside normal page flow.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;!-- A fixed mobile action bar that respects device insets. --&gt;
+&lt;div class="fixed inset-x-0 bottom-0
+            pl-[max(1rem,env(safe-area-inset-left))]
+            pr-[max(1rem,env(safe-area-inset-right))]
+            pb-[max(1rem,env(safe-area-inset-bottom))] pt-4"&gt;
+  ...
+&lt;/div&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Safe-area environment variables describe physical device edges, so left and right are intentional here. Test them on real devices or emulation, and use <code>viewport-fit=cover</code> only when the application intentionally draws edge to edge.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">8. Combine intrinsic sizes with constraints</h2>
+            <p class="mb-4">Modern sizing is less about choosing one magic width and more about expressing limits. Let content contribute, cap readable lines, and make flexible children genuinely shrinkable.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-5"><h3 class="font-bold text-white">Intrinsic keywords</h3><ul class="mt-3 space-y-2 text-sm text-slate-400"><li><code>w-min</code>: smallest width without avoidable overflow</li><li><code>w-max</code>: preferred unwrapped content width</li><li><code>w-fit</code>: fit content within available space</li><li><code>h-lh</code>: exactly one line-height unit</li></ul></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-5"><h3 class="font-bold text-white">Practical constraints</h3><ul class="mt-3 space-y-2 text-sm text-slate-400"><li><code>w-full max-w-2xl</code>: fluid until a cap</li><li><code>max-w-prose</code>: readable text measure</li><li><code>min-w-0</code>: permit flex/grid content to shrink</li><li><code>w-[min(100%,40rem)]</code>: choose the smaller limit</li></ul></div>
+            </div>
+            <div class="mx-auto mt-4 w-[min(100%,40rem)] rounded-xl border border-violet-500/40 bg-violet-500/10 p-5"><p class="max-w-[65ch] text-slate-300">This panel fills its available parent until it reaches 40rem. Its paragraph also uses a character-based measure as a practical reading-length cap, while actual glyph widths still vary by font and language.</p></div>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-violet-500/40 bg-violet-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-violet-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Build a resilient product-launch hero:</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>Fill at least the current visible viewport without clipping long content.</li>
+                    <li>Use a display heading that grows from 2.25rem to 5rem with a rem-plus-vw preferred value.</li>
+                    <li>Bound horizontal padding between 1rem and 4rem.</li>
+                    <li>Keep body copy readable with a width cap.</li>
+                    <li>Let actions wrap and remain usable at 200% zoom.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-violet-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-violet-300 group-open:border-b group-open:border-violet-500/30">View solution</summary>
+                    <div class="p-4">
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;section class="grid min-h-dvh place-items-center
+                px-[clamp(1rem,5vw,4rem)] py-16"&gt;
+  &lt;div class="w-full max-w-5xl"&gt;
+    &lt;p class="font-semibold text-violet-400"&gt;Now available&lt;/p&gt;
+    &lt;h1 class="mt-3 text-[clamp(2.25rem,1.333rem+4.583vw,5rem)]
+               leading-[1.05] font-extrabold tracking-tight"&gt;
+      Ship thoughtful interfaces faster
+    &lt;/h1&gt;
+    &lt;p class="mt-5 max-w-prose text-lg text-slate-400"&gt;
+      A flexible design system for product teams that value clarity.
+    &lt;/p&gt;
+    &lt;div class="mt-8 flex flex-wrap gap-3"&gt;
+      &lt;a class="rounded-lg bg-violet-500 px-5 py-3 font-bold" href="..."&gt;
+        Start building
+      &lt;/a&gt;
+      &lt;a class="rounded-lg border border-slate-700 px-5 py-3 font-bold"
+         href="..."&gt;
+        Read documentation
+      &lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+                        <p class="mt-3 text-sm text-slate-400">The structural layout remains simple. Fluid values refine type and spacing; wrapping, maximum widths, and minimum height preserve content behavior.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>Fixed tokens, breakpoint steps, and fluid ranges each express different design intent.</li>
+                <li><code>clamp()</code> bounds a preferred value between safe minimum and maximum limits.</li>
+                <li>Mix rem with viewport growth and verify zoom rather than relying on pure viewport type.</li>
+                <li>Theme tokens make repeated fluid roles consistent and maintainable.</li>
+                <li><code>svh</code>, <code>lvh</code>, and <code>dvh</code> represent small, large, and current viewport states.</li>
+                <li>Intrinsic keywords, width caps, and shrink permissions create resilient content-driven sizing.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-38.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 38</a>
+            <a href="./lesson-40.html" class="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-6 py-3 font-bold text-white transition hover:bg-violet-400">Lesson 40 →</a>
+        </div>
+    </main>
+
+    <script>
+        const fluidHeading = document.querySelector('#fluid-heading')
+        const fluidMeasurement = document.querySelector('#fluid-measurement')
+
+        function reportFluidSize() {
+            const size = Number.parseFloat(getComputedStyle(fluidHeading).fontSize).toFixed(1)
+            fluidMeasurement.textContent = `Viewport: ${window.innerWidth}px · Computed heading: ${size}px`
+        }
+
+        window.addEventListener('resize', reportFluidSize)
+        reportFluidSize()
+    </script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 48 · Accessibility Auditing & Responsive Testing</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-orange-400">Lesson 48 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-orange-400">Level 9 · Production Engineering</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Accessibility Auditing &amp; Responsive Testing</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Test whether real people can perceive, understand, and operate the interface across input methods, zoom levels, user preferences, content changes, and viewport constraints. You will combine static checks, axe scans, semantic assertions, keyboard walkthroughs, assistive-technology review, and a deliberate responsive matrix.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. Accessibility requires layered evidence</h2>
+            <p class="mb-4">No tool alone can determine WCAG conformance. Automation reliably finds some missing names, invalid relationships, and contrast defects; human evaluation is still required for meaning, reading order, usable focus, clear instructions, and whether an interaction makes sense.</p>
+            <div class="grid gap-4 md:grid-cols-4">
+                <article class="rounded-xl border border-sky-500/30 bg-sky-500/10 p-4"><p class="text-xs font-bold uppercase tracking-widest text-sky-300">Static</p><p class="mt-2 text-sm">Lint markup, types, component contracts, and obvious ARIA misuse.</p></article>
+                <article class="rounded-xl border border-orange-500/30 bg-orange-500/10 p-4"><p class="text-xs font-bold uppercase tracking-widest text-orange-300">Automated</p><p class="mt-2 text-sm">Scan rendered states and assert roles, names, relationships, and regressions.</p></article>
+                <article class="rounded-xl border border-violet-500/30 bg-violet-500/10 p-4"><p class="text-xs font-bold uppercase tracking-widest text-violet-300">Manual</p><p class="mt-2 text-sm">Use keyboard, zoom, spacing overrides, forced colors, and screen readers.</p></article>
+                <article class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4"><p class="text-xs font-bold uppercase tracking-widest text-emerald-300">User</p><p class="mt-2 text-sm">Include people with disabilities to uncover barriers the team did not anticipate.</p></article>
+            </div>
+            <div class="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm"><strong class="text-red-300">“No axe violations” means one scanner found no detectable violations in that rendered state.</strong><span class="text-slate-300"> It does not mean the page is accessible, WCAG-conformant, or tested in hidden and responsive states.</span></div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. Start with semantics and the accessibility tree</h2>
+            <p class="mb-4">Before inspecting color or breakpoints, confirm the document has a useful name, role, value, state, and relationship structure. Native HTML is the shortest reliable route.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <article class="rounded-xl border border-red-500/30 bg-red-500/10 p-5"><h3 class="font-bold text-red-300">Visual-only contract</h3><pre class="mt-3 overflow-x-auto text-sm text-slate-300"><code>&lt;div onclick="save()" class="..."&gt;
+  &lt;svg&gt;...&lt;/svg&gt;
+&lt;/div&gt;
+
+&lt;input placeholder="Email" /&gt;</code></pre></article>
+                <article class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5"><h3 class="font-bold text-emerald-300">Semantic contract</h3><pre class="mt-3 overflow-x-auto text-sm text-slate-300"><code>&lt;button type="submit"&gt;
+  &lt;svg aria-hidden="true"&gt;...&lt;/svg&gt;
+  &lt;span class="sr-only"&gt;Save profile&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;label for="email"&gt;Email&lt;/label&gt;
+&lt;input id="email" name="email" type="email" /&gt;</code></pre></article>
+            </div>
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Landmarks and headings</strong><p class="mt-1 text-sm text-slate-400">Expose page regions and a logical heading hierarchy without choosing levels for visual size.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Control names</strong><p class="mt-1 text-sm text-slate-400">Every input and icon-only control needs a stable accessible name.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Programmatic state</strong><p class="mt-1 text-sm text-slate-400">Expanded, selected, invalid, busy, and current states must exist beyond color.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">DOM order</strong><p class="mt-1 text-sm text-slate-400">Responsive visual reordering must not create a confusing reading or focus sequence.</p></li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. Run automation against every important state</h2>
+            <p class="mb-4">A scanner only analyzes the DOM state that exists when it runs. Open menus, trigger validation, load async content, switch themes, and reveal dialogs before scanning those states.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">npm install --save-dev @playwright/test @axe-core/playwright
+
+import { test, expect } from "@playwright/test"
+import AxeBuilder from "@axe-core/playwright"
+
+test("checkout states have no detectable violations", async ({ page }) =&gt; {
+  await page.goto("/checkout")
+
+  const initial = await new AxeBuilder({ page }).analyze()
+  expect(initial.violations).toEqual([])
+
+  await page.getByRole("button", { name: "Place order" }).click()
+  await expect(page.getByText("Enter a card number")).toBeVisible()
+
+  const invalid = await new AxeBuilder({ page })
+    .include("main")
+    .analyze()
+  expect(invalid.violations).toEqual([])
+})</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Prefer fixing known violations. If a temporary exclusion is unavoidable, scope it narrowly, record the rule and owner, add an expiry condition, and remember that <code>exclude()</code> suppresses every rule for that subtree.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Perform a keyboard-only walkthrough</h2>
+            <p class="mb-4">Put the pointer aside. Start at the address bar or top of the document and complete the primary task using only the keyboard.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800"><table class="w-full text-left text-sm"><thead class="bg-slate-900 text-white"><tr><th class="p-3">Check</th><th class="p-3">Expected result</th></tr></thead><tbody class="divide-y divide-slate-800"><tr><td class="p-3"><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td class="p-3">Logical order, no unreachable control, no unexpected trap</td></tr><tr><td class="p-3"><kbd>Enter</kbd> / <kbd>Space</kbd></td><td class="p-3">Native controls activate according to their semantics</td></tr><tr><td class="p-3">Arrow keys</td><td class="p-3">Composite widgets follow their documented keyboard pattern</td></tr><tr><td class="p-3"><kbd>Escape</kbd></td><td class="p-3">Dismissible overlays close where the pattern expects it</td></tr><tr><td class="p-3">Focus movement</td><td class="p-3">Opening UI receives appropriate focus; closing returns focus predictably</td></tr><tr><td class="p-3">Visibility</td><td class="p-3">Focus is clearly visible and not fully hidden by sticky or fixed content</td></tr></tbody></table></div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;a href="#main" class="sr-only focus:not-sr-only focus:fixed
+  focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg
+  focus:bg-white focus:px-4 focus:py-2 focus:text-slate-950"&gt;
+  Skip to main content
+&lt;/a&gt;
+
+&lt;button class="min-h-11 min-w-11 rounded-lg
+  focus-visible:outline-2 focus-visible:outline-offset-2
+  focus-visible:outline-orange-400"&gt;...&lt;/button&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">WCAG 2.2 AA requires pointer targets to be at least 24 × 24 CSS pixels or satisfy a spacing/exception rule. A 44 × 44 target such as <code>min-h-11 min-w-11</code> is a stronger usability target, not the AA minimum.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Audit contrast in every component state</h2>
+            <p class="mb-4">Measure specified foreground and adjacent background colors; do not judge by eye or round a near miss upward.</p>
+            <div class="grid gap-4 md:grid-cols-3">
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5"><p class="text-3xl font-black text-white">4.5:1</p><p class="mt-1 text-sm text-slate-400">Minimum for ordinary text.</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5"><p class="text-3xl font-black text-white">3:1</p><p class="mt-1 text-sm text-slate-400">Large text: at least 24px normal or about 18.5px bold.</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5"><p class="text-3xl font-black text-white">3:1</p><p class="mt-1 text-sm text-slate-400">Required visual component/state indicators and meaningful graphics.</p></article>
+            </div>
+            <ul class="mt-4 list-inside list-disc space-y-1 text-slate-300"><li>Test default, hover, focus, selected, invalid, disabled, and visited states where applicable.</li><li>Check text over images and gradients at the least favorable expected position.</li><li>Do not use color as the only error, status, or selection signal.</li><li>Verify focus indicators against adjacent colors in every theme.</li></ul>
+            <div class="mt-4 rounded-lg border border-orange-500/30 bg-orange-500/10 p-4 text-sm text-orange-100"><strong>Disabled controls are exempt from the minimum contrast criteria, but invisibly faint controls can still confuse users.</strong> Treat exemptions as floors, not design goals.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. Test reflow, zoom, spacing, and content stress</h2>
+            <p class="mb-4">Responsive testing is not a screenshot at three popular device widths. It must include user scaling and content that challenges assumptions.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800"><table class="w-full min-w-3xl text-left text-sm"><thead class="bg-slate-900 text-white"><tr><th class="p-3">Test</th><th class="p-3">Procedure</th><th class="p-3">Failure examples</th></tr></thead><tbody class="divide-y divide-slate-800"><tr><td class="p-3">Reflow</td><td class="p-3">Test 320 CSS px, and desktop browser zoom at 400% from a 1280 CSS px viewport</td><td class="p-3">Page-level two-direction scrolling, clipped actions</td></tr><tr><td class="p-3">Text resize</td><td class="p-3">Increase text to 200% without relying only on page zoom</td><td class="p-3">Fixed-height labels, overlapping controls</td></tr><tr><td class="p-3">Text spacing</td><td class="p-3">Override line 1.5, paragraph 2em, letter .12em, word .16em</td><td class="p-3">Ellipsis hides required content, cards overlap</td></tr><tr><td class="p-3">Content stress</td><td class="p-3">Long names, translated labels, errors, empty states, large numbers</td><td class="p-3">Unbreakable rows, detached labels, hidden buttons</td></tr><tr><td class="p-3">Orientation</td><td class="p-3">Portrait and landscape at short and narrow dimensions</td><td class="p-3">Dialogs taller than viewport, unreachable footer</td></tr></tbody></table></div>
+            <p class="mt-3 text-sm text-slate-400">WCAG Reflow allows two-dimensional layouts needed for understanding—such as data tables and maps—but the exception applies only to that region. Put the table in an intentional <code>overflow-x-auto</code> container while headings, filters, and pagination still reflow.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">7. Exercise user preferences and input capabilities</h2>
+            <p class="mb-4">Tailwind’s variants help adapt presentation, but only testing proves the adapted state remains operable and understandable.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;button class="transition hover:-translate-y-0.5
+  motion-reduce:transition-none motion-reduce:hover:translate-y-0
+  contrast-more:outline-2 contrast-more:outline-current
+  forced-colors:border forced-colors:border-current"&gt;
+  Save changes
+&lt;/button&gt;
+
+&lt;span class="sr-only sm:not-sr-only"&gt;Account settings&lt;/span&gt;</code></pre>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Reduced motion</strong><p class="text-sm text-slate-400">Remove nonessential motion without hiding state changes.</p></div><div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Forced colors</strong><p class="text-sm text-slate-400">Confirm icons, boundaries, selection, and focus survive system colors.</p></div><div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Contrast preference</strong><p class="text-sm text-slate-400">Strengthen weak boundaries where <code>contrast-more:</code> is useful.</p></div><div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Coarse pointer</strong><p class="text-sm text-slate-400">Test touch-sized controls and avoid hover-only disclosure.</p></div><div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">No scripting</strong><p class="text-sm text-slate-400">Verify the agreed fallback for essential content and actions.</p></div><div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Print</strong><p class="text-sm text-slate-400">Keep required content visible and remove irrelevant controls.</p></div></div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">8. Automate a representative responsive matrix</h2>
+            <p class="mb-4">Choose projects by capability and risk, not by collecting device names. Include a desktop engine, a narrow touch context, relevant browsers, both themes, and preference overrides.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">// playwright.config.ts
+import { defineConfig, devices } from "@playwright/test"
+
+export default defineConfig({
+  projects: [
+    { name: "desktop-chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "mobile-webkit", use: { ...devices["iPhone 13"] } },
+    { name: "narrow-firefox", use: {
+      ...devices["Desktop Firefox"], viewport: { width: 320, height: 700 },
+    } },
+    { name: "reduced-motion", use: {
+      ...devices["Desktop Chrome"], reducedMotion: "reduce",
+    } },
+    { name: "forced-colors", use: {
+      ...devices["Desktop Chrome"], forcedColors: "active",
+    } },
+  ],
+})</code></pre>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">test("ordinary content has no page-level horizontal overflow", async ({ page }) =&gt; {
+  await page.goto("/settings")
+  const fits = await page.evaluate(() =&gt;
+    document.documentElement.scrollWidth &lt;= document.documentElement.clientWidth
+  )
+  expect(fits).toBe(true)
+})</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Do not apply a global overflow assertion blindly to pages with legitimate maps or tables. Assert ordinary page content fits, then separately test that each excepted region has its own usable scroll container and accessible context.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">9. Finish with assistive technology and a report</h2>
+            <p class="mb-4">Test at least the assistive-technology and browser combinations your support policy names—for example NVDA with Chrome or Firefox on Windows and VoiceOver with Safari on Apple platforms.</p>
+            <ol class="grid gap-3 sm:grid-cols-2"><li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">Navigate structure</strong><p class="mt-1 text-sm text-slate-400">Landmarks, headings, links, controls, tables, and form fields.</p></li><li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">Complete a task</strong><p class="mt-1 text-sm text-slate-400">Do not merely read the page; submit, correct errors, and confirm success.</p></li><li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">Verify announcements</strong><p class="mt-1 text-sm text-slate-400">Names, roles, state changes, validation, loading, and status messages.</p></li><li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">Record reproducibly</strong><p class="mt-1 text-sm text-slate-400">Criterion, route, state, viewport, browser, AT, steps, impact, and evidence.</p></li></ol>
+            <p class="mt-3 text-sm text-slate-400">Prioritize by user impact and task criticality, not only issue count. One keyboard trap in checkout can be more severe than many low-impact document-structure warnings.</p>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-orange-500/40 bg-orange-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-orange-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Audit and repair a responsive account form:</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>Add a keyboard-visible skip link and logical labeled fields.</li>
+                    <li>Expose invalid state and connect each error to its field.</li>
+                    <li>Prevent horizontal overflow at 320 CSS pixels.</li>
+                    <li>Keep focus visible above a sticky action bar and use generous targets.</li>
+                    <li>Add axe, narrow-viewport, keyboard, and target-size checks, then list the required manual tests.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-orange-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-orange-300 group-open:border-b group-open:border-orange-500/30">View solution</summary>
+                    <div class="space-y-4 p-4">
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;html class="scroll-pb-24"&gt;
+&lt;body&gt;
+  &lt;a href="#main" class="sr-only focus:not-sr-only focus:fixed
+    focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg
+    focus:bg-white focus:px-4 focus:py-2 focus:text-slate-950"&gt;
+    Skip to main content
+  &lt;/a&gt;
+
+  &lt;main id="main" class="mx-auto min-w-0 max-w-3xl px-4 pb-28"&gt;
+    &lt;h1 class="text-3xl font-bold"&gt;Account settings&lt;/h1&gt;
+    &lt;form class="mt-6 grid min-w-0 gap-5 sm:grid-cols-2"&gt;
+      &lt;div class="min-w-0 sm:col-span-2"&gt;
+        &lt;label for="email" class="font-semibold"&gt;Email address&lt;/label&gt;
+        &lt;input id="email" name="email" type="email" required
+          aria-invalid="true" aria-describedby="email-error"
+          class="mt-2 min-h-11 w-full min-w-0 rounded-lg border border-red-500
+                 bg-slate-950 px-3 focus-visible:outline-2
+                 focus-visible:outline-offset-2 focus-visible:outline-orange-400" /&gt;
+        &lt;p id="email-error" class="mt-2 text-sm font-medium text-red-300"&gt;
+          Enter a valid email address.
+        &lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;div class="sticky bottom-0 col-span-full -mx-4 border-t border-slate-700
+        bg-slate-950/95 p-4 backdrop-blur"&gt;
+        &lt;button type="submit" class="min-h-11 rounded-lg bg-orange-500 px-5
+          font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2
+          focus-visible:outline-white"&gt;Save changes&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/form&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">import { test, expect } from "@playwright/test"
+import AxeBuilder from "@axe-core/playwright"
+
+test.use({ viewport: { width: 320, height: 700 } })
+
+test("account form passes automated and responsive checks", async ({ page }) =&gt; {
+  await page.goto("/account")
+
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  expect(await page.evaluate(() =&gt;
+    document.documentElement.scrollWidth &lt;= document.documentElement.clientWidth
+  )).toBe(true)
+
+  await page.keyboard.press("Tab")
+  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused()
+
+  const save = page.getByRole("button", { name: "Save changes" })
+  const box = await save.boundingBox()
+  expect(box).not.toBeNull()
+  expect(box!.height).toBeGreaterThanOrEqual(24)
+  expect(box!.width).toBeGreaterThanOrEqual(24)
+})</code></pre>
+                        <p class="text-sm text-slate-400"><strong class="text-white">Manual completion:</strong> test 400% browser zoom from 1280px, 200% text, WCAG text-spacing overrides, full keyboard order, focus above the sticky bar, light/dark contrast, forced colors, reduced motion, long translated content, portrait/landscape, and a supported screen-reader/browser task flow. Automation does not replace these checks.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>Combine static, automated, manual, assistive-technology, and user evaluation.</li>
+                <li>Audit semantic structure and every important rendered state—not only the initial page.</li>
+                <li>Complete primary tasks with keyboard and verify focus is visible, logical, and unobscured.</li>
+                <li>Measure text, non-text, state, and focus contrast across themes.</li>
+                <li>Test 320px reflow, 400% zoom, text resize, text spacing, orientation, and content stress.</li>
+                <li>Exercise reduced motion, forced colors, contrast, touch, print, and scripting assumptions.</li>
+                <li>Automate a risk-based matrix, then report manual findings with reproducible evidence.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-47.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 47</a>
+            <a href="./lesson-49.html" class="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-bold text-white transition hover:bg-orange-400">Lesson 49 →</a>
+        </div>
+    </main>
+</body>
+</html>

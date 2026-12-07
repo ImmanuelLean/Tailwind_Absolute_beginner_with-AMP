@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 43 · Tailwind with React Component APIs</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-orange-400">Lesson 43 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-orange-400">Level 9 · Production Engineering</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Tailwind with React & Component APIs</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Turn utility compositions into predictable React interfaces without hiding HTML or creating a second styling language. You will define deliberate variants, preserve native element props and refs, represent state semantically, and choose component boundaries that remain understandable in production.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. Tailwind and React have separate jobs</h2>
+            <div class="grid gap-4 md:grid-cols-3">
+                <article class="rounded-xl border border-orange-500/40 bg-orange-500/10 p-5"><strong class="text-orange-300">React owns structure</strong><p class="mt-2 text-sm text-slate-300">Props, state, events, composition, rendering, and element semantics.</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5"><strong class="text-white">Tailwind owns presentation</strong><p class="mt-2 text-sm text-slate-400">Static utility tokens compile to CSS; there is no Tailwind runtime in the component.</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5"><strong class="text-white">HTML owns behavior</strong><p class="mt-2 text-sm text-slate-400">Buttons, links, labels, inputs, and landmarks keep their native contracts.</p></article>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">export function SaveButton() {
+  return (
+    &lt;button
+      type="submit"
+      className="rounded-lg bg-orange-500 px-4 py-2 font-bold text-white
+                 hover:bg-orange-400 focus-visible:outline-2
+                 focus-visible:outline-offset-2 focus-visible:outline-orange-400"&gt;
+      Save changes
+    &lt;/button&gt;
+  )
+}</code></pre>
+            <p class="mt-3 text-sm text-slate-400"><code>className</code> is JSX's spelling for the HTML <code>class</code> attribute. Tailwind scans JSX and TSX as text, recognizes complete utility tokens, and emits the same CSS it would for HTML.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. Extract a component when it creates an API</h2>
+            <p class="mb-4">Repeated utilities alone are not always a reason to abstract. Extract when callers benefit from a named responsibility, consistent behavior, or a constrained choice.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full min-w-3xl text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Good boundary</th><th class="p-3">Weak boundary</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">A Button preserves native props and defines supported variants</td><td class="p-3">A wrapper only replaces six visible utilities with an unfamiliar name</td></tr><tr><td class="p-3">A Field coordinates label, control, hint, error, and IDs</td><td class="p-3">A universal Box mirrors every CSS property as a prop</td></tr><tr><td class="p-3">A Dialog owns focus and dismissal behavior</td><td class="p-3">A polymorphic component can become any element but guarantees no semantics</td></tr></tbody>
+                </table>
+            </div>
+            <div class="mt-4 rounded-lg border border-orange-500/30 bg-orange-500/10 p-4 text-sm text-orange-100"><strong>API test:</strong> if the component disappeared, could you describe the responsibility callers would lose? If the answer is only “shorter class strings,” keep the markup local until a stronger boundary appears.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. Map finite props to complete class strings</h2>
+            <p class="mb-4">A variant prop should describe a product choice such as intent or size. Map each value to complete, statically detectable classes instead of exposing raw color names or assembling class fragments.</p>
+            <div class="flex flex-wrap gap-3 rounded-xl border border-slate-800 bg-slate-900 p-6">
+                <button type="button" class="rounded-lg bg-orange-500 px-4 py-2 font-bold text-white hover:bg-orange-400">Primary action</button>
+                <button type="button" class="rounded-lg border border-slate-600 bg-slate-900 px-4 py-2 font-bold text-slate-100 hover:bg-slate-800">Secondary action</button>
+                <button type="button" class="rounded-lg bg-red-600 px-4 py-2 font-bold text-white hover:bg-red-500">Danger action</button>
+                <button type="button" disabled class="rounded-lg bg-orange-500 px-4 py-2 font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Disabled</button>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">const variantClasses = {
+  primary: "bg-orange-500 text-white hover:bg-orange-400",
+  secondary: "border border-slate-600 bg-slate-900 text-slate-100 hover:bg-slate-800",
+  danger: "bg-red-600 text-white hover:bg-red-500",
+} as const
+
+type ButtonVariant = keyof typeof variantClasses
+
+// Good: every possible utility exists as a complete source token.
+className={`${baseClasses} ${variantClasses[variant]}`}
+
+// Bad: bg-orange-500 never exists in full for Tailwind to detect.
+className={`bg-${color}-500 hover:bg-${color}-400`}</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Lesson 44 goes deeper on unsafe dynamic construction, runtime data, CSS variables, and source registration. For now, make component choices finite and visible.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Preserve the native element contract</h2>
+            <p class="mb-4">Consumers should still be able to provide ordinary button attributes, event handlers, accessible names, and refs. Derive your props from the native element instead of manually recreating a partial DOM API.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">import { forwardRef, type ComponentPropsWithoutRef } from "react"
+
+type ButtonProps = ComponentPropsWithoutRef&lt;"button"&gt; &amp; {
+  variant?: keyof typeof variantClasses
+  size?: keyof typeof sizeClasses
+  loading?: boolean
+}
+
+export const Button = forwardRef&lt;HTMLButtonElement, ButtonProps&gt;(
+  function Button(
+    { variant = "primary", size = "md", loading = false,
+      disabled, className = "", children, type = "button", ...props },
+    ref,
+  ) {
+    return (
+      &lt;button
+        {...props}
+        ref={ref}
+        type={type}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
+        className={`${baseClasses} ${variantClasses[variant]}
+                    ${sizeClasses[size]} ${className}`}&gt;
+        {loading ? "Working…" : children}
+      &lt;/button&gt;
+    )
+  },
+)</code></pre>
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Default <code>type="button"</code>.</strong><p class="mt-1 text-sm text-slate-400">A reusable button should not unexpectedly submit its nearest form.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Derived disabled state.</strong><p class="mt-1 text-sm text-slate-400">Loading prevents duplicate activation while preserving an explicit disabled prop.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Forward the ref.</strong><p class="mt-1 text-sm text-slate-400">Focus management and integrations can reach the actual DOM element.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Spread deliberately.</strong><p class="mt-1 text-sm text-slate-400">Place controlled attributes after the spread so callers cannot break component invariants.</p></li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Put state in semantics, then style the state</h2>
+            <p class="mb-4">Prefer native attributes and meaningful data attributes over duplicating state only inside class branches. This keeps behavior inspectable and lets variants express presentation.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;button
+  disabled={disabled || loading}
+  aria-busy={loading || undefined}
+  data-loading={loading || undefined}
+  className="inline-flex items-center gap-2 rounded-lg px-4 py-2
+             disabled:cursor-not-allowed disabled:opacity-40
+             data-loading:pointer-events-none"&gt;
+  &lt;Spinner aria-hidden="true"
+    className="hidden size-4 animate-spin motion-reduce:animate-none
+               in-data-loading:inline-block" /&gt;
+  {children}
+&lt;/button&gt;</code></pre>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2"><div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm"><strong class="text-emerald-300">Semantics first</strong><p class="mt-1"><code>disabled</code> changes button behavior; <code>aria-busy</code> communicates processing; <code>data-loading</code> is a styling hook.</p></div><div class="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm"><strong class="text-red-300">Classes alone are insufficient</strong><p class="mt-1"><code>opacity-40 pointer-events-none</code> neither disables keyboard activation nor communicates state.</p></div></div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. Composition scales better than option-heavy components</h2>
+            <p class="mb-4">Keep required behavior inside the owner, but let callers compose optional content as children. This avoids APIs with dozens of booleans for every possible header, icon, footer, and layout.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5"><h3 class="font-bold text-white">Prefer children for content</h3><pre class="mt-3 overflow-x-auto text-xs text-slate-300"><code>&lt;Card&gt;
+  &lt;CardHeader&gt;Usage&lt;/CardHeader&gt;
+  &lt;UsageChart /&gt;
+  &lt;CardFooter&gt;&lt;UpgradeLink /&gt;&lt;/CardFooter&gt;
+&lt;/Card&gt;</code></pre></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5"><h3 class="font-bold text-white">Avoid a prop for every fragment</h3><pre class="mt-3 overflow-x-auto text-xs text-slate-300"><code>&lt;Card
+  showHeader
+  headerIcon="chart"
+  showFooter
+  footerAlign="end"
+  renderChart
+/&gt;</code></pre></article>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">Do not make a component polymorphic merely to reduce file count. A button and a link have different semantics, keyboard behavior, disabled behavior, and required props; separate components are often the safer API.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">7. Decide who owns layout and class overrides</h2>
+            <p class="mb-4">A component should own its internal appearance. Its parent should own external layout such as grid placement and surrounding gaps. A <code>className</code> escape hatch is useful, but it is not a substitute for an intentional API.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800"><table class="w-full text-left text-sm"><thead class="bg-slate-900 text-white"><tr><th class="p-3">Concern</th><th class="p-3">Typical owner</th><th class="p-3">Example</th></tr></thead><tbody class="divide-y divide-slate-800"><tr><td class="p-3">Button padding and focus ring</td><td class="p-3">Button</td><td class="p-3"><code>size="lg"</code></td></tr><tr><td class="p-3">Grid span and page width</td><td class="p-3">Parent layout</td><td class="p-3"><code>className="md:col-span-2"</code></td></tr><tr><td class="p-3">Product intent</td><td class="p-3">Component API</td><td class="p-3"><code>variant="danger"</code></td></tr><tr><td class="p-3">Conflicting utility resolution</td><td class="p-3">Composition policy</td><td class="p-3">Covered in Lesson 45</td></tr></tbody></table></div>
+            <p class="mt-3 text-sm text-slate-400">Do not assume the last class in a <code>className</code> string wins; generated stylesheet order controls equal-specificity utilities. Lesson 45 will establish a safe conflict-management policy.</p>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-orange-500/40 bg-orange-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-orange-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Build a dismissible React notice with a production-ready API:</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>Support <code>info</code>, <code>success</code>, and <code>danger</code> tones through complete class maps.</li>
+                    <li>Require a title, accept children, and expose an optional <code>onDismiss</code> callback.</li>
+                    <li>Use <code>role="status"</code> for ordinary updates and <code>role="alert"</code> for danger.</li>
+                    <li>Give the dismiss button an accessible name and native focus styles.</li>
+                    <li>Render it from a parent with <code>useState</code> so dismissal genuinely works.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-orange-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-orange-300 group-open:border-b group-open:border-orange-500/30">View solution</summary>
+                    <div class="p-4">
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">import { useState, type ReactNode } from "react"
+
+const toneClasses = {
+  info: "border-sky-500/40 bg-sky-500/10 text-sky-100",
+  success: "border-emerald-500/40 bg-emerald-500/10 text-emerald-100",
+  danger: "border-red-500/40 bg-red-500/10 text-red-100",
+} as const
+
+type NoticeProps = {
+  title: string
+  children: ReactNode
+  tone?: keyof typeof toneClasses
+  onDismiss?: () =&gt; void
+}
+
+function Notice({ title, children, tone = "info", onDismiss }: NoticeProps) {
+  return (
+    &lt;section
+      role={tone === "danger" ? "alert" : "status"}
+      className={`flex items-start gap-4 rounded-xl border p-4 ${toneClasses[tone]}`}&gt;
+      &lt;div className="min-w-0 flex-1"&gt;
+        &lt;h2 className="font-bold"&gt;{title}&lt;/h2&gt;
+        &lt;div className="mt-1 text-sm opacity-90"&gt;{children}&lt;/div&gt;
+      &lt;/div&gt;
+      {onDismiss &amp;&amp; (
+        &lt;button type="button" onClick={onDismiss} aria-label={`Dismiss ${title}`}
+          className="rounded-md p-1 hover:bg-white/10 focus-visible:outline-2
+                     focus-visible:outline-offset-2 focus-visible:outline-current"&gt;
+          &lt;span aria-hidden="true"&gt;×&lt;/span&gt;
+        &lt;/button&gt;
+      )}
+    &lt;/section&gt;
+  )
+}
+
+export function SaveNotice() {
+  const [visible, setVisible] = useState(true)
+
+  return visible ? (
+    &lt;Notice title="Changes saved" tone="success" onDismiss={() =&gt; setVisible(false)}&gt;
+      Your profile is now up to date.
+    &lt;/Notice&gt;
+  ) : null
+}</code></pre>
+                        <p class="mt-3 text-sm text-slate-400">The tone union and class map stay synchronized, the caller owns visibility, and the component owns notice semantics and presentation. In a real app, choose live-region roles based on urgency and avoid announcing content that was already present at initial render.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>React owns component behavior and structure; Tailwind generates presentation with no client runtime.</li>
+                <li>Extract components around coherent responsibilities and useful APIs, not class-string length alone.</li>
+                <li>Finite props should map to complete static class names that Tailwind can detect.</li>
+                <li>Derive props from native elements, preserve refs, and protect controlled invariants.</li>
+                <li>Represent state with native, ARIA, or data attributes before styling it.</li>
+                <li>Prefer composition to option-heavy components and define ownership for layout and overrides.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-42.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 42</a>
+            <a href="./lesson-44.html" class="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-bold text-white transition hover:bg-orange-400">Lesson 44 →</a>
+        </div>
+    </main>
+</body>
+</html>

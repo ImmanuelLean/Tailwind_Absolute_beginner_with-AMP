@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 18 · Container Queries & Units</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-cyan-400">Lesson 18 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-cyan-400 font-semibold">Level 5 · Advanced Variants & Selectors</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Container Queries & Container Units</h1>
+        <p class="text-lg text-slate-400 mb-10">Make a reusable component respond to the space it actually receives—not merely the width of the browser.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Viewport query or container query?</h2>
+            <p class="mb-4">A viewport variant such as <code class="text-cyan-400">md:</code> asks, “How wide is the browser?” A container variant such as <code class="text-cyan-400">@md:</code> asks, “How wide is this component's query container?”</p>
+            <div class="grid sm:grid-cols-2 gap-3">
+                <div class="bg-slate-900 border border-slate-800 rounded-lg p-4"><strong class="text-white">Use viewport queries</strong><p class="text-sm text-slate-400 mt-1">For page-level structure: navigation, sidebars, and main layout.</p></div>
+                <div class="bg-slate-900 border border-cyan-500/40 rounded-lg p-4"><strong class="text-cyan-300">Use container queries</strong><p class="text-sm text-slate-400 mt-1">For reusable cards, widgets, and components placed in different layouts.</p></div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Create a query container</h2>
+            <p class="mb-4">Add <code class="text-cyan-400">@container</code> to a parent. Its descendants can then use container variants like <code class="text-cyan-400">@sm:</code> and <code class="text-cyan-400">@lg:</code>. Tailwind's container breakpoints use a separate size scale from viewport breakpoints.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇 Same card, different container widths</p>
+            <div class="grid lg:grid-cols-[2fr_1fr] gap-4 mb-4">
+                <div class="@container bg-slate-900 border border-slate-800 rounded-xl p-4">
+                    <article class="grid gap-4 @sm:grid-cols-[5rem_1fr] @sm:items-center">
+                        <div class="h-20 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 grid place-items-center text-3xl">📊</div>
+                        <div><p class="text-xs font-bold text-cyan-400">WIDE SLOT</p><h3 class="font-bold text-white">Quarterly analytics</h3><p class="text-sm text-slate-400">This card gains columns when its own container reaches <code>@sm</code>.</p></div>
+                    </article>
+                </div>
+                <div class="@container bg-slate-900 border border-slate-800 rounded-xl p-4">
+                    <article class="grid gap-4 @sm:grid-cols-[5rem_1fr] @sm:items-center">
+                        <div class="h-20 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 grid place-items-center text-3xl">📊</div>
+                        <div><p class="text-xs font-bold text-cyan-400">NARROW SLOT</p><h3 class="font-bold text-white">Quarterly analytics</h3><p class="text-sm text-slate-400">The same classes remain stacked when this container is narrow.</p></div>
+                    </article>
+                </div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="@container"&gt;
+  &lt;article class="grid gap-4 @sm:grid-cols-[5rem_1fr] @sm:items-center"&gt;
+    ...
+  &lt;/article&gt;
+&lt;/div&gt;</code></pre>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Important:</strong> the <code>@container</code> class belongs on an ancestor. A component cannot query itself, and only descendants respond to that container.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Named containers prevent ambiguity</h2>
+            <p class="mb-4">Nested layouts may contain several query containers. Name the one you intend to measure with <code class="text-cyan-400">@container/card</code>, then target it with variants such as <code class="text-cyan-400">@sm/card:</code>.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;main class="@container/page"&gt;
+  &lt;aside class="@container/card"&gt;
+    &lt;article class="@sm/card:flex @sm/card:items-center"&gt;...&lt;/article&gt;
+  &lt;/aside&gt;
+&lt;/main&gt;</code></pre>
+            <p class="text-sm text-slate-400 mt-3">Without a name, a container variant uses the nearest suitable ancestor container. Names make reusable components predictable inside nested layouts.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Ranges and one-off container sizes</h2>
+            <p class="mb-4">Container variants compose like responsive variants. Use a maximum or a range when a layout should exist only within certain container widths.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="@max-md:text-sm"&gt;Narrow-container text&lt;/div&gt;
+
+&lt;div class="@sm:@max-lg:grid-cols-2"&gt;Only in the sm → lg range&lt;/div&gt;
+
+&lt;div class="@[30rem]:flex-row"&gt;One-off 30rem threshold&lt;/div&gt;</code></pre>
+            <p class="text-sm text-slate-400 mt-3">Use the named scale for repeated decisions. Reserve arbitrary thresholds such as <code>@[30rem]:</code> for genuinely one-off constraints.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Container-relative units</h2>
+            <p class="mb-4">Container units size values from the query container. For example, <code class="text-cyan-400">1cqw</code> is 1% of its width and <code class="text-cyan-400">1cqh</code> is 1% of its height.</p>
+            <div class="@container bg-slate-900 border border-slate-800 rounded-xl p-[clamp(1rem,4cqw,2rem)] mb-4">
+                <p class="text-xs font-bold text-cyan-400">FLUID INSIDE THE COMPONENT</p>
+                <h3 class="text-[clamp(1.25rem,6cqw,2rem)] leading-tight font-extrabold text-white">Container-aware heading</h3>
+                <div class="mt-4 h-2 w-[65cqw] max-w-full rounded-full bg-cyan-500"></div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="@container p-[clamp(1rem,4cqw,2rem)]"&gt;
+  &lt;h3 class="text-[clamp(1.25rem,6cqw,2rem)]"&gt;...&lt;/h3&gt;
+  &lt;div class="w-[65cqw]"&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+            <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                <div class="bg-slate-900 border border-slate-800 rounded-lg p-4"><code class="text-cyan-400">cqi / cqb</code><p class="text-slate-400 mt-1">1% of the inline or block size—useful for writing-mode-aware designs.</p></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg p-4"><code class="text-cyan-400">cqmin / cqmax</code><p class="text-slate-400 mt-1">1% of the smaller or larger container dimension.</p></div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. A professional decision rule</h2>
+            <ul class="space-y-3 text-slate-300">
+                <li class="flex gap-3"><span class="text-cyan-400 font-bold">1.</span><span>Let the page decide <strong class="text-white">where a component goes</strong> with Grid, Flexbox, and viewport variants.</span></li>
+                <li class="flex gap-3"><span class="text-cyan-400 font-bold">2.</span><span>Let the component decide <strong class="text-white">how it looks in the available slot</strong> with container variants.</span></li>
+                <li class="flex gap-3"><span class="text-cyan-400 font-bold">3.</span><span>Use container units for controlled fluid sizing, preferably bounded by <code>clamp()</code>.</span></li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-cyan-500/10 border border-cyan-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-cyan-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Build a reusable product card that:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Queries a named container called <code>product</code>.</li>
+                    <li>Stacks by default and switches to image/content columns at <code>@sm/product</code>.</li>
+                    <li>Moves the price and button into one row at <code>@lg/product</code>.</li>
+                    <li>Uses <code>cqw</code> with <code>clamp()</code> for fluid inner padding.</li>
+                    <li>Works unchanged in both a narrow sidebar and a wide content area.</li>
+                </ol>
+                <details class="mt-6 border border-cyan-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-cyan-300 group-open:border-b group-open:border-cyan-500/30">View solution</summary>
+                    <div class="p-4 space-y-3">
+                        <p class="text-sm text-slate-400">Place this same component in parent columns of different widths to see it adapt independently:</p>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="@container/product"&gt;
+  &lt;article class="grid gap-4 rounded-xl border border-slate-800 bg-slate-900
+    p-[clamp(1rem,4cqw,1.75rem)] @sm/product:grid-cols-[8rem_1fr]"&gt;
+    &lt;div class="min-h-32 rounded-lg bg-gradient-to-br
+      from-cyan-400 to-blue-600"&gt;&lt;/div&gt;
+
+    &lt;div&gt;
+      &lt;p class="text-xs font-bold text-cyan-400"&gt;NEW ARRIVAL&lt;/p&gt;
+      &lt;h3 class="text-xl font-bold text-white"&gt;Studio headphones&lt;/h3&gt;
+      &lt;p class="mt-1 text-sm text-slate-400"&gt;
+        Balanced sound and all-day comfort.
+      &lt;/p&gt;
+
+      &lt;div class="mt-4 grid gap-3 @lg/product:flex
+        @lg/product:items-center @lg/product:justify-between"&gt;
+        &lt;strong class="text-2xl text-white"&gt;$149&lt;/strong&gt;
+        &lt;button class="rounded-lg bg-cyan-500 px-4 py-2 font-bold
+          text-slate-950 hover:bg-cyan-400"&gt;Add to cart&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/article&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li><code>@container</code> establishes an ancestor that descendants can query.</li>
+                <li>Container variants use <code>@</code>, such as <code>@sm:</code> and <code>@lg:</code>.</li>
+                <li>Named containers keep nested component queries explicit.</li>
+                <li>Maximum, range, and arbitrary container variants handle special thresholds.</li>
+                <li><code>cqw</code>, <code>cqh</code>, <code>cqi</code>, <code>cqb</code>, <code>cqmin</code>, and <code>cqmax</code> enable container-relative sizing.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-17.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 17</a>
+            <a href="./lesson-19.html" class="inline-flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: Groups & Peers →</a>
+        </div>
+    </main>
+</body>
+</html>

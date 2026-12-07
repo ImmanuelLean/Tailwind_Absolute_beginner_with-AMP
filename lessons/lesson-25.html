@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 25 · Source Detection</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Lesson 25 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-emerald-400 font-semibold">Level 6 · Tailwind v4 Architecture</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4"><code>@source</code>, Detection, Safelisting & Monorepos</h1>
+        <p class="text-lg text-slate-400 mb-10">Control where Tailwind discovers class candidates, make external components visible to the build, and solve missing CSS without shipping an uncontrolled bundle.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Tailwind scans text, not your programming language</h2>
+            <p class="mb-4">Tailwind reads source files as plain text and extracts tokens that could be utility classes. It does not parse HTML, execute JavaScript, understand template expressions, or follow runtime values.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">source text
+    ↓ candidate extraction
+"rounded-xl"  "bg-emerald-500"  "hover:bg-emerald-400"
+    ↓ utility validation
+generated CSS for recognized candidates only</code></pre>
+            <div class="mt-4 bg-slate-900 border border-slate-800 rounded-lg p-4 text-sm text-slate-300"><strong class="text-white">Consequence:</strong> complete class names can exist in any supported source syntax. Tailwind only needs the literal tokens—not a particular <code>class</code> or <code>className</code> attribute.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Automatic detection is the default</h2>
+            <p class="mb-4">Tailwind starts from the build's current working directory and scans project files automatically. You do not need a v3-style <code>content</code> array for an ordinary application.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Not scanned automatically</th><th class="p-3">Reason</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Paths ignored by <code>.gitignore</code></td><td class="p-3">Usually generated or external content</td></tr><tr><td class="p-3"><code>node_modules</code></td><td class="p-3">Dependencies are excluded by default</td></tr><tr><td class="p-3">Binary files</td><td class="p-3">Images, video, archives, and similar formats</td></tr><tr><td class="p-3">CSS files</td><td class="p-3">Stylesheets are not content templates</td></tr><tr><td class="p-3">Common lock files</td><td class="p-3">Large generated package metadata</td></tr></tbody>
+                </table>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">Ignored does not mean impossible to scan. Register a required external source explicitly.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Dynamic class construction is invisible</h2>
+            <p class="mb-4">Because Tailwind does not execute expressions, fragments that become a class only at runtime are not valid source candidates.</p>
+            <div class="grid sm:grid-cols-2 gap-3 mb-4">
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4"><strong class="text-rose-300">❌ Constructed fragments</strong><pre class="mt-3 overflow-x-auto text-xs"><code>const badge = `bg-${color}-500`
+
+&lt;div class="text-{{ state }}-600"&gt;</code></pre></div>
+                <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4"><strong class="text-emerald-300">✅ Complete strings</strong><pre class="mt-3 overflow-x-auto text-xs"><code>const colors = {
+  success: "bg-emerald-500",
+  error: "bg-rose-500",
+}</code></pre></div>
+            </div>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇 Classes come from a finite map</p>
+            <div class="flex flex-wrap gap-3">
+                <span class="rounded-full bg-emerald-500/15 px-3 py-1 text-sm font-semibold text-emerald-300">Successful</span>
+                <span class="rounded-full bg-amber-500/15 px-3 py-1 text-sm font-semibold text-amber-300">Pending</span>
+                <span class="rounded-full bg-rose-500/15 px-3 py-1 text-sm font-semibold text-rose-300">Failed</span>
+            </div>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Prefer mapping over safelisting.</strong> A static variant map is detectable, validates allowed values, and lets each option use intentionally different classes. Safelisting is for cases where classes truly cannot appear in source.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Register ignored or external sources</h2>
+            <p class="mb-4">Use <code class="text-emerald-400">@source</code> for an external component library, generated template directory, or other required path that automatic detection excludes.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@import "tailwindcss";
+
+@source "../node_modules/@acme/ui-lib";
+@source "../generated/templates";</code></pre>
+            <p class="mt-3 text-sm text-slate-400"><code>@source</code> paths resolve relative to the stylesheet containing the directive. Register the narrowest directory that owns the class-bearing source.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Set a stable base path in monorepos</h2>
+            <p class="mb-4">Automatic detection normally starts from the process's current working directory. A monorepo command may run from a different directory than an app expects. Set the base explicitly with <code class="text-emerald-400">source()</code> on the import.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">/* apps/storefront/src/app.css */
+@import "tailwindcss" source("..");
+
+/* The automatic source base is now apps/storefront,
+   independent of where the build command runs. */</code></pre>
+            <p class="mt-3 text-sm text-slate-400">The <code>source()</code> base is resolved relative to the stylesheet. Use it to make builds reproducible from both the repository root and the app directory.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Use explicit mode for isolated stylesheets</h2>
+            <p class="mb-4">Disable automatic detection with <code class="text-emerald-400">source(none)</code>, then register every allowed source. This is useful when one repository builds separate CSS bundles for different applications.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">/* admin.css */
+@import "tailwindcss" source(none);
+@source "../admin";
+@source "../shared";
+
+/* storefront.css */
+@import "tailwindcss" source(none);
+@source "../storefront";
+@source "../shared";</code></pre>
+            <p class="mt-3 text-sm text-slate-400">This prevents admin-only classes from inflating the storefront bundle and makes each stylesheet's ownership explicit.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. Exclude irrelevant paths</h2>
+            <p class="mb-4">Use <code class="text-emerald-400">@source not</code> to skip a known directory inside the scan scope.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@import "tailwindcss" source("../src");
+
+@source not "../src/components/legacy";
+@source not "../src/fixtures";</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Exclusion can improve large-repository build performance and prevent example fixtures from creating accidental CSS. Do not exclude directories that render in production.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">8. Safelist exact utilities with <code>inline()</code></h2>
+            <p class="mb-4">When a complete class genuinely cannot exist in a scanned file—for example, it arrives from trusted database configuration—force generation with <code class="text-emerald-400">@source inline()</code>.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@source inline("underline");
+
+/* Include the base class and two variants. */
+@source inline("{hover:,focus:,}underline");</code></pre>
+            <p class="mt-3 text-sm text-slate-400">The empty item after the final comma represents the unprefixed base utility.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">9. Brace expansion creates controlled sets</h2>
+            <p class="mb-4"><code>@source inline()</code> supports brace expansion, including numeric ranges. This can express a finite generated set compactly.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@source inline(
+  "{hover:,}bg-red-{50,{100..900..100},950}"
+);</code></pre>
+            <p class="mt-3 text-sm text-slate-400">This generates shades 50, 100 through 900 in steps of 100, and 950—plus a hover variant for every shade.</p>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Watch bundle size:</strong> variants multiply every value in the expansion. Safelist the smallest finite set required by your runtime contract, not an entire palette “just in case.”</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">10. Block classes deliberately</h2>
+            <p class="mb-4">Use <code class="text-emerald-400">@source not inline()</code> to prevent classes from being generated even if source detection finds them.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@source not inline(
+  "{hover:,focus:,}bg-red-{50,{100..900..100},950}"
+);</code></pre>
+            <p class="mt-3 text-sm text-slate-400">This is an explicit output policy, not a substitute for deleting incorrect classes from application code. Use it at controlled boundaries where a utility family must be unavailable.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">11. A practical monorepo setup</h2>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">repo/
+  apps/
+    storefront/
+      src/app.css
+      src/components/
+  packages/
+    ui/
+      src/
+    legacy/
+
+/* apps/storefront/src/app.css */
+@import "tailwindcss" source(none);
+@source "./components";
+@source "../../../packages/ui/src";
+@source not "../../../packages/ui/src/fixtures";</code></pre>
+            <ul class="space-y-2 text-sm text-slate-300"><li><strong class="text-white">Application source:</strong> scanned explicitly.</li><li><strong class="text-white">Shared UI package:</strong> registered because it lives outside the app.</li><li><strong class="text-white">Fixtures:</strong> excluded because they never ship.</li><li><strong class="text-white">Legacy package:</strong> absent because this bundle does not own it.</li></ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">12. Debug missing classes in order</h2>
+            <ol class="space-y-3 text-slate-300">
+                <li class="flex gap-3"><span class="font-bold text-emerald-400">1.</span><span>Confirm the complete literal class exists in a source file.</span></li>
+                <li class="flex gap-3"><span class="font-bold text-emerald-400">2.</span><span>Confirm the utility is valid for the installed Tailwind version and theme.</span></li>
+                <li class="flex gap-3"><span class="font-bold text-emerald-400">3.</span><span>Check whether the path is outside the base, ignored, excluded, or in <code>node_modules</code>.</span></li>
+                <li class="flex gap-3"><span class="font-bold text-emerald-400">4.</span><span>Register the missing source or replace dynamic construction with a static map.</span></li>
+                <li class="flex gap-3"><span class="font-bold text-emerald-400">5.</span><span>Safelist only when source registration and static mapping cannot represent the runtime contract.</span></li>
+            </ol>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-emerald-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Configure an isolated admin CSS bundle that:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Disables automatic detection.</li>
+                    <li>Scans the admin source and a shared UI package.</li>
+                    <li>Excludes UI package fixtures.</li>
+                    <li>Safelists base, hover, and focus-visible variants of <code>underline</code>.</li>
+                    <li>Uses a static map for three alert color combinations instead of constructing class fragments.</li>
+                </ol>
+                <details class="mt-6 border border-emerald-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-emerald-300 group-open:border-b group-open:border-emerald-500/30">View solution</summary>
+                    <div class="p-4 space-y-3">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">/* apps/admin/src/admin.css */
+@import "tailwindcss" source(none);
+
+@source ".";
+@source "../../../packages/ui/src";
+@source not "../../../packages/ui/src/fixtures";
+@source inline("{hover:,focus-visible:,}underline");</code></pre>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">// Complete strings remain visible to Tailwind's scanner.
+const alertVariants = {
+  success: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
+  warning: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+  danger: "border-rose-500/40 bg-rose-500/10 text-rose-300",
+}
+
+export function Alert({ tone, children }) {
+  return (
+    &lt;div className={`rounded-lg border p-4 ${alertVariants[tone]}`}&gt;
+      {children}
+    &lt;/div&gt;
+  )
+}</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Tailwind extracts class candidates from plain text and never executes source code.</li>
+                <li>Automatic detection skips ignored paths, dependencies, binaries, CSS, and lock files.</li>
+                <li><code>@source</code> registers external paths; <code>@source not</code> excludes paths.</li>
+                <li><code>source()</code> stabilizes the base; <code>source(none)</code> creates isolated explicit bundles.</li>
+                <li><code>@source inline()</code> safelists finite classes and supports brace expansion.</li>
+                <li>Prefer complete static maps over dynamic fragments or oversized safelists.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-24.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 24</a>
+            <a href="./lesson-26.html" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Lesson 26 →</a>
+        </div>
+    </main>
+</body>
+</html>

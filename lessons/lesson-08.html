@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 8 · Navbars & Menus</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-sky-400">Lesson 8 of 16</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-sky-400 font-semibold">Phase 2 · Real Components</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Navbars & Menus</h1>
+        <p class="text-lg text-slate-400 mb-10">Every site has one. A navbar is just flexbox: logo on one side, links and a button on the other.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. The skeleton: flex justify-between</h2>
+            <p class="mb-4"><code class="text-sky-400">flex items-center justify-between</code> pushes the logo left and everything else right, vertically centered.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-5 py-3 mb-4">
+                <span class="font-extrabold text-white">Logo</span>
+                <button class="bg-sky-500 text-slate-950 font-bold px-4 py-2 rounded-lg">Sign up</button>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;nav class="flex items-center justify-between px-5 py-3"&gt;
+  &lt;span&gt;Logo&lt;/span&gt;
+  &lt;button&gt;Sign up&lt;/button&gt;
+&lt;/nav&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. A row of links</h2>
+            <p class="mb-4">Group the links in their own flex container with a <code class="text-sky-400">gap</code>.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-5 py-3 mb-4">
+                <span class="font-extrabold text-white">Nimbus</span>
+                <div class="flex items-center gap-6 text-sm font-medium text-slate-300">
+                    <a href="#" class="hover:text-white">Features</a>
+                    <a href="#" class="hover:text-white">Pricing</a>
+                    <a href="#" class="hover:text-white">Docs</a>
+                </div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="flex items-center gap-6"&gt;
+  &lt;a class="hover:text-white"&gt;Features&lt;/a&gt;
+  &lt;a class="hover:text-white"&gt;Pricing&lt;/a&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Sticky + blur header</h2>
+            <p class="mb-4">Real headers stay on top when you scroll. This exact page uses it — look up! The pattern:</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800"&gt;...&lt;/nav&gt;</code></pre>
+            <p class="text-slate-400 text-sm"><code>sticky top-0</code> pins it, <code>bg-.../80</code> + <code>backdrop-blur</code> gives the frosted-glass effect, <code>z-10</code> keeps it above content.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Responsive: hide links, show hamburger</h2>
+            <p class="mb-4">On mobile, hide the link row (<code class="text-sky-400">hidden md:flex</code>) and show a menu button (<code class="text-sky-400">md:hidden</code>). Resize the window to see the swap.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-5 py-3 mb-4">
+                <span class="font-extrabold text-white">Nimbus</span>
+                <div class="hidden md:flex items-center gap-6 text-sm text-slate-300">
+                    <a href="#" class="hover:text-white">Features</a>
+                    <a href="#" class="hover:text-white">Pricing</a>
+                </div>
+                <button class="md:hidden text-white text-2xl">☰</button>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="hidden md:flex gap-6"&gt;...links...&lt;/div&gt;
+&lt;button class="md:hidden"&gt;☰&lt;/button&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. A dropdown with group-hover</h2>
+            <p class="mb-4">Wrap a trigger + menu in a <code class="text-sky-400">group</code>, then reveal the menu on <code class="text-sky-400">group-hover</code>. Hover "Products":</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="mb-4">
+                <div class="relative group inline-block">
+                    <button class="bg-slate-800 text-white px-4 py-2 rounded-lg">Products ▾</button>
+                    <div class="absolute left-0 mt-2 w-40 bg-slate-800 border border-slate-700 rounded-lg p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition">
+                        <a href="#" class="block px-3 py-1.5 rounded hover:bg-slate-700 text-sm">Analytics</a>
+                        <a href="#" class="block px-3 py-1.5 rounded hover:bg-slate-700 text-sm">Reports</a>
+                    </div>
+                </div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="relative group"&gt;
+  &lt;button&gt;Products ▾&lt;/button&gt;
+  &lt;div class="absolute opacity-0 invisible group-hover:opacity-100 group-hover:visible transition"&gt;
+    ...menu...
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Putting it together</h2>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-5 py-3 mb-4">
+                <span class="font-extrabold text-white">Nimbus<span class="text-sky-400">.</span></span>
+                <div class="hidden md:flex items-center gap-6 text-sm text-slate-300">
+                    <a href="#" class="hover:text-white">Features</a>
+                    <a href="#" class="hover:text-white">Pricing</a>
+                    <a href="#" class="hover:text-white">Docs</a>
+                </div>
+                <button class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2 rounded-lg transition">Get started</button>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-sky-500/10 border border-sky-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-sky-300 mb-4">🎯 Your Exercise</h2>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Build a sticky navbar: logo left, three links + a "Get started" button right.</li>
+                    <li>Use <code class="text-sky-400">flex items-center justify-between</code>.</li>
+                    <li>Hide the links on mobile with <code class="text-sky-400">hidden md:flex</code> and add a <code class="text-sky-400">☰</code> button that's <code class="text-sky-400">md:hidden</code>.</li>
+                    <li>Make it <code class="text-sky-400">sticky top-0 backdrop-blur</code>.</li>
+                </ol>
+                <details class="mt-6 border border-sky-500/40 rounded-lg bg-slate-950/40 group"><summary class="cursor-pointer p-4 font-semibold text-sky-300 group-open:border-b group-open:border-sky-500/30">View solution</summary><div class="p-4"><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;header class="sticky top-0 bg-slate-950/80 backdrop-blur"&gt;
+  &lt;nav class="px-6 py-4 flex items-center justify-between"&gt;
+    &lt;a href="#" class="font-bold"&gt;Nimbus&lt;/a&gt;
+    &lt;div class="hidden md:flex items-center gap-6"&gt;&lt;a href="#"&gt;Features&lt;/a&gt;&lt;a href="#"&gt;Pricing&lt;/a&gt;&lt;a href="#"&gt;Docs&lt;/a&gt;&lt;button class="bg-sky-500 px-4 py-2 rounded-lg"&gt;Get started&lt;/button&gt;&lt;/div&gt;
+    &lt;button class="md:hidden" aria-label="Open menu"&gt;☰&lt;/button&gt;
+  &lt;/nav&gt;
+&lt;/header&gt;</code></pre></div></details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>A navbar is <code>flex items-center justify-between</code>.</li>
+                <li>Group links in a flex container with <code>gap</code>.</li>
+                <li><code>sticky top-0 + backdrop-blur</code> = a pro frosted header.</li>
+                <li><code>hidden md:flex</code> / <code>md:hidden</code> swap desktop links for a hamburger.</li>
+                <li><code>group</code> + <code>group-hover</code> powers dropdowns.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./lesson-07.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./lesson-09.html" class="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: Forms & Inputs →</a>
+        </div>
+    </main>
+</body>
+</html>

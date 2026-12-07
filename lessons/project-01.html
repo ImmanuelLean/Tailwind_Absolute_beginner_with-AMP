@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Project 1 · SaaS Landing Page</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-4xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Project 1 of 4</span>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-6 py-12">
+        <p class="text-amber-400 font-semibold">Phase 4 · Professional Project</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">SaaS Landing Page</h1>
+        <p class="text-lg text-slate-400 mb-10">Your first portfolio piece: a modern marketing page with a hero, features, social proof, a CTA band, and a footer — everything a real product site needs.</p>
+
+        <h2 class="text-2xl font-bold text-white mb-4">🔎 What you'll build (live demo)</h2>
+        <div class="rounded-2xl overflow-hidden border border-slate-800 shadow-2xl mb-12 bg-white text-slate-900">
+
+            <!-- demo navbar -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                <span class="font-extrabold text-xl">Nimbus<span class="text-teal-500">.</span></span>
+                <div class="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-600">
+                    <a href="#" class="hover:text-slate-900">Features</a>
+                    <a href="#" class="hover:text-slate-900">Pricing</a>
+                    <a href="#" class="hover:text-slate-900">Docs</a>
+                </div>
+                <button class="bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-slate-700 transition">Get started</button>
+            </div>
+
+            <!-- hero -->
+            <div class="bg-gradient-to-br from-teal-50 to-sky-100 px-6 py-16 text-center">
+                <span class="inline-block bg-teal-500/10 text-teal-700 text-xs font-semibold px-3 py-1 rounded-full mb-4">🚀 New: v4 is here</span>
+                <h3 class="text-4xl sm:text-5xl font-extrabold tracking-tight max-w-2xl mx-auto">Ship your product <span class="text-teal-600">twice as fast</span></h3>
+                <p class="mt-4 text-lg text-slate-600 max-w-xl mx-auto">Nimbus gives your team the tools to build, launch, and scale without the busywork.</p>
+                <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+                    <button class="bg-teal-500 hover:bg-teal-600 text-white font-semibold px-6 py-3 rounded-xl transition">Start free trial</button>
+                    <button class="bg-white border border-slate-300 hover:border-slate-400 font-semibold px-6 py-3 rounded-xl transition">Watch demo</button>
+                </div>
+            </div>
+
+            <!-- features -->
+            <div class="px-6 py-14">
+                <div class="grid sm:grid-cols-3 gap-6">
+                    <div class="p-6 rounded-xl border border-slate-200 hover:shadow-lg transition">
+                        <div class="w-11 h-11 grid place-items-center rounded-lg bg-teal-100 text-teal-600 text-xl mb-4">⚡</div>
+                        <h4 class="font-bold mb-1">Lightning fast</h4>
+                        <p class="text-sm text-slate-600">Built for speed so your users never wait.</p>
+                    </div>
+                    <div class="p-6 rounded-xl border border-slate-200 hover:shadow-lg transition">
+                        <div class="w-11 h-11 grid place-items-center rounded-lg bg-sky-100 text-sky-600 text-xl mb-4">🔒</div>
+                        <h4 class="font-bold mb-1">Secure by default</h4>
+                        <p class="text-sm text-slate-600">Enterprise-grade security, zero config.</p>
+                    </div>
+                    <div class="p-6 rounded-xl border border-slate-200 hover:shadow-lg transition">
+                        <div class="w-11 h-11 grid place-items-center rounded-lg bg-purple-100 text-purple-600 text-xl mb-4">📈</div>
+                        <h4 class="font-bold mb-1">Scales with you</h4>
+                        <p class="text-sm text-slate-600">From first user to millions, effortlessly.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- stats strip -->
+            <div class="bg-slate-900 text-white px-6 py-10 grid grid-cols-3 gap-4 text-center">
+                <div><p class="text-3xl font-extrabold text-teal-400">12k+</p><p class="text-sm text-slate-400">Teams</p></div>
+                <div><p class="text-3xl font-extrabold text-teal-400">99.9%</p><p class="text-sm text-slate-400">Uptime</p></div>
+                <div><p class="text-3xl font-extrabold text-teal-400">4.9★</p><p class="text-sm text-slate-400">Rating</p></div>
+            </div>
+
+            <!-- CTA band -->
+            <div class="bg-teal-500 text-white px-6 py-14 text-center">
+                <h3 class="text-3xl font-extrabold">Ready to get started?</h3>
+                <p class="mt-2 text-teal-50">Join thousands of teams shipping with Nimbus.</p>
+                <button class="mt-6 bg-white text-teal-600 font-bold px-6 py-3 rounded-xl hover:bg-teal-50 transition">Create your account</button>
+            </div>
+
+            <!-- footer -->
+            <div class="px-6 py-8 text-center text-sm text-slate-500 border-t border-slate-200">
+                © 2026 Nimbus. Built with Tailwind CSS v4.
+            </div>
+        </div>
+
+        <h2 class="text-2xl font-bold text-white mb-4">🛠 How it's built</h2>
+
+        <section class="mb-8">
+            <h3 class="text-lg font-bold text-white mb-2">The hero (gradient + centered stack)</h3>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="bg-gradient-to-br from-teal-50 to-sky-100 px-6 py-16 text-center"&gt;
+  &lt;h3 class="text-4xl sm:text-5xl font-extrabold max-w-2xl mx-auto"&gt;...&lt;/h3&gt;
+  &lt;div class="mt-8 flex flex-wrap justify-center gap-3"&gt;
+    &lt;button class="bg-teal-500 hover:bg-teal-600 text-white px-6 py-3 rounded-xl"&gt;Start&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-8">
+            <h3 class="text-lg font-bold text-white mb-2">The features grid (responsive)</h3>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="grid sm:grid-cols-3 gap-6"&gt;
+  &lt;div class="p-6 rounded-xl border hover:shadow-lg transition"&gt;...&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+            <p class="mt-2 text-slate-400 text-sm">One column on mobile, three on <code>sm</code> and up — the mobile-first pattern from Lesson 5.</p>
+        </section>
+
+        <section class="mb-12">
+            <h3 class="text-lg font-bold text-white mb-2">Responsive nav</h3>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="hidden sm:flex items-center gap-6"&gt;...links...&lt;/div&gt;</code></pre>
+            <p class="mt-2 text-slate-400 text-sm">Links hide on small screens (<code>hidden sm:flex</code>) — resize the window to see it.</p>
+        </section>
+
+        <div class="bg-amber-500/10 border border-amber-500/40 rounded-xl p-6 mb-12">
+            <h2 class="text-2xl font-bold text-amber-300 mb-4">🎯 Your Turn</h2>
+            <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                <li>Add a pricing teaser section (3 mini cards) below the features.</li>
+                <li>Add an FAQ using native <code>&lt;details&gt;/&lt;summary&gt;</code> elements.</li>
+                <li>Make the navbar fully mobile-responsive with a hamburger menu.</li>
+                <li>Add dark mode using the <code>dark:</code> variant from Lesson 11.</li>
+            </ol>
+            <details class="mt-6 border border-amber-500/40 rounded-lg bg-slate-950/40 group">
+                <summary class="cursor-pointer p-4 font-semibold text-amber-300 group-open:border-b group-open:border-amber-500/30">View solution</summary>
+                <div class="p-4 space-y-5">
+                    <h3 class="font-bold text-amber-200">1. Pricing teaser</h3>
+                    <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;section class="bg-white dark:bg-slate-900 px-6 py-14"&gt;
+  &lt;h2 class="text-3xl font-bold text-center text-slate-900 dark:text-white"&gt;Plans for every team&lt;/h2&gt;
+  &lt;div class="mt-8 grid md:grid-cols-3 gap-5"&gt;
+    &lt;article class="border border-slate-200 dark:border-slate-700 rounded-xl p-5"&gt;&lt;h3 class="font-bold"&gt;Starter&lt;/h3&gt;&lt;p class="text-2xl font-extrabold"&gt;$0&lt;/p&gt;&lt;a href="#" class="text-teal-500"&gt;Choose Starter →&lt;/a&gt;&lt;/article&gt;
+    &lt;article class="border-2 border-teal-500 rounded-xl p-5"&gt;&lt;h3 class="font-bold"&gt;Pro&lt;/h3&gt;&lt;p class="text-2xl font-extrabold"&gt;$29/mo&lt;/p&gt;&lt;a href="#" class="text-teal-500"&gt;Choose Pro →&lt;/a&gt;&lt;/article&gt;
+    &lt;article class="border border-slate-200 dark:border-slate-700 rounded-xl p-5"&gt;&lt;h3 class="font-bold"&gt;Business&lt;/h3&gt;&lt;p class="text-2xl font-extrabold"&gt;$99/mo&lt;/p&gt;&lt;a href="#" class="text-teal-500"&gt;Choose Business →&lt;/a&gt;&lt;/article&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+                    <h3 class="font-bold text-amber-200">2. FAQ</h3>
+                    <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;section class="bg-slate-50 dark:bg-slate-800 px-6 py-14 text-slate-900 dark:text-white"&gt;
+  &lt;h2 class="text-3xl font-bold"&gt;Frequently asked questions&lt;/h2&gt;
+  &lt;div class="mt-6 space-y-3"&gt;
+    &lt;details class="bg-white dark:bg-slate-900 border dark:border-slate-700 rounded-lg p-4"&gt;&lt;summary class="cursor-pointer font-semibold"&gt;Can I cancel anytime?&lt;/summary&gt;&lt;p class="mt-2 text-slate-600 dark:text-slate-300"&gt;Yes. There are no long-term contracts.&lt;/p&gt;&lt;/details&gt;
+    &lt;details class="bg-white dark:bg-slate-900 border dark:border-slate-700 rounded-lg p-4"&gt;&lt;summary class="cursor-pointer font-semibold"&gt;Is there a free trial?&lt;/summary&gt;&lt;p class="mt-2 text-slate-600 dark:text-slate-300"&gt;Pro includes a 14-day free trial.&lt;/p&gt;&lt;/details&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+                    <h3 class="font-bold text-amber-200">3–4. Mobile menu and dark mode</h3>
+                    <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;!-- Add @custom-variant dark (&amp;:where(.dark, .dark *)); to src/input.css --&gt;
+&lt;nav class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-6 py-4"&gt;
+  &lt;div class="flex items-center justify-between"&gt;
+    &lt;a href="#" class="font-extrabold"&gt;Nimbus&lt;/a&gt;
+    &lt;div class="hidden md:flex gap-6"&gt;&lt;a href="#features"&gt;Features&lt;/a&gt;&lt;a href="#pricing"&gt;Pricing&lt;/a&gt;&lt;a href="#faq"&gt;FAQ&lt;/a&gt;&lt;/div&gt;
+    &lt;div class="flex gap-2"&gt;&lt;button id="theme" aria-label="Toggle dark mode"&gt;◐&lt;/button&gt;&lt;button id="menu-button" class="md:hidden" aria-expanded="false" aria-controls="mobile-menu"&gt;☰&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div id="mobile-menu" class="hidden md:hidden pt-4 flex-col gap-3"&gt;&lt;a href="#features"&gt;Features&lt;/a&gt;&lt;a href="#pricing"&gt;Pricing&lt;/a&gt;&lt;a href="#faq"&gt;FAQ&lt;/a&gt;&lt;/div&gt;
+&lt;/nav&gt;
+&lt;script&gt;
+  const menuButton = document.querySelector('#menu-button');
+  const mobileMenu = document.querySelector('#mobile-menu');
+  menuButton.addEventListener('click', () =&gt; {
+    const open = mobileMenu.classList.toggle('hidden') === false;
+    mobileMenu.classList.toggle('flex', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+  });
+  document.querySelector('#theme').addEventListener('click', () =&gt; document.documentElement.classList.toggle('dark'));
+&lt;/script&gt;</code></pre>
+                </div>
+            </details>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./lesson-16.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./project-02.html" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: Admin Dashboard →</a>
+        </div>
+    </main>
+</body>
+</html>

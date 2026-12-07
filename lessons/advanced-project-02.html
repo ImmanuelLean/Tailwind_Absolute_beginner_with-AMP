@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Advanced Project 2 · Professional E-commerce Interface</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-lime-400">Advanced Project 2 of 4</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-lime-400">Advanced Projects · Integration Challenge</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Professional E-commerce Interface</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Build a trustworthy storefront that helps customers discover, compare, and add products without losing context. Combine responsive merchandising, honest pricing, useful filters, robust product-card states, an accessible cart dialog, and clear interaction feedback.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">🛍️ What you’ll build</h2>
+            <div id="store-demo" class="overflow-hidden rounded-2xl border border-slate-700 bg-stone-50 text-slate-950 shadow-2xl">
+                <header class="border-b border-stone-200 bg-white">
+                    <div class="bg-emerald-950 px-4 py-2 text-center text-xs font-semibold text-emerald-50">Free tracked delivery on orders over $75</div>
+                    <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4 sm:px-6">
+                        <a href="#products" class="text-xl font-black tracking-tight">FIELD<span class="text-emerald-700">/</span>NOTE</a>
+                        <nav class="ms-6 hidden md:block" aria-label="Store categories">
+                            <ul class="flex gap-5 text-sm font-semibold"><li><a href="#products" class="hover:text-emerald-700">New</a></li><li><a href="#products" class="hover:text-emerald-700">Everyday</a></li><li><a href="#products" class="hover:text-emerald-700">Travel</a></li></ul>
+                        </nav>
+                        <button id="cart-open" type="button" aria-haspopup="dialog" class="ms-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-stone-300 px-4 font-bold transition hover:border-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+                            Bag <span id="cart-count" class="grid size-6 place-items-center rounded-full bg-emerald-700 text-xs text-white">0</span>
+                        </button>
+                    </div>
+                </header>
+
+                <div class="mx-auto max-w-6xl px-4 py-7 sm:px-6">
+                    <div class="rounded-2xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-700 px-6 py-9 text-white sm:px-10 sm:py-12">
+                        <p class="text-sm font-bold uppercase tracking-[0.2em] text-emerald-200">Designed for the daily carry</p>
+                        <h2 class="mt-3 max-w-xl text-3xl font-black tracking-tight sm:text-5xl">Fewer things. Better journeys.</h2>
+                        <p class="mt-4 max-w-lg text-emerald-100">Considered essentials made from durable, lower-impact materials and backed by a two-year repair promise.</p>
+                        <a href="#products" class="mt-6 inline-flex min-h-11 items-center rounded-full bg-white px-5 font-bold text-emerald-950 transition hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Shop the collection</a>
+                    </div>
+
+                    <div class="mt-9 flex flex-col gap-5 border-b border-stone-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+                        <div><p class="text-sm font-semibold text-emerald-700">Everyday collection</p><h2 id="products-title" class="mt-1 text-2xl font-black">Built to be used</h2><p id="result-count" class="mt-1 text-sm text-stone-600" aria-live="polite">4 products</p></div>
+                        <div class="flex flex-wrap gap-2" aria-label="Filter products">
+                            <button type="button" data-filter="all" aria-pressed="true" class="filter-button min-h-11 rounded-full bg-slate-950 px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">All</button>
+                            <button type="button" data-filter="bags" aria-pressed="false" class="filter-button min-h-11 rounded-full border border-stone-300 bg-white px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Bags</button>
+                            <button type="button" data-filter="accessories" aria-pressed="false" class="filter-button min-h-11 rounded-full border border-stone-300 bg-white px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Accessories</button>
+                        </div>
+                    </div>
+
+                    <ul id="products" aria-labelledby="products-title" class="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+                        <li data-category="bags" class="product-card min-w-0">
+                            <article id="product-daypack">
+                                <div class="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-xl bg-amber-100 text-6xl" aria-label="Sand canvas daypack product image" role="img"><span aria-hidden="true">🎒</span><span class="absolute start-3 top-3 rounded-full bg-white px-2 py-1 text-xs font-bold">Bestseller</span></div>
+                                <h3 class="mt-3 font-bold"><a href="#product-daypack" class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Canvas Daypack</a></h3>
+                                <p class="mt-1 text-sm text-stone-600">Sand · Recycled canvas</p><p class="mt-2 font-black">$68</p>
+                                <button type="button" data-add="Canvas Daypack" data-price="68" class="add-button mt-3 min-h-11 w-full rounded-lg bg-slate-950 px-3 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Add to bag</button>
+                            </article>
+                        </li>
+                        <li data-category="accessories" class="product-card min-w-0">
+                            <article id="product-flask">
+                                <div class="grid aspect-[4/5] place-items-center rounded-xl bg-sky-100 text-6xl" aria-label="Blue insulated flask product image" role="img"><span aria-hidden="true">🧴</span></div>
+                                <h3 class="mt-3 font-bold"><a href="#product-flask" class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Trail Flask</a></h3>
+                                <p class="mt-1 text-sm text-stone-600">Tide · 750 ml</p><p class="mt-2 font-black">$32</p>
+                                <button type="button" data-add="Trail Flask" data-price="32" class="add-button mt-3 min-h-11 w-full rounded-lg bg-slate-950 px-3 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Add to bag</button>
+                            </article>
+                        </li>
+                        <li data-category="bags" class="product-card min-w-0">
+                            <article id="product-pouch">
+                                <div class="relative grid aspect-[4/5] place-items-center rounded-xl bg-orange-100 text-6xl" aria-label="Orange crossbody pouch product image" role="img"><span aria-hidden="true">👝</span><span class="absolute start-3 top-3 rounded-full bg-rose-700 px-2 py-1 text-xs font-bold text-white">Save 20%</span></div>
+                                <h3 class="mt-3 font-bold"><a href="#product-pouch" class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Transit Pouch</a></h3>
+                                <p class="mt-1 text-sm text-stone-600">Clay · Crossbody</p><p class="mt-2 font-black"><span class="sr-only">Sale price</span>$36 <del class="ms-1 font-medium text-stone-500"><span class="sr-only">Original price</span>$45</del></p>
+                                <button type="button" data-add="Transit Pouch" data-price="36" class="add-button mt-3 min-h-11 w-full rounded-lg bg-slate-950 px-3 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Add to bag</button>
+                            </article>
+                        </li>
+                        <li data-category="accessories" class="product-card min-w-0">
+                            <article id="product-notes">
+                                <div class="grid aspect-[4/5] place-items-center rounded-xl bg-emerald-100 text-6xl" aria-label="Green pocket notebook product image" role="img"><span aria-hidden="true">📗</span></div>
+                                <h3 class="mt-3 font-bold"><a href="#product-notes" class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Field Notes Set</a></h3>
+                                <p class="mt-1 text-sm text-stone-600">Moss · Set of three</p><p class="mt-2 font-black">$18</p>
+                                <button type="button" data-add="Field Notes Set" data-price="18" class="add-button mt-3 min-h-11 w-full rounded-lg bg-slate-950 px-3 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Add to bag</button>
+                            </article>
+                        </li>
+                    </ul>
+                </div>
+
+                <p id="cart-status" class="sr-only" aria-live="polite"></p>
+                <dialog id="cart-dialog" aria-labelledby="cart-title" class="m-0 ms-auto h-full max-h-none w-full max-w-md bg-white p-0 text-slate-950 shadow-2xl backdrop:bg-slate-950/60 open:flex open:flex-col">
+                    <div class="flex items-center justify-between border-b border-stone-200 p-5"><h2 id="cart-title" class="text-xl font-black">Your bag</h2><button id="cart-close" type="button" class="grid size-11 place-items-center rounded-full border border-stone-300 text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><span aria-hidden="true">×</span><span class="sr-only">Close bag</span></button></div>
+                    <div id="cart-items" class="flex-1 overflow-y-auto p-5"><p class="text-stone-600">Your bag is ready for something useful.</p></div>
+                    <div class="border-t border-stone-200 p-5"><div class="flex justify-between font-bold"><span>Subtotal</span><span id="cart-total">$0.00</span></div><p class="mt-2 text-xs text-stone-600">Taxes and delivery calculated at checkout.</p><button type="button" class="mt-4 min-h-12 w-full rounded-lg bg-emerald-800 px-5 font-bold text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Checkout securely</button></div>
+                </dialog>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">Project brief</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+                <article class="rounded-xl border border-lime-500/30 bg-lime-500/10 p-5"><h3 class="font-bold text-lime-300">Merchandising contract</h3><ul class="mt-3 list-inside list-disc space-y-1 text-sm text-slate-300"><li>Responsive product grid remains readable at 320px</li><li>Every card exposes name, variant, price, and action</li><li>Sale prices identify both current and original values</li><li>Badges add meaning without covering product details</li><li>Product media has useful accessible alternatives</li><li>Promotions never hide delivery or pricing conditions</li></ul></article>
+                <article class="rounded-xl border border-violet-500/30 bg-violet-500/10 p-5"><h3 class="font-bold text-violet-300">Interaction contract</h3><ul class="mt-3 list-inside list-disc space-y-1 text-sm text-slate-300"><li>Filters communicate pressed state and result count</li><li>Add actions announce product and updated quantity</li><li>The cart opens on request, not after every add</li><li>Modal focus is contained and returns to its trigger</li><li>Cart line items and subtotal share one state source</li><li>Controls have clear names, focus, and 44px targets</li></ul></article>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">Architecture decisions</h2>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="font-bold text-lime-300">Semantic inventory</p><p class="mt-2 text-sm text-slate-400">A labeled product list contains articles; each card keeps one clear product heading.</p></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="font-bold text-lime-300">State-driven UI</p><p class="mt-2 text-sm text-slate-400">One cart array derives count, line items, subtotal, and announcements.</p></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="font-bold text-lime-300">Native modal</p><p class="mt-2 text-sm text-slate-400"><code>&lt;dialog&gt;</code> supplies modality, Escape behavior, and focus containment.</p></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="font-bold text-lime-300">Honest hierarchy</p><p class="mt-2 text-sm text-slate-400">Promotions support—not overpower—product, price, availability, and checkout facts.</p></div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">Acceptance checklist</h2>
+            <div class="grid gap-x-8 gap-y-3 rounded-xl border border-slate-800 bg-slate-900 p-6 text-sm text-slate-300 sm:grid-cols-2"><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Test 320px, 768px, and wide layouts</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Complete browse-to-cart using keyboard only</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Verify filter states and live result count</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Verify add announcements are concise</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Check sale prices with a screen reader</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Run axe and inspect heading hierarchy</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Stress long names and 200% text zoom</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Confirm production CSS contains all states</label></div>
+        </section>
+
+        <section class="mb-12 rounded-xl border border-lime-500/40 bg-lime-500/10 p-6">
+            <h2 class="mb-3 text-2xl font-bold text-lime-300">🎯 Build it yourself</h2>
+            <p class="text-slate-300">Create a different four-product collection. Add at least two useful filters, one honest sale treatment, a cart driven by one state model, and automated tests for filtering, adding, modal focus, and subtotal accuracy.</p>
+            <details class="group mt-6 rounded-lg border border-lime-500/40 bg-slate-950/40">
+                <summary class="cursor-pointer p-4 font-semibold text-lime-300">Show implementation blueprint</summary>
+                <div class="space-y-6 border-t border-lime-500/20 p-4">
+                    <div><h3 class="mb-2 font-bold text-white">Product and filter structure</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;div aria-label="Filter products"&gt;
+  &lt;button data-filter="all" aria-pressed="true"&gt;All&lt;/button&gt;
+  &lt;button data-filter="bags" aria-pressed="false"&gt;Bags&lt;/button&gt;
+&lt;/div&gt;
+&lt;p id="result-count" aria-live="polite"&gt;4 products&lt;/p&gt;
+
+&lt;ul aria-labelledby="products-title" class="grid grid-cols-2 lg:grid-cols-4"&gt;
+  &lt;li data-category="bags"&gt;
+    &lt;article&gt;
+      &lt;img src="daypack.webp" alt="Sand canvas daypack, front view"&gt;
+      &lt;h3&gt;&lt;a href="/products/daypack"&gt;Canvas Daypack&lt;/a&gt;&lt;/h3&gt;
+      &lt;p&gt;Sand · Recycled canvas&lt;/p&gt;
+      &lt;p&gt;$68&lt;/p&gt;
+      &lt;button data-add="daypack"&gt;Add to bag&lt;/button&gt;
+    &lt;/article&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre></div>
+                    <div><h3 class="mb-2 font-bold text-white">Single-source cart controller</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">const cart = []
+
+function addProduct(product) {
+  const line = cart.find((item) =&gt; item.id === product.id)
+  line ? line.quantity++ : cart.push({ ...product, quantity: 1 })
+  renderCart()
+  status.textContent = `${product.name} added. ${itemCount()} items in bag.`
+}
+
+function renderCart() {
+  count.textContent = itemCount()
+  items.replaceChildren(...cart.map(renderLineItem))
+  total.textContent = money.format(
+    cart.reduce((sum, item) =&gt; sum + item.price * item.quantity, 0)
+  )
+}</code></pre></div>
+                    <div><h3 class="mb-2 font-bold text-white">Focused Playwright checks</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">test("filters and adds without stealing context", async ({ page }) =&gt; {
+  await page.getByRole("button", { name: "Bags" }).click()
+  await expect(page.getByText("2 products")).toBeVisible()
+  await expect(page.locator("li:not([hidden]) article")).toHaveCount(2)
+
+  await page.getByRole("button", { name: "Add to bag" }).first().click()
+  await expect(page.getByRole("status")).toContainText("1 item in bag")
+  await page.getByRole("button", { name: /Bag 1/ }).click()
+  await expect(page.getByRole("button", { name: "Close bag" })).toBeFocused()
+})</code></pre></div>
+                </div>
+            </details>
+        </section>
+
+        <section class="mb-12 rounded-2xl border border-lime-500/40 bg-gradient-to-br from-lime-500/15 to-violet-500/10 p-8 text-center">
+            <h2 class="text-3xl font-extrabold text-white">Trust is the conversion feature</h2>
+            <p class="mx-auto mt-3 max-w-2xl text-slate-300">The interface is complete when customers can understand the offer, compare products, operate every control, verify their bag, and recover from mistakes—not merely when the cards align.</p>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./advanced-project-01.html" class="font-medium text-slate-400 transition hover:text-white">← Advanced Project 1</a>
+            <a href="./advanced-project-03.html" class="inline-flex items-center gap-2 rounded-xl bg-lime-400 px-6 py-3 font-bold text-slate-950 transition hover:bg-lime-300">Advanced Project 3 →</a>
+        </div>
+    </main>
+
+    <script>
+        const products = [...document.querySelectorAll('.product-card')]
+        const filterButtons = [...document.querySelectorAll('.filter-button')]
+        const resultCount = document.querySelector('#result-count')
+        const cartDialog = document.querySelector('#cart-dialog')
+        const cartOpen = document.querySelector('#cart-open')
+        const cartClose = document.querySelector('#cart-close')
+        const cartCount = document.querySelector('#cart-count')
+        const cartItems = document.querySelector('#cart-items')
+        const cartTotal = document.querySelector('#cart-total')
+        const cartStatus = document.querySelector('#cart-status')
+        const cart = []
+
+        filterButtons.forEach((button) => button.addEventListener('click', () => {
+            const filter = button.dataset.filter
+            filterButtons.forEach((candidate) => {
+                const active = candidate === button
+                candidate.setAttribute('aria-pressed', String(active))
+                candidate.classList.toggle('bg-slate-950', active)
+                candidate.classList.toggle('text-white', active)
+                candidate.classList.toggle('bg-white', !active)
+            })
+            let visible = 0
+            products.forEach((product) => {
+                const show = filter === 'all' || product.dataset.category === filter
+                product.hidden = !show
+                if (show) visible++
+            })
+            resultCount.textContent = `${visible} ${visible === 1 ? 'product' : 'products'}`
+        }))
+
+        document.querySelectorAll('.add-button').forEach((button) => button.addEventListener('click', () => {
+            cart.push({ name: button.dataset.add, price: Number(button.dataset.price) })
+            cartCount.textContent = cart.length
+            cartTotal.textContent = `$${cart.reduce((sum, item) => sum + item.price, 0).toFixed(2)}`
+            cartItems.replaceChildren(...cart.map((item) => {
+                const row = document.createElement('div')
+                row.className = 'flex justify-between gap-4 border-b border-stone-200 py-4'
+                const name = document.createElement('span')
+                name.className = 'font-bold'
+                name.textContent = item.name
+                const price = document.createElement('span')
+                price.textContent = `$${item.price.toFixed(2)}`
+                row.append(name, price)
+                return row
+            }))
+            cartStatus.textContent = `${button.dataset.add} added. ${cart.length} ${cart.length === 1 ? 'item' : 'items'} in bag.`
+        }))
+
+        cartOpen.addEventListener('click', () => cartDialog.showModal())
+        cartClose.addEventListener('click', () => cartDialog.close())
+        cartDialog.addEventListener('close', () => cartOpen.focus())
+    </script>
+</body>
+</html>

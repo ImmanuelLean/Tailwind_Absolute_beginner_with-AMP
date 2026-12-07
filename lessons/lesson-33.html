@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 33 · Accessible Data Tables</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-20 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-5xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-rose-400">Lesson 33 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-6 py-12">
+        <p class="text-rose-400 font-semibold">Level 7 · Professional Component Systems</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Tables, Filtering Interfaces, Pagination & Empty States</h1>
+        <p class="text-lg text-slate-400 mb-10">Turn dense product data into an understandable workflow. Preserve table semantics, make sorting and filtering explicit, keep pagination predictable, and distinguish “no data yet” from “no results match.”</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Choose a table for relationships</h2>
+            <p class="mb-4">Use a table when users compare values across consistent rows and columns. Use a list or cards when each item has a flexible, narrative structure.</p>
+            <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5"><strong class="text-emerald-300">Table fits</strong><ul class="mt-2 list-disc list-inside space-y-1 text-slate-300"><li>Invoices by customer, date, status, amount</li><li>Members by role, team, and last activity</li><li>Sortable or filterable operational records</li></ul></div>
+                <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-5"><strong class="text-amber-300">Prefer another pattern</strong><ul class="mt-2 list-disc list-inside space-y-1 text-slate-300"><li>Articles with excerpts and media</li><li>Products with varied actions and descriptions</li><li>Small-screen summaries where comparison is secondary</li></ul></div>
+            </div>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Keep native HTML.</strong> Do not rebuild <code>table</code>, <code>tr</code>, <code>th</code>, and <code>td</code> with generic elements and ARIA when native elements already provide the relationships.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Build semantic anatomy first</h2>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;table&gt;
+  &lt;caption&gt;Workspace customers and recurring revenue&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th scope="col"&gt;Customer&lt;/th&gt;
+      &lt;th scope="col"&gt;Status&lt;/th&gt;
+      &lt;th scope="col"&gt;Revenue&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;th scope="row"&gt;Northstar Labs&lt;/th&gt;
+      &lt;td&gt;Active&lt;/td&gt;
+      &lt;td&gt;$12,400&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">A concise <code>caption</code> names the data set. Column headers use <code>scope="col"</code>; a row's identifying cell can use <code>scope="row"</code>. Visual alignment never replaces these associations.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Working customer directory</h2>
+            <p class="mb-5">Search, filter, sort, paginate, and select rows. Try a search such as “nothing” to reveal the filtered empty state.</p>
+            <div class="rounded-2xl border border-slate-800 bg-slate-900 shadow-xl shadow-black/20">
+                <div class="border-b border-slate-800 p-5">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div><h3 id="directory-title" class="text-xl font-bold text-white">Customer directory</h3><p class="mt-1 text-sm text-slate-400">Recurring-revenue accounts in this workspace.</p></div>
+                        <p id="selection-count" aria-live="polite" class="rounded-full bg-rose-500/10 px-3 py-1 text-sm font-semibold text-rose-300">0 selected</p>
+                    </div>
+                    <form id="directory-filters" role="search" class="mt-5 grid gap-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
+                        <div><label for="customer-search" class="block text-sm font-semibold text-white">Search customers</label><input id="customer-search" name="query" type="search" class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-white outline-none placeholder:text-slate-500 focus:border-rose-400 focus:ring-3 focus:ring-rose-400/20" placeholder="Name or plan"></div>
+                        <div><label for="status-filter" class="block text-sm font-semibold text-white">Status</label><select id="status-filter" name="status" class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-white outline-none focus:border-rose-400 focus:ring-3 focus:ring-rose-400/20"><option value="all">All statuses</option><option value="active">Active</option><option value="trial">Trial</option><option value="paused">Paused</option></select></div>
+                        <button id="clear-filters" type="reset" class="rounded-lg border border-slate-700 px-4 py-2.5 font-semibold text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400">Clear</button>
+                    </form>
+                    <p id="directory-status" aria-live="polite" class="sr-only"></p>
+                </div>
+
+                <div class="overflow-x-auto" tabindex="0" aria-label="Scrollable customer table">
+                    <table class="w-full min-w-3xl text-left text-sm">
+                        <caption class="sr-only">Workspace customers and recurring revenue. Buttons in column headers sort the table.</caption>
+                        <thead class="bg-slate-950/70 text-xs uppercase tracking-wider text-slate-400">
+                            <tr>
+                                <th scope="col" class="w-12 px-4 py-3"><input id="select-all-customers" type="checkbox" class="size-4 accent-rose-500 disabled:opacity-40" aria-label="Select all customers on this page"></th>
+                                <th id="customer-heading" scope="col" aria-sort="ascending" class="px-4 py-3"><button type="button" data-sort="name" class="group inline-flex items-center gap-2 rounded outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-rose-400">Customer <span data-sort-icon aria-hidden="true" class="text-rose-400">▲</span></button></th>
+                                <th scope="col" class="px-4 py-3">Status</th>
+                                <th scope="col" class="px-4 py-3">Plan</th>
+                                <th id="revenue-heading" scope="col" class="px-4 py-3 text-right"><button type="button" data-sort="revenue" class="group ml-auto inline-flex items-center gap-2 rounded outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-rose-400">Revenue <span data-sort-icon aria-hidden="true" class="text-slate-600">↕</span></button></th>
+                            </tr>
+                        </thead>
+                        <tbody id="customer-rows" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 p-4">
+                    <p id="page-summary" class="text-sm text-slate-400"></p>
+                    <nav aria-label="Customer pages" id="customer-pagination" class="flex items-center gap-1"></nav>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Sorting is a button inside a header</h2>
+            <p class="mb-4">Keep the header as <code>th</code>, put an operable <code>button</code> inside it, and place <code>aria-sort</code> only on the currently sorted header.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;th scope="col" aria-sort="ascending"&gt;
+  &lt;button type="button"&gt;
+    Customer &lt;span aria-hidden="true"&gt;▲&lt;/span&gt;
+  &lt;/button&gt;
+&lt;/th&gt;</code></pre>
+            <ul class="mt-4 list-disc list-inside space-y-1 text-slate-300"><li>Move <code>aria-sort</code> when a different column becomes active.</li><li>Toggle between <code>ascending</code> and <code>descending</code> when the same button is activated.</li><li>Use a visible symbol and a strong focus indicator; never depend on color alone.</li><li>Do not put click handlers on the entire header cell.</li></ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Filtering is a form</h2>
+            <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                <div class="rounded-xl border border-slate-800 p-5"><h3 class="font-bold text-white">Controls</h3><p class="mt-2 text-slate-400">Use labelled search inputs, selects, date fields, and checkboxes. A GET form creates shareable, back-button-friendly URLs for server-rendered lists.</p></div>
+                <div class="rounded-xl border border-slate-800 p-5"><h3 class="font-bold text-white">Feedback</h3><p class="mt-2 text-slate-400">Show the result count visibly and announce client-side updates through a polite live region. Do not announce on every keystroke if requests or results are expensive.</p></div>
+            </div>
+            <pre class="mt-5 bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;form role="search" action="/customers" method="get"&gt;
+  &lt;label for="query"&gt;Search customers&lt;/label&gt;
+  &lt;input id="query" name="query" type="search"&gt;
+
+  &lt;label for="status"&gt;Status&lt;/label&gt;
+  &lt;select id="status" name="status"&gt;...&lt;/select&gt;
+  &lt;button type="submit"&gt;Apply filters&lt;/button&gt;
+&lt;/form&gt;
+&lt;p aria-live="polite"&gt;18 customers found.&lt;/p&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Pagination preserves context</h2>
+            <p class="mb-4">Pagination must communicate location and retain active search, filters, and sort parameters. Use links for server pages and buttons for client-side state like the demo.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm"><thead class="bg-slate-900 text-white"><tr><th class="p-3">Concern</th><th class="p-3">Implementation</th></tr></thead><tbody class="divide-y divide-slate-800"><tr><td class="p-3">Landmark</td><td class="p-3"><code>&lt;nav aria-label="Customer pages"&gt;</code></td></tr><tr><td class="p-3">Current location</td><td class="p-3"><code>aria-current="page"</code> on the current page</td></tr><tr><td class="p-3">Clear names</td><td class="p-3">“Previous page”, “Page 3”, and “Next page”</td></tr><tr><td class="p-3">Changing filters</td><td class="p-3">Reset to page 1 so a valid result page is shown</td></tr><tr><td class="p-3">Large data</td><td class="p-3">Paginate, sort, and filter on the server; preserve query parameters</td></tr></tbody></table>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. Empty states explain why</h2>
+            <div class="grid md:grid-cols-3 gap-4 text-sm">
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-5"><span class="text-2xl" aria-hidden="true">◇</span><h3 class="mt-3 font-bold text-white">First use</h3><p class="mt-1 text-slate-400">No records exist. Explain the value and offer the primary create/import action.</p></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-5"><span class="text-2xl" aria-hidden="true">⌕</span><h3 class="mt-3 font-bold text-white">No matches</h3><p class="mt-1 text-slate-400">Data exists, but filters exclude it. Show active criteria and a clear-filters action.</p></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-5"><span class="text-2xl" aria-hidden="true">↻</span><h3 class="mt-3 font-bold text-white">Load failure</h3><p class="mt-1 text-slate-400">This is an error, not emptiness. Explain what happened and provide retry.</p></div>
+            </div>
+            <p class="mt-4 text-sm text-slate-400">Keep table headers visible for a no-matches row when they help explain what was searched. Avoid celebratory illustrations when the user is blocked by an error.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">8. Responsive tables preserve meaning</h2>
+            <ol class="space-y-3 text-slate-300"><li><strong class="text-rose-400">1.</strong> Start with horizontal overflow and a useful minimum width.</li><li><strong class="text-rose-400">2.</strong> Keep identifiers or priority columns visible; hide only genuinely secondary data.</li><li><strong class="text-rose-400">3.</strong> If transforming rows into cards, repeat labels visually and preserve equivalent reading order.</li><li><strong class="text-rose-400">4.</strong> Never use <code>display: block</code> transformations without testing the accessibility tree across target browsers.</li></ol>
+            <pre class="mt-5 bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="overflow-x-auto" tabindex="0" aria-label="Scrollable invoices"&gt;
+  &lt;table class="w-full min-w-3xl"&gt;...&lt;/table&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">9. Selection and row actions stay explicit</h2>
+            <ul class="list-disc list-inside space-y-2 text-slate-300"><li>Give every checkbox a name such as “Select Northstar Labs”; the column header checkbox selects only the stated scope.</li><li>Expose partial selection with the native checkbox <code>indeterminate</code> property.</li><li>Announce the selected count and keep bulk actions near that count.</li><li>Use real links or buttons inside cells. Making the entire row clickable creates conflicting targets and unclear keyboard behavior.</li><li>After deleting the last item on a page, move to a valid page and place focus predictably.</li></ul>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-rose-500/10 border border-rose-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-rose-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Build a server-rendered invoice index:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300"><li>Add a GET search/status form that preserves values.</li><li>Use a caption, scoped headers, and invoice numbers as row headers.</li><li>Make Amount a sortable link and expose its current descending state.</li><li>Show a no-matches row with a clear-filters link when results are empty.</li><li>Add labelled pagination with <code>aria-current="page"</code>.</li></ol>
+                <details class="mt-6 border border-rose-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-rose-300 group-open:border-b group-open:border-rose-500/30">View complete solution</summary>
+                    <div class="p-4 space-y-3">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;form role="search" method="get" class="grid gap-3 sm:grid-cols-[1fr_12rem_auto]"&gt;
+  &lt;div&gt;&lt;label for="invoice-query"&gt;Search invoices&lt;/label&gt;
+    &lt;input id="invoice-query" name="query" value="{{ query }}"
+      class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"&gt;&lt;/div&gt;
+  &lt;div&gt;&lt;label for="invoice-status"&gt;Status&lt;/label&gt;
+    &lt;select id="invoice-status" name="status"
+      class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"&gt;...&lt;/select&gt;&lt;/div&gt;
+  &lt;button class="self-end rounded-lg bg-rose-500 px-4 py-2 font-bold"&gt;Apply&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;div class="mt-5 overflow-x-auto" tabindex="0" aria-label="Scrollable invoices"&gt;
+  &lt;table class="w-full min-w-2xl text-left"&gt;
+    &lt;caption class="sr-only"&gt;Invoices matching the current filters&lt;/caption&gt;
+    &lt;thead&gt;&lt;tr class="border-b border-slate-700"&gt;
+      &lt;th scope="col" class="p-3"&gt;Invoice&lt;/th&gt;
+      &lt;th scope="col" class="p-3"&gt;Customer&lt;/th&gt;
+      &lt;th scope="col" class="p-3"&gt;Status&lt;/th&gt;
+      &lt;th scope="col" aria-sort="descending" class="p-3 text-right"&gt;
+        &lt;a href="?sort=amount&amp;direction=asc&amp;query={{ query }}"&gt;Amount ▼&lt;/a&gt;
+      &lt;/th&gt;
+    &lt;/tr&gt;&lt;/thead&gt;
+    &lt;tbody class="divide-y divide-slate-800"&gt;
+      {{#each invoices}}
+      &lt;tr class="hover:bg-slate-800/50"&gt;
+        &lt;th scope="row" class="p-3"&gt;&lt;a href="/invoices/{{ id }}"&gt;{{ number }}&lt;/a&gt;&lt;/th&gt;
+        &lt;td class="p-3"&gt;{{ customer }}&lt;/td&gt;&lt;td class="p-3"&gt;{{ status }}&lt;/td&gt;
+        &lt;td class="p-3 text-right tabular-nums"&gt;{{ amount }}&lt;/td&gt;
+      &lt;/tr&gt;
+      {{else}}
+      &lt;tr&gt;&lt;td colspan="4" class="p-10 text-center"&gt;
+        &lt;p class="font-bold"&gt;No invoices match these filters.&lt;/p&gt;
+        &lt;a href="/invoices" class="mt-2 inline-block text-rose-400"&gt;Clear filters&lt;/a&gt;
+      &lt;/td&gt;&lt;/tr&gt;
+      {{/each}}
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/div&gt;
+
+&lt;nav aria-label="Invoice pages" class="mt-4 flex gap-2"&gt;
+  &lt;a href="?page=1&amp;query={{ query }}" aria-current="page"
+    class="rounded-lg bg-rose-500 px-3 py-2 font-bold"&gt;1&lt;/a&gt;
+  &lt;a href="?page=2&amp;query={{ query }}" aria-label="Page 2"
+    class="rounded-lg border border-slate-700 px-3 py-2"&gt;2&lt;/a&gt;
+  &lt;a href="?page=2&amp;query={{ query }}" aria-label="Next page"
+    class="rounded-lg border border-slate-700 px-3 py-2"&gt;Next&lt;/a&gt;
+&lt;/nav&gt;</code></pre>
+                        <p class="text-sm text-slate-400">The template syntax is illustrative; use your server framework's escaping and URL-query helpers in production.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300"><li>Use native tables only for genuinely tabular relationships.</li><li>Captions, scoped headers, and row headers preserve data associations.</li><li>Sortable headers contain buttons and expose one current <code>aria-sort</code>.</li><li>Filters are labelled forms with visible counts and restrained announcements.</li><li>Pagination communicates location and preserves the active query state.</li><li>First-use, no-match, and failure states require different explanations and actions.</li></ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-32.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 32</a>
+            <a href="./lesson-34.html" class="inline-flex items-center gap-2 bg-rose-500 hover:bg-rose-400 text-white font-bold px-6 py-3 rounded-xl transition">Lesson 34 →</a>
+        </div>
+    </main>
+
+    <script>
+        const customers = [
+            { id: 1, name: 'Acme Studio', status: 'active', plan: 'Scale', revenue: 18200 },
+            { id: 2, name: 'Brightpath', status: 'trial', plan: 'Team', revenue: 4800 },
+            { id: 3, name: 'Cloud Harbor', status: 'active', plan: 'Team', revenue: 9600 },
+            { id: 4, name: 'Driftwood Co.', status: 'paused', plan: 'Starter', revenue: 2400 },
+            { id: 5, name: 'Evergreen Labs', status: 'active', plan: 'Scale', revenue: 21400 },
+            { id: 6, name: 'Foxglove Works', status: 'trial', plan: 'Starter', revenue: 1200 },
+            { id: 7, name: 'Goodwell Health', status: 'active', plan: 'Team', revenue: 11200 },
+            { id: 8, name: 'Horizon Goods', status: 'paused', plan: 'Team', revenue: 6800 },
+            { id: 9, name: 'Indigo Systems', status: 'active', plan: 'Scale', revenue: 24900 },
+            { id: 10, name: 'Juniper House', status: 'trial', plan: 'Starter', revenue: 1800 },
+            { id: 11, name: 'Kindred Finance', status: 'active', plan: 'Team', revenue: 10400 },
+        ]
+        const statusStyles = {
+            active: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
+            trial: 'border-sky-500/30 bg-sky-500/10 text-sky-300',
+            paused: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
+        }
+        const directoryState = { query: '', status: 'all', sort: 'name', direction: 'ascending', page: 1, pageSize: 4, selected: new Set() }
+        const customerRows = document.querySelector('#customer-rows')
+        const pagination = document.querySelector('#customer-pagination')
+        const pageSummary = document.querySelector('#page-summary')
+        const directoryStatus = document.querySelector('#directory-status')
+        const selectionCount = document.querySelector('#selection-count')
+        const selectAll = document.querySelector('#select-all-customers')
+
+        function visibleCustomers() {
+            const query = directoryState.query.toLowerCase()
+            return customers
+                .filter(customer => (customer.name.toLowerCase().includes(query) || customer.plan.toLowerCase().includes(query)) && (directoryState.status === 'all' || customer.status === directoryState.status))
+                .sort((a, b) => {
+                    const comparison = directoryState.sort === 'name' ? a.name.localeCompare(b.name) : a.revenue - b.revenue
+                    return directoryState.direction === 'ascending' ? comparison : -comparison
+                })
+        }
+
+        function makeButton(text, label, disabled, onClick) {
+            const button = document.createElement('button')
+            button.type = 'button'
+            button.textContent = text
+            button.disabled = disabled
+            button.setAttribute('aria-label', label)
+            button.className = 'min-w-10 rounded-lg border border-slate-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400 disabled:pointer-events-none disabled:opacity-40 aria-[current=page]:border-rose-500 aria-[current=page]:bg-rose-500 aria-[current=page]:text-white'
+            button.addEventListener('click', onClick)
+            return button
+        }
+
+        function renderDirectory(announce = false) {
+            const filtered = visibleCustomers()
+            const pages = Math.max(1, Math.ceil(filtered.length / directoryState.pageSize))
+            directoryState.page = Math.min(directoryState.page, pages)
+            const start = (directoryState.page - 1) * directoryState.pageSize
+            const pageRows = filtered.slice(start, start + directoryState.pageSize)
+
+            customerRows.replaceChildren()
+            if (!pageRows.length) {
+                const row = document.createElement('tr')
+                row.innerHTML = `<td colspan="5" class="px-5 py-12 text-center"><p class="text-lg font-bold text-white">No customers match</p><p class="mt-1 text-sm text-slate-400">Try another search or clear the active filters.</p><button type="button" class="mt-4 rounded-lg bg-rose-500 px-4 py-2 font-bold text-white hover:bg-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400">Clear filters</button></td>`
+                row.querySelector('button').addEventListener('click', clearDirectoryFilters)
+                customerRows.append(row)
+            } else {
+                pageRows.forEach(customer => {
+                    const row = document.createElement('tr')
+                    row.className = 'transition hover:bg-slate-800/60 has-checked:bg-rose-500/5'
+                    row.innerHTML = `<td class="px-4 py-4"><input type="checkbox" class="customer-checkbox size-4 accent-rose-500" data-id="${customer.id}" aria-label="Select ${customer.name}" ${directoryState.selected.has(customer.id) ? 'checked' : ''}></td><th scope="row" class="px-4 py-4 font-semibold text-white"><a href="?customer=${customer.id}" class="hover:text-rose-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400">${customer.name}</a></th><td class="px-4 py-4"><span class="inline-flex rounded-full border px-2.5 py-1 text-xs font-bold capitalize ${statusStyles[customer.status]}">${customer.status}</span></td><td class="px-4 py-4 text-slate-300">${customer.plan}</td><td class="px-4 py-4 text-right font-medium tabular-nums text-white">$${customer.revenue.toLocaleString()}</td>`
+                    customerRows.append(row)
+                })
+            }
+
+            pagination.replaceChildren()
+            pagination.hidden = filtered.length === 0
+            pagination.append(makeButton('←', 'Previous page', directoryState.page === 1, () => changePage(directoryState.page - 1)))
+            for (let page = 1; page <= pages; page++) {
+                const button = makeButton(String(page), `Page ${page}`, false, () => changePage(page))
+                if (page === directoryState.page) button.setAttribute('aria-current', 'page')
+                pagination.append(button)
+            }
+            pagination.append(makeButton('→', 'Next page', directoryState.page === pages, () => changePage(directoryState.page + 1)))
+
+            const first = filtered.length ? start + 1 : 0
+            const last = Math.min(start + directoryState.pageSize, filtered.length)
+            pageSummary.textContent = `Showing ${first}–${last} of ${filtered.length} customers`
+            if (announce) directoryStatus.textContent = `${filtered.length} customers found. Page ${directoryState.page} of ${pages}.`
+            updateSelection(pageRows)
+        }
+
+        function changePage(page) {
+            directoryState.page = page
+            renderDirectory(true)
+            pagination.querySelector('[aria-current="page"]').focus()
+        }
+
+        function clearDirectoryFilters() {
+            document.querySelector('#customer-search').value = ''
+            document.querySelector('#status-filter').value = 'all'
+            directoryState.query = ''
+            directoryState.status = 'all'
+            directoryState.page = 1
+            renderDirectory(true)
+            document.querySelector('#customer-search').focus()
+        }
+
+        function updateSelection(pageRows = []) {
+            selectionCount.textContent = `${directoryState.selected.size} selected`
+            const selectedOnPage = pageRows.filter(customer => directoryState.selected.has(customer.id)).length
+            selectAll.disabled = pageRows.length === 0
+            selectAll.checked = pageRows.length > 0 && selectedOnPage === pageRows.length
+            selectAll.indeterminate = selectedOnPage > 0 && selectedOnPage < pageRows.length
+        }
+
+        document.querySelector('#customer-search').addEventListener('input', event => {
+            directoryState.query = event.target.value.trim()
+            directoryState.page = 1
+            renderDirectory(true)
+        })
+        document.querySelector('#status-filter').addEventListener('change', event => {
+            directoryState.status = event.target.value
+            directoryState.page = 1
+            renderDirectory(true)
+        })
+        document.querySelector('#directory-filters').addEventListener('reset', event => {
+            event.preventDefault()
+            clearDirectoryFilters()
+        })
+        customerRows.addEventListener('change', event => {
+            if (!event.target.matches('.customer-checkbox')) return
+            const id = Number(event.target.dataset.id)
+            event.target.checked ? directoryState.selected.add(id) : directoryState.selected.delete(id)
+            const filtered = visibleCustomers()
+            const start = (directoryState.page - 1) * directoryState.pageSize
+            updateSelection(filtered.slice(start, start + directoryState.pageSize))
+        })
+        selectAll.addEventListener('change', () => {
+            const filtered = visibleCustomers()
+            const start = (directoryState.page - 1) * directoryState.pageSize
+            filtered.slice(start, start + directoryState.pageSize).forEach(customer => selectAll.checked ? directoryState.selected.add(customer.id) : directoryState.selected.delete(customer.id))
+            renderDirectory()
+        })
+        document.querySelectorAll('[data-sort]').forEach(button => button.addEventListener('click', () => {
+            const nextSort = button.dataset.sort
+            directoryState.direction = directoryState.sort === nextSort && directoryState.direction === 'ascending' ? 'descending' : 'ascending'
+            directoryState.sort = nextSort
+            directoryState.page = 1
+            document.querySelectorAll('th[aria-sort]').forEach(heading => heading.removeAttribute('aria-sort'))
+            const heading = button.closest('th')
+            heading.setAttribute('aria-sort', directoryState.direction)
+            document.querySelectorAll('[data-sort-icon]').forEach(icon => { icon.textContent = '↕'; icon.className = 'text-slate-600' })
+            const icon = button.querySelector('[data-sort-icon]')
+            icon.textContent = directoryState.direction === 'ascending' ? '▲' : '▼'
+            icon.className = 'text-rose-400'
+            renderDirectory(true)
+        }))
+
+        renderDirectory()
+    </script>
+</body>
+</html>

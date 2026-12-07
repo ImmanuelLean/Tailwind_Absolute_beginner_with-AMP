@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 28 · Layers, References & Functions</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Lesson 28 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-emerald-400 font-semibold">Level 6 · Tailwind v4 Architecture</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4"><code>@layer</code>, <code>@apply</code>, <code>@reference</code> & Build-Time Functions</h1>
+        <p class="text-lg text-slate-400 mb-10">Place custom CSS in the cascade intentionally, reuse utility declarations at integration boundaries, share Tailwind context without duplicate output, and distinguish modern token APIs from compatibility helpers.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Tailwind v4 uses native cascade layers</h2>
+            <p class="mb-4">Importing Tailwind establishes an ordered architecture. Later layers beat earlier layers when declarations have comparable origin and importance.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);</code></pre>
+            <div class="mt-4 flex flex-wrap items-center gap-2 text-sm font-semibold"><span class="rounded bg-slate-800 px-3 py-2">theme</span><span>→</span><span class="rounded bg-slate-800 px-3 py-2">base</span><span>→</span><span class="rounded bg-slate-800 px-3 py-2">components</span><span>→</span><span class="rounded bg-emerald-500 px-3 py-2 text-slate-950">utilities</span></div>
+            <p class="mt-3 text-sm text-slate-400">Unlayered author CSS has priority over normal layered author CSS. Put rules in a layer when you want them to participate in this architecture instead of overriding it accidentally.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Put defaults in the base layer</h2>
+            <p class="mb-4">Use <code class="text-emerald-400">@layer base</code> for project-wide element defaults and document behavior—not reusable visual components.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@layer base {
+  ::selection {
+    background-color: var(--color-emerald-300);
+    color: var(--color-slate-950);
+  }
+
+  h1 {
+    text-wrap: balance;
+  }
+}</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Try selecting text on this page: the live selection colors come from the project's base layer.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Put overridable abstractions in components</h2>
+            <p class="mb-4">The components layer is appropriate for classes such as a third-party widget adapter, rich-text wrapper, card, or button that should still yield to utilities.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@layer components {
+  .directive-panel {
+    border-color: var(--color-emerald-500);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-slate-900);
+    padding: --spacing(5);
+  }
+}</code></pre>
+            <div class="directive-panel mt-4">
+                <strong class="text-white">Layered component</strong>
+                <p class="mt-1 text-sm text-slate-400">The markup adds <code>mt-4</code>, while the component owns its coherent panel defaults.</p>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. <code>@apply</code> inlines utility declarations</h2>
+            <p class="mb-4"><code class="text-emerald-400">@apply</code> expands existing utilities into a custom rule at build time. It is especially useful when styling markup you do not control, such as a third-party library.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@layer components {
+  .select2-dropdown {
+    @apply rounded-b-lg border border-slate-700 shadow-md;
+  }
+
+  .select2-results__group {
+    @apply text-lg font-bold text-slate-100;
+  }
+}</code></pre>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Do not use <code>@apply</code> merely to hide utility classes.</strong> Prefer utilities in markup and component extraction in your framework. Reach for <code>@apply</code> when a CSS selector is genuinely required or an integration boundary owns the markup.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Mix <code>@apply</code> with native CSS intentionally</h2>
+            <p class="mb-4">You do not need to choose one syntax for the whole rule. Inline convenient utilities and use CSS variables or functions where they communicate the design token more directly.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@layer components {
+  .directive-panel {
+    @apply border border-emerald-500/30 rounded-panel;
+    background-color: var(--color-slate-900);
+    padding: --spacing(5);
+    box-shadow: var(--shadow-panel);
+  }
+}</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Every isolated stylesheet needs context</h2>
+            <p class="mb-4">CSS modules and Vue, Svelte, or Astro style blocks may be processed independently. They cannot automatically know the theme variables, custom utilities, or custom variants defined in your main stylesheet.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">app.css                        Button.module.css
+────────                       ─────────────────
+@import "tailwindcss";          processed as a separate input
+@theme { ... }                 no automatic app.css context
+@utility content-auto { ... }</code></pre>
+            <p class="mt-3 text-sm text-slate-400">This boundary is about build inputs, not whether the final selectors are scoped.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. <code>@reference</code> shares context without output</h2>
+            <p class="mb-4">Reference the main stylesheet when isolated CSS needs its custom theme, utilities, or variants. Tailwind makes those definitions available but does not duplicate the referenced stylesheet's emitted CSS.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">/* Button.module.css or a component &lt;style&gt; block */
+@reference "../app.css";
+
+.button {
+  @apply rounded-panel bg-architecture px-gutter font-semibold;
+
+  @variant theme-midnight {
+    color: var(--color-indigo-100);
+  }
+}</code></pre>
+            <p class="mt-3 text-sm text-slate-400">If you use only Tailwind's defaults and have no custom configuration, <code>@reference "tailwindcss";</code> is sufficient.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">8. Prefer CSS variables when processing is unnecessary</h2>
+            <p class="mb-4">A component stylesheet can consume emitted theme variables as ordinary CSS. This avoids Tailwind processing that file and is often faster and clearer than <code>@reference</code> plus <code>@apply</code>.</p>
+            <div class="grid sm:grid-cols-2 gap-3">
+                <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-xs"><code class="text-slate-300">/* Requires Tailwind context */
+@reference "../app.css";
+.button {
+  @apply bg-architecture;
+}</code></pre>
+                <pre class="bg-slate-900 border border-emerald-500/30 rounded-lg p-4 overflow-x-auto text-xs"><code class="text-slate-300">/* Native CSS only */
+.button {
+  background-color:
+    var(--color-architecture);
+}</code></pre>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">Use a reference when you need Tailwind transformations such as <code>@apply</code> or <code>@variant</code>; use variables when you only need token values.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">9. Modern CSS variables replace most <code>theme()</code> calls</h2>
+            <p class="mb-4"><code class="text-amber-300">theme()</code> is a v3 compatibility function and is deprecated in v4. New custom CSS should use the generated variables directly.</p>
+            <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4"><strong class="text-rose-300">Compatibility</strong><pre class="mt-2 overflow-x-auto"><code>margin: theme(spacing.gutter);
+color: theme(colors.emerald.400);</code></pre></div>
+                <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4"><strong class="text-emerald-300">Preferred v4</strong><pre class="mt-2 overflow-x-auto"><code>margin: var(--spacing-gutter);
+color: var(--color-emerald-400);</code></pre></div>
+            </div>
+            <div class="legacy-theme-demo rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm text-slate-300">This live compatibility example compiles <code>theme(spacing.gutter)</code>, but new code should read <code>var(--spacing-gutter)</code>.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">10. Media queries are the compatibility exception</h2>
+            <p class="mb-4">CSS custom properties cannot be used in media query conditions. During migration, <code>theme()</code> may still resolve a breakpoint at build time; use the v4 variable name rather than old dot notation.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">/* Migration escape hatch */
+@media (width &gt;= theme(--breakpoint-xl)) {
+  .legacy-layout { grid-template-columns: 16rem 1fr; }
+}
+
+/* Prefer responsive utilities or @variant when possible. */
+.layout {
+  @variant xl { grid-template-columns: 16rem 1fr; }
+}</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">11. Do not confuse the build-time functions</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">API</th><th class="p-3">Valid role</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3"><code>var(--token)</code></td><td class="p-3">Read a generated token in ordinary runtime CSS</td></tr><tr><td class="p-3"><code>--spacing(5)</code></td><td class="p-3">Build a value from Tailwind's spacing scale</td></tr><tr><td class="p-3"><code>--alpha(color / 50%)</code></td><td class="p-3">Adjust a color's alpha at build time</td></tr><tr><td class="p-3"><code>--value(...)</code></td><td class="p-3">Resolve the argument of a functional <code>@utility name-*</code></td></tr><tr><td class="p-3"><code>theme(...)</code></td><td class="p-3">Deprecated v3 compatibility lookup</td></tr></tbody>
+                </table>
+            </div>
+            <pre class="mt-4 bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@utility gutter-* {
+  /* --value() means “the * argument,” not “any theme token.” */
+  padding-inline: --spacing(--value(integer));
+  padding-inline: --value(--spacing-*, [length]);
+}</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">12. Choose the boundary before the syntax</h2>
+            <ol class="space-y-3 text-slate-300">
+                <li><strong class="text-emerald-400">1.</strong> If you own the markup, compose utilities there.</li>
+                <li><strong class="text-emerald-400">2.</strong> If a plain CSS value is enough, use a theme variable.</li>
+                <li><strong class="text-emerald-400">3.</strong> If you need a reusable utility API, define <code>@utility</code> and resolve its argument with <code>--value()</code>.</li>
+                <li><strong class="text-emerald-400">4.</strong> If you must style external markup, use layered CSS and selectively <code>@apply</code>.</li>
+                <li><strong class="text-emerald-400">5.</strong> If that CSS is processed independently, add <code>@reference</code> only when Tailwind transformations are required.</li>
+            </ol>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-emerald-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Integrate a third-party rich-text renderer and an isolated toolbar module:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Put <code>.rich-text</code> defaults in the components layer.</li>
+                    <li>Use <code>@apply</code> for existing typography utilities.</li>
+                    <li>Use CSS variables for project colors and spacing.</li>
+                    <li>Reference the main stylesheet from <code>Toolbar.module.css</code>.</li>
+                    <li>Replace a deprecated <code>theme(colors.emerald.400)</code> call.</li>
+                </ol>
+                <details class="mt-6 border border-emerald-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-emerald-300 group-open:border-b group-open:border-emerald-500/30">View solution</summary>
+                    <div class="p-4 space-y-3">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">/* app.css */
+@import "tailwindcss";
+
+@layer components {
+  .rich-text {
+    color: var(--color-slate-300);
+  }
+
+  .rich-text h2 {
+    @apply text-2xl font-bold;
+    color: var(--color-emerald-400);
+    margin-block: var(--spacing-gutter);
+  }
+
+  .rich-text p {
+    @apply leading-7;
+  }
+}</code></pre>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">/* Toolbar.module.css — processed separately */
+@reference "../app.css";
+
+.toolbarButton {
+  @apply rounded-panel px-gutter py-2 font-semibold;
+  color: var(--color-emerald-400);
+
+  @variant hover {
+    background-color: var(--color-emerald-500);
+    color: var(--color-slate-950);
+  }
+}</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li><code>@layer</code> places CSS in Tailwind's native cascade architecture.</li>
+                <li><code>@apply</code> inlines existing utilities where custom selectors are genuinely required.</li>
+                <li><code>@reference</code> shares Tailwind context without duplicating emitted CSS.</li>
+                <li>Direct CSS variables are usually preferable in isolated component stylesheets.</li>
+                <li><code>theme()</code> is deprecated; use generated variables in new v4 CSS.</li>
+                <li><code>--value()</code> resolves functional utility arguments, not arbitrary theme lookups.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-27.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 27</a>
+            <a href="./lesson-29.html" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Lesson 29 →</a>
+        </div>
+    </main>
+</body>
+</html>

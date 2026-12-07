@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lesson 5 — Timelines</title><link rel="stylesheet" href="../dist/output.css"><style>body{background:#022c22;color:#ecfdf5;font:16px/1.65 system-ui}main,nav{max-width:900px;margin:auto;padding:1.25rem}section{background:#064e3b;margin:1rem 0;padding:1.4rem;border:1px solid #10b981;border-radius:1rem}h1,h2{color:#6ee7b7}code,pre{background:#052e2b}pre{padding:1rem;overflow:auto}.scene{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;background:#022c22;padding:2rem;border-radius:1rem;overflow:hidden}.art{font-size:4rem}.buttons{display:flex;flex-wrap:wrap;gap:.5rem}button,a{color:white;background:#047857;padding:.55rem .85rem;border-radius:.5rem}</style></head><body><nav aria-label="Course navigation"><a href="index.html">Course</a> <a href="lesson-04.html">← Previous</a> <span aria-current="page">Lesson 5</span> <a href="lesson-06.html">Next →</a></nav><main>
+<header><h1>5. Timelines: choreograph one shared playhead</h1><p>A timeline is a container for tweens. Instead of coordinating timers, place each action on one clock.</p></header><section><h2>Objectives</h2><ul><li>Explain playhead, sequencing, and defaults.</li><li>place tweens with <code>&lt;</code>, <code>&gt;</code>, relative offsets, and labels.</li><li>control and deterministically reset multi-part UI motion.</li></ul></section>
+<section><h2>First principles: a strip of time</h2><p>Imagine a ruler measured in seconds. The <strong>playhead</strong> marks the current instant. Each tween occupies a span on that ruler. By default, chained timeline tweens start after the preceding tween ends—sequencing without manually adding delays.</p><p><code>defaults</code> supplies shared vars to child tweens, reducing drift and repetition. It does not animate anything itself.</p><ul><li>No position: append at timeline end.</li><li><code>"&lt;"</code>: start with the previous tween; <code>"&lt;0.15"</code> is 0.15s after that start.</li><li><code>"&gt;"</code>: previous tween’s end; <code>"&gt;-0.2"</code> overlaps it by 0.2s.</li><li><code>"+=0.5"</code>: half a second after current timeline end.</li><li><code>"open+=0.75"</code>: 0.75s after the named label.</li></ul></section>
+<section><h2>Product-card choreography</h2><article id="scene" class="scene"><div><h3 id="scene-title">Field Notes</h3><p id="scene-copy">A title leads, supporting copy follows, then image and action reinforce hierarchy.</p><button id="scene-action">Read chapter</button></div><div id="scene-image" class="art" aria-hidden="true">🌿</div></article><div class="buttons" aria-label="Timeline controls"><button data-action="play">Play</button><button data-action="pause">Pause</button><button data-action="reverse">Reverse</button><button data-action="restart">Restart</button><button data-action="reset">Reset to time 0</button></div><p><strong>Experiment:</strong> play, pause midway, then reverse. Restart always jumps to zero and plays; reset uses <code>pause(0)</code> and stays paused, producing a known state.</p></section>
+<section><h2>API syntax synchronized with the demo</h2><pre><code>const tl = gsap.timeline({
+  paused: true,
+  defaults: { duration: 0.55, ease: "power2.out" }
+});
+
+tl.addLabel("open")
+  .from("#scene-title", { y: 24, autoAlpha: 0 })
+  .from("#scene-copy", { y: 18, autoAlpha: 0 }, "&lt;0.15")
+  .from("#scene-image", { scale: 0.75, autoAlpha: 0 }, "&gt;-0.2")
+  .from("#scene-action", { y: 12, autoAlpha: 0 }, "open+=0.75")
+  .addLabel("complete");
+
+tl.play();       // continue from playhead
+tl.reverse();    // move playhead backward
+tl.restart();    // jump to zero and play
+tl.pause(0);     // deterministic reset, remain paused</code></pre></section>
+<section><h2>Guided exercise: navigation reveal</h2><p>Create a paused timeline: logo appears first; links begin together 0.1s later; menu button starts 0.2s before links finish. Use defaults and position syntax.</p><details><summary>Solution and reasoning</summary><pre><code>const navIntro = gsap.timeline({
+  paused: true,
+  defaults: { duration: 0.5, ease: "power2.out" }
+});
+
+navIntro
+  .from(".logo", { y: -12, autoAlpha: 0 })
+  .from(".nav-link", { y: -8, autoAlpha: 0, stagger: 0.08 }, "&lt;0.1")
+  .from(".menu-button", { scale: 0.8, autoAlpha: 0 }, "&gt;-0.2");
+
+navIntro.play();</code></pre><p>The links overlap the logo using previous-start syntax. The button overlaps the links’ end. One playhead makes pause/reverse coherent.</p></details></section>
+<section><h2>Common mistakes</h2><ul><li>Calling each independent tween’s play method instead of controlling the timeline.</li><li>Using delays inside children when a position parameter states intent better.</li><li>Confusing <code>&lt;</code> (previous start) and <code>&gt;</code> (previous end).</li><li>Resetting DOM styles without also resetting the playhead.</li></ul><h2>Pro practice</h2><p>Name meaningful beats with labels, centralize common defaults, and expose one timeline controller. In reduced motion, this lesson keeps ordering but sets child duration to zero.</p><h2>Recap</h2><p>A timeline arranges child tweens on one clock. Position parameters express relationships, controls move its playhead, and <code>pause(0)</code> is a deterministic reset.</p></section>
+</main><script type="module" src="../src/gsap-lessons/lesson-05.js"></script></body></html>

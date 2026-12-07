@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 12 · Transitions & Animation</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-sky-400">Lesson 12 of 16</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-sky-400 font-semibold">Phase 2 · Real Components</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Transitions & Animation</h1>
+        <p class="text-lg text-slate-400 mb-10">Add purposeful motion that explains interaction instead of distracting from it.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Transition, duration, easing & delay</h2>
+            <p class="mb-4">A transition animates a value when it changes. Control how long it takes with <code class="text-sky-400">duration-*</code>, its rhythm with <code class="text-sky-400">ease-*</code>, and when it begins with <code class="text-sky-400">delay-*</code>.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <button class="bg-sky-500 hover:bg-purple-500 text-slate-950 hover:text-white px-5 py-2.5 rounded-lg font-bold transition-colors duration-500 ease-out delay-75 mb-4">Hover slowly</button>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;button class="transition-colors duration-500 ease-out delay-75
+  bg-sky-500 hover:bg-purple-500"&gt;Hover slowly&lt;/button&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Transform on interaction</h2>
+            <p class="mb-4">Scale, rotate, and translate utilities change an element's geometry. Combine them with state variants and a transition for smooth feedback.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="flex flex-wrap gap-4 mb-4">
+                <div class="bg-sky-500 text-slate-950 font-bold p-4 rounded-lg hover:scale-110 transition-transform">Scale</div>
+                <div class="bg-purple-500 text-white font-bold p-4 rounded-lg hover:rotate-6 transition-transform">Rotate</div>
+                <div class="bg-emerald-500 text-slate-950 font-bold p-4 rounded-lg hover:-translate-y-2 transition-transform">Translate</div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">hover:scale-110 transition-transform
+hover:rotate-6 transition-transform
+hover:-translate-y-2 transition-transform</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Build a polished hover card</h2>
+            <p class="mb-4">Animate several related properties with <code class="text-sky-400">transition-all</code>. A small lift, border change, and shadow are enough—motion should stay subtle.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <article class="bg-slate-900 border border-slate-800 hover:border-sky-500 rounded-xl p-6 shadow-lg hover:shadow-sky-500/10 hover:-translate-y-1 hover:scale-[1.02] transition-all duration-300 mb-4">
+                <h3 class="text-xl font-bold text-white">Hover this card</h3>
+                <p class="text-slate-400 mt-2">It lifts, scales, changes border, and gains a colored shadow.</p>
+            </article>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="hover:-translate-y-1 hover:scale-[1.02]
+  hover:border-sky-500 hover:shadow-sky-500/10
+  transition-all duration-300"&gt;...&lt;/article&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Built-in animations</h2>
+            <p class="mb-4">Tailwind includes <code class="text-sky-400">animate-spin</code>, <code class="text-sky-400">animate-ping</code>, <code class="text-sky-400">animate-pulse</code>, and <code class="text-sky-400">animate-bounce</code>. Use them for loading and status feedback.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="flex items-center gap-10 py-4 mb-4">
+                <div class="size-8 border-4 border-sky-500 border-t-transparent rounded-full animate-spin" aria-label="Loading"></div>
+                <span class="relative flex size-8"><span class="absolute inline-flex size-full rounded-full bg-sky-400 opacity-75 animate-ping"></span><span class="relative inline-flex size-8 rounded-full bg-sky-500"></span></span>
+                <div class="size-8 bg-purple-500 rounded animate-pulse"></div>
+                <div class="size-8 bg-emerald-500 rounded animate-bounce"></div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="rounded-full animate-spin"&gt;&lt;/div&gt;
+&lt;div class="animate-ping"&gt;&lt;/div&gt;
+&lt;div class="animate-pulse"&gt;&lt;/div&gt;
+&lt;div class="animate-bounce"&gt;&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. group-hover and custom animation</h2>
+            <p class="mb-4">Put <code class="text-sky-400">group</code> on a parent so a child can react with <code class="text-sky-400">group-hover:</code>. For unique motion, define an <code class="text-sky-400">--animate-*</code> token and keyframes inside <code class="text-sky-400">@theme</code>.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <a href="#" class="group flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl p-5 mb-4">
+                <span class="font-bold text-white">Read the case study</span>
+                <span class="opacity-0 -translate-x-3 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-sky-400">View →</span>
+            </a>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;a class="group"&gt;
+  &lt;span class="opacity-0 group-hover:opacity-100 transition"&gt;View →&lt;/span&gt;
+&lt;/a&gt;
+
+@theme {
+  --animate-wiggle: wiggle 1s ease-in-out infinite;
+  @keyframes wiggle { 50% { transform: rotate(6deg); } }
+}</code></pre>
+        </section>
+
+        <section class="mb-12"><div class="bg-sky-500/10 border border-sky-500/40 rounded-xl p-6">
+            <h2 class="text-2xl font-bold text-sky-300 mb-4">🎯 Your Exercise</h2>
+            <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                <li>Build a card that lifts and scales slightly on hover.</li>
+                <li>Transition its transform, border, and shadow over 300ms.</li>
+                <li>Add a loading spinner beside a “Saving…” label.</li>
+            </ol>
+            <details class="mt-6 border border-sky-500/40 rounded-lg bg-slate-950/40 group"><summary class="cursor-pointer p-4 font-semibold text-sky-300 group-open:border-b group-open:border-sky-500/30">View solution</summary><div class="p-4"><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="bg-slate-900 border border-slate-800 hover:border-sky-500 rounded-xl p-6 shadow-md hover:shadow-xl transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:scale-[1.02]"&gt;
+  &lt;h2 class="font-bold text-white"&gt;Animated card&lt;/h2&gt;
+  &lt;p class="text-slate-400"&gt;Hover to lift this surface.&lt;/p&gt;
+&lt;/article&gt;
+&lt;div class="mt-6 inline-flex items-center gap-2" role="status"&gt;
+  &lt;span class="size-5 rounded-full border-2 border-slate-600 border-t-sky-400 animate-spin"&gt;&lt;/span&gt;
+  &lt;span&gt;Saving…&lt;/span&gt;
+&lt;/div&gt;</code></pre></div></details>
+        </div></section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Transitions animate state changes; duration and easing control their feel.</li>
+                <li>Transforms move, rotate, or scale without changing document layout.</li>
+                <li>Built-in animations cover common loading and status patterns.</li>
+                <li>Use <code>group-hover:</code> for child reactions and <code>@theme</code> for custom keyframes.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./lesson-11.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./lesson-13.html" class="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: @theme →</a>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  // ---- Tailwind CSS IntelliSense (v4) ----
+  "tailwindCSS.includeLanguages": {
+    "html": "html",
+    "javascript": "javascript",
+    "javascriptreact": "javascript",
+    "typescript": "typescript",
+    "typescriptreact": "typescript",
+    "css": "css"
+  },
+  "tailwindCSS.experimental.configFile": "./src/input.css",
+  "tailwindCSS.validate": true,
+  "tailwindCSS.lint.cssConflict": "warning",
+  "tailwindCSS.lint.invalidApply": "error",
+  "tailwindCSS.lint.invalidScreen": "error",
+  "tailwindCSS.lint.invalidConfigPath": "error",
+  "tailwindCSS.lint.invalidTailwindDirective": "error",
+  "tailwindCSS.lint.recommendedVariantOrder": "warning",
+  "tailwindCSS.emmetCompletions": true,
+  "tailwindCSS.showPixelEquivalents": true,
+  "tailwindCSS.hovers": true,
+  "tailwindCSS.suggestions": true,
+  "tailwindCSS.codeActions": true,
+  "tailwindCSS.colorDecorators": true,
+
+  // ---- Editor: class autocomplete everywhere ----
+  "editor.quickSuggestions": {
+    "strings": "on"
+  },
+  "editor.inlineSuggest.enabled": true,
+
+  // ---- Treat Tailwind CSS files with the right language/tooling ----
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
+
+  // ---- Silence bogus "unknown at-rule" warnings for @tailwind / @apply / @theme ----
+  "css.lint.unknownAtRules": "ignore",
+  "scss.lint.unknownAtRules": "ignore",
+  "less.lint.unknownAtRules": "ignore",
+
+  // ---- Format on save and sort Tailwind classes with Prettier ----
+  "editor.formatOnSave": true,
+  "[html][javascript][javascriptreact][typescript][typescriptreact][json][jsonc][css][tailwindcss]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
+}

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 14 · @apply & Components</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-purple-400">Lesson 14 of 16</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-purple-400 font-semibold">Phase 3 · Tailwind v4 Superpowers</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">@apply & Reusable Components</h1>
+        <p class="text-lg text-slate-400 mb-10">When the same long class list repeats everywhere, fold it into one named component class.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. The problem</h2>
+            <p class="mb-4">Imagine 20 buttons all sharing this exact list. Copy-pasting it is a maintenance nightmare:</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;button class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-5 py-2.5 rounded-lg transition"&gt;Save&lt;/button&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. @apply folds utilities into a class</h2>
+            <p class="mb-4"><code class="text-purple-400">@apply</code> lets you use utility classes <em>inside</em> your own CSS rule:</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">/* src/input.css */
+@layer components {
+  .btn-primary {
+    @apply bg-teal-500 text-slate-950 font-semibold px-5 py-2.5 rounded-lg transition;
+  }
+  .btn-primary:hover {
+    @apply bg-teal-400;
+  }
+}</code></pre>
+            <p class="mb-4">Now your markup is clean:</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;button class="btn-primary"&gt;Save&lt;/button&gt;</code></pre>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">What it looks like 👇</p>
+            <button class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-5 py-2.5 rounded-lg transition">Save (preview of .btn-primary)</button>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. @layer components</h2>
+            <p class="mb-4">Wrapping component classes in <code class="text-purple-400">@layer components</code> ensures utilities can still override them (utilities win in the cascade) — so <code>class="btn-primary rounded-full"</code> still works.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. A full example: .card</h2>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@layer components {
+  .card {
+    @apply bg-white rounded-xl shadow-lg p-6 text-slate-900;
+  }
+}
+&lt;div class="card"&gt;Reusable card&lt;/div&gt;</code></pre>
+            <div class="bg-white rounded-xl shadow-lg p-6 text-slate-900 font-medium">Reusable card (preview of .card)</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. When NOT to use @apply</h2>
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200">
+                <p class="mb-2"><span class="font-bold">Don't</span> wrap every element in a custom class. Tailwind's whole point is composing utilities in markup.</p>
+                <p>Only extract when: (1) the exact combo repeats many times, and (2) it's a true reusable component (button, card, badge, input).</p>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-purple-500/10 border border-purple-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-purple-300 mb-4">🎯 Your Exercise</h2>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>In <code class="text-purple-400">src/input.css</code>, add a <code>@layer components</code> block.</li>
+                    <li>Create <code class="text-purple-400">.btn-primary</code> and <code class="text-purple-400">.card</code> using <code>@apply</code>.</li>
+                    <li>Add a <code>:hover</code> rule for the button.</li>
+                    <li>Run <code class="text-purple-400">npm run dev</code> and use both classes in <code>index.html</code>.</li>
+                </ol>
+                <details class="mt-6 border border-purple-500/40 rounded-lg bg-slate-950/40 group"><summary class="cursor-pointer p-4 font-semibold text-purple-300 group-open:border-b group-open:border-purple-500/30">View solution</summary><div class="p-4"><p class="text-sm text-slate-400 mb-3"><code>src/input.css</code></p><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@import "tailwindcss";
+
+@layer components {
+  .btn-primary { @apply bg-purple-500 text-white font-bold px-5 py-2 rounded-lg transition; }
+  .btn-primary:hover { @apply bg-purple-400; }
+  .card { @apply bg-slate-900 border border-slate-800 rounded-xl p-6; }
+}</code></pre><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="card"&gt;&lt;h2 class="font-bold"&gt;Reusable card&lt;/h2&gt;&lt;button class="btn-primary mt-4"&gt;Continue&lt;/button&gt;&lt;/article&gt;</code></pre></div></details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li><code>@apply</code> uses utility classes inside your own CSS rules.</li>
+                <li>Put components in <code>@layer components</code> so utilities can override them.</li>
+                <li>Extract only truly repeated components — prefer utilities by default.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./lesson-13.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./lesson-15.html" class="inline-flex items-center gap-2 bg-purple-500 hover:bg-purple-400 text-white font-bold px-6 py-3 rounded-xl transition">Next: Custom Utilities &amp; Variants →</a>
+        </div>
+    </main>
+</body>
+</html>

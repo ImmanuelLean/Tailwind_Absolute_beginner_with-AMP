@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 34 · Application Navigation Systems</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-20 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-5xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-rose-400">Lesson 34 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-6 py-12">
+        <p class="text-rose-400 font-semibold">Level 7 · Professional Component Systems</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Navigation Systems, Responsive Sidebars & Command Menus</h1>
+        <p class="text-lg text-slate-400 mb-10">Build application navigation that remains understandable across routes, viewport sizes, keyboard workflows, and assistive technology—without turning every collection of links into a custom widget.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Navigation is an information architecture</h2>
+            <p class="mb-4">Before styling a sidebar, define what each navigation surface owns. Repeating every destination everywhere increases cognitive load instead of improving access.</p>
+            <div class="grid sm:grid-cols-4 gap-3 text-center text-sm">
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4"><strong class="text-rose-300">Global</strong><p class="mt-1 text-slate-400">Products and account</p></div>
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4"><strong class="text-rose-300">Workspace</strong><p class="mt-1 text-slate-400">Primary app routes</p></div>
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4"><strong class="text-rose-300">Local</strong><p class="mt-1 text-slate-400">Section anchors</p></div>
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4"><strong class="text-rose-300">Command</strong><p class="mt-1 text-slate-400">Fast actions and routes</p></div>
+            </div>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Default to links.</strong> Routes and document locations use <code>&lt;a href&gt;</code>. Buttons open drawers, dialogs, menus, or perform actions. Matching visuals do not make their semantics interchangeable.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Landmarks and skip links expose the shell</h2>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;a href="#main-content"
+  class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4"&gt;
+  Skip to main content
+&lt;/a&gt;
+
+&lt;header&gt;...&lt;/header&gt;
+&lt;nav aria-label="Workspace"&gt;...&lt;/nav&gt;
+&lt;main id="main-content" tabindex="-1"&gt;...&lt;/main&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Native <code>header</code>, <code>nav</code>, <code>main</code>, and <code>footer</code> landmarks make the visual shell programmatic. Label multiple navigation landmarks by purpose—not position. “Workspace” is more durable than “Left navigation.”</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Current route is semantic state</h2>
+            <p class="mb-4">Mark exactly one link in a route set with <code>aria-current="page"</code>. Tailwind can style that state directly.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;a href="/projects" aria-current="page"
+  class="text-slate-400 hover:bg-slate-800 hover:text-white
+    aria-[current=page]:bg-rose-500/15
+    aria-[current=page]:font-semibold
+    aria-[current=page]:text-rose-300"&gt;
+  Projects
+&lt;/a&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Derive current state from the router's normalized route—not substring matching. Parent sections may use a separate expanded or section-active treatment, but only the current destination gets <code>aria-current="page"</code>.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Working application shell</h2>
+            <p class="mb-5">Resize below the medium breakpoint to test the modal drawer. Use the command button—or <kbd class="rounded border border-slate-700 px-1.5 py-0.5 text-xs">Ctrl/⌘ K</kbd>—to search routes and actions.</p>
+            <div id="app-shell-demo" class="relative overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 shadow-2xl shadow-black/30">
+                <a href="#demo-main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-30 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-bold focus:text-slate-950">Skip demo navigation</a>
+                <header class="flex h-16 items-center justify-between border-b border-slate-800 bg-slate-900 px-4">
+                    <div class="flex items-center gap-3"><button id="drawer-trigger" type="button" aria-haspopup="dialog" class="grid size-10 place-items-center rounded-lg border border-slate-700 text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400 md:hidden" aria-label="Open workspace navigation">☰</button><span class="grid size-9 place-items-center rounded-lg bg-rose-500 font-black text-white" aria-hidden="true">A</span><strong class="text-white">Atlas</strong></div>
+                    <button id="command-trigger" type="button" aria-haspopup="dialog" class="inline-flex items-center gap-3 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-300 hover:border-slate-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400"><span>Search commands</span><kbd class="hidden rounded border border-slate-700 px-1.5 text-xs text-slate-500 sm:inline">⌘ K</kbd></button>
+                </header>
+                <div class="grid min-h-96 md:grid-cols-[14rem_1fr]">
+                    <aside class="hidden border-r border-slate-800 bg-slate-900/60 p-4 md:block">
+                        <nav aria-label="Workspace" class="space-y-1">
+                            <a data-demo-route="Overview" href="?view=overview" aria-current="page" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-400 transition hover:bg-slate-800 hover:text-white aria-[current=page]:bg-rose-500/15 aria-[current=page]:font-semibold aria-[current=page]:text-rose-300"><span aria-hidden="true">⌂</span>Overview</a>
+                            <a data-demo-route="Projects" href="?view=projects" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-400 transition hover:bg-slate-800 hover:text-white aria-[current=page]:bg-rose-500/15 aria-[current=page]:font-semibold aria-[current=page]:text-rose-300"><span aria-hidden="true">◇</span>Projects</a>
+                            <a data-demo-route="Analytics" href="?view=analytics" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-400 transition hover:bg-slate-800 hover:text-white aria-[current=page]:bg-rose-500/15 aria-[current=page]:font-semibold aria-[current=page]:text-rose-300"><span aria-hidden="true">▥</span>Analytics</a>
+                            <a data-demo-route="Team" href="?view=team" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-400 transition hover:bg-slate-800 hover:text-white aria-[current=page]:bg-rose-500/15 aria-[current=page]:font-semibold aria-[current=page]:text-rose-300"><span aria-hidden="true">◎</span>Team</a>
+                            <a data-demo-route="Settings" href="?view=settings" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-400 transition hover:bg-slate-800 hover:text-white aria-[current=page]:bg-rose-500/15 aria-[current=page]:font-semibold aria-[current=page]:text-rose-300"><span aria-hidden="true">⚙</span>Settings</a>
+                        </nav>
+                    </aside>
+                    <section id="demo-main-content" tabindex="-1" aria-labelledby="demo-route-title" class="p-6 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-400">
+                        <p class="text-xs font-bold uppercase tracking-widest text-rose-400">Workspace</p>
+                        <h3 id="demo-route-title" tabindex="-1" class="mt-1 text-2xl font-bold text-white outline-none focus-visible:ring-2 focus-visible:ring-rose-400">Overview</h3>
+                        <p class="mt-2 max-w-xl text-sm text-slate-400">This content region represents the active route. Navigation state updates in both desktop and mobile surfaces.</p>
+                        <p id="demo-action-status" role="status" class="sr-only"></p>
+                        <div class="mt-6 grid gap-3 sm:grid-cols-3"><div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="text-sm text-slate-400">Projects</p><strong class="mt-1 block text-2xl text-white">24</strong></div><div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="text-sm text-slate-400">Members</p><strong class="mt-1 block text-2xl text-white">12</strong></div><div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="text-sm text-slate-400">Uptime</p><strong class="mt-1 block text-2xl text-white">99.9%</strong></div></div>
+                    </section>
+                </div>
+            </div>
+
+            <dialog id="mobile-navigation" aria-labelledby="drawer-title" class="m-0 h-dvh w-[min(20rem,calc(100%-3rem))] max-h-none translate-x-0 border-0 border-r border-slate-700 bg-slate-900 p-0 text-slate-200 shadow-2xl backdrop:bg-slate-950/80 open:flex open:flex-col">
+                <div class="flex items-center justify-between border-b border-slate-800 p-4"><h3 id="drawer-title" class="font-bold text-white">Workspace navigation</h3><button id="drawer-close" type="button" aria-label="Close workspace navigation" class="grid size-9 place-items-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-rose-400">×</button></div>
+                <nav aria-label="Workspace" class="space-y-1 overflow-y-auto p-4">
+                    <a data-demo-route="Overview" href="?view=overview" aria-current="page" class="block rounded-lg px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white aria-[current=page]:bg-rose-500/15 aria-[current=page]:font-semibold aria-[current=page]:text-rose-300">Overview</a>
+                    <a data-demo-route="Projects" href="?view=projects" class="block rounded-lg px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white aria-[current=page]:bg-rose-500/15 aria-[current=page]:font-semibold aria-[current=page]:text-rose-300">Projects</a>
+                    <a data-demo-route="Analytics" href="?view=analytics" class="block rounded-lg px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white aria-[current=page]:bg-rose-500/15 aria-[current=page]:font-semibold aria-[current=page]:text-rose-300">Analytics</a>
+                    <a data-demo-route="Team" href="?view=team" class="block rounded-lg px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white aria-[current=page]:bg-rose-500/15 aria-[current=page]:font-semibold aria-[current=page]:text-rose-300">Team</a>
+                    <a data-demo-route="Settings" href="?view=settings" class="block rounded-lg px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white aria-[current=page]:bg-rose-500/15 aria-[current=page]:font-semibold aria-[current=page]:text-rose-300">Settings</a>
+                </nav>
+            </dialog>
+
+            <dialog id="command-dialog" aria-labelledby="command-title" class="mt-[12vh] w-[min(40rem,calc(100%-2rem))] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-200 shadow-2xl backdrop:bg-slate-950/80 backdrop:backdrop-blur-sm">
+                <h3 id="command-title" class="sr-only">Search commands</h3>
+                <div class="flex items-center gap-2 border-b border-slate-700 p-3"><label for="command-input" class="sr-only">Search routes and actions</label><input id="command-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="command-results" autocomplete="off" placeholder="Search routes and actions…" class="min-w-0 flex-1 bg-transparent px-2 py-2 text-lg text-white outline-none placeholder:text-slate-500"><button id="command-close" type="button" aria-label="Close command palette" class="grid size-9 flex-none place-items-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-rose-400">×</button></div>
+                <p id="command-count" aria-live="polite" class="sr-only"></p>
+                <ul id="command-results" role="listbox" aria-label="Commands" class="max-h-72 overflow-y-auto p-2"></ul>
+                <div class="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-800 px-4 py-3 text-xs text-slate-500"><span>↑↓ Navigate</span><span>Enter Select</span><span>Esc Close</span></div>
+            </dialog>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. One route model, multiple presentations</h2>
+            <p class="mb-4">Desktop sidebar and mobile drawer may render the same route data, but each surface owns different layout behavior. Keep labels, destinations, permissions, and current-route logic in one model.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">const routes = [
+  { label: "Overview", href: "/workspace" },
+  { label: "Projects", href: "/workspace/projects" },
+  { label: "Team", href: "/workspace/team" },
+]
+
+// Render the same routes into:
+// 1. a persistent desktop &lt;nav&gt;
+// 2. a modal mobile drawer &lt;nav&gt;
+// Current state comes from the router, never duplicated component state.</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Mobile navigation is a modal workflow</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800"><table class="w-full text-left text-sm"><thead class="bg-slate-900 text-white"><tr><th class="p-3">Event</th><th class="p-3">Expected behavior</th></tr></thead><tbody class="divide-y divide-slate-800"><tr><td class="p-3">Open</td><td class="p-3">Expose a named trigger; move focus into the drawer</td></tr><tr><td class="p-3">While open</td><td class="p-3">Background is inert; Tab remains in the modal</td></tr><tr><td class="p-3">Escape or close</td><td class="p-3">Close and return focus to the trigger</td></tr><tr><td class="p-3">Route chosen</td><td class="p-3">Close, update route, then focus the new content heading</td></tr><tr><td class="p-3">Viewport grows</td><td class="p-3">Close stale mobile state when crossing into desktop layout</td></tr></tbody></table></div>
+            <p class="mt-3 text-sm text-slate-400">A native modal <code>dialog</code> supplies top-layer placement, inert background, contained Tab navigation, and Escape behavior. The persistent desktop sidebar remains ordinary document content.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. A command palette is not site navigation</h2>
+            <p class="mb-4">A command palette is an accelerator inside a labelled dialog. The search field remains DOM focus while <code>aria-activedescendant</code> identifies the highlighted listbox option.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;input role="combobox" aria-autocomplete="list"
+  aria-expanded="true" aria-controls="commands"
+  aria-activedescendant="command-projects"&gt;
+
+&lt;ul id="commands" role="listbox"&gt;
+  &lt;li id="command-projects" role="option" aria-selected="true"&gt;
+    Go to projects
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+            <ul class="mt-4 list-disc list-inside space-y-1 text-slate-300"><li>Arrow keys move the active option without moving DOM focus from the input.</li><li>Enter activates; Escape closes without activating.</li><li>Filter by visible labels and useful keywords, not hidden mystery syntax.</li><li>Do not override browser or assistive-technology shortcuts indiscriminately.</li><li>Always provide a visible launcher; keyboard shortcuts are enhancements.</li></ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">8. Responsive behavior needs state cleanup</h2>
+            <p class="mb-4">CSS controls presentation; JavaScript coordinates behavior that must end when presentation changes.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">const desktop = matchMedia('(min-width: 48rem)')
+
+desktop.addEventListener('change', event =&gt; {
+  if (event.matches &amp;&amp; drawer.open) drawer.close()
+})</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Without cleanup, a modal drawer hidden by responsive CSS can leave scroll locking, inert content, stale expanded state, or misplaced focus behind.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">9. Test routes as workflows</h2>
+            <ul class="grid sm:grid-cols-2 gap-3 text-sm text-slate-300"><li class="rounded-lg border border-slate-800 p-4">Tab from the skip link through every navigation surface.</li><li class="rounded-lg border border-slate-800 p-4">Verify one current link per route set and correct browser history.</li><li class="rounded-lg border border-slate-800 p-4">Open, dismiss, and navigate from the drawer with keyboard and touch.</li><li class="rounded-lg border border-slate-800 p-4">Resize while the drawer is open and confirm state cleanup.</li><li class="rounded-lg border border-slate-800 p-4">Search zero, one, and many command results; test arrows and Enter.</li><li class="rounded-lg border border-slate-800 p-4">Check 200% zoom, long labels, localization, and reduced viewport height.</li></ul>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-rose-500/10 border border-rose-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-rose-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Build responsive project navigation with a compact command launcher:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300"><li>Add a skip link and labelled project navigation.</li><li>Render the current Tasks link from semantic route state.</li><li>Use a persistent desktop sidebar and native modal mobile drawer.</li><li>Return focus on dismissal and focus main content after navigation.</li><li>Open a command dialog from both a visible button and Ctrl/⌘ K.</li></ol>
+                <details class="mt-6 border border-rose-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-rose-300 group-open:border-b group-open:border-rose-500/30">View complete solution</summary>
+                    <div class="p-4 space-y-3">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;a href="#project-main" class="sr-only focus:not-sr-only"&gt;Skip to project content&lt;/a&gt;
+&lt;button id="open-project-nav" class="md:hidden" aria-haspopup="dialog"&gt;Menu&lt;/button&gt;
+&lt;button id="open-project-command" aria-haspopup="dialog"&gt;Commands &lt;kbd&gt;⌘ K&lt;/kbd&gt;&lt;/button&gt;
+
+&lt;aside class="hidden border-r border-slate-800 md:block"&gt;
+  &lt;nav aria-label="Project"&gt;
+    &lt;a href="/project/overview"&gt;Overview&lt;/a&gt;
+    &lt;a href="/project/tasks" data-project-route aria-current="page"
+      class="aria-[current=page]:bg-rose-500/15 aria-[current=page]:text-rose-300"&gt;Tasks&lt;/a&gt;
+  &lt;/nav&gt;
+&lt;/aside&gt;
+&lt;main id="project-main" tabindex="-1"&gt;&lt;h1&gt;Tasks&lt;/h1&gt;...&lt;/main&gt;
+
+&lt;dialog id="project-nav" aria-labelledby="project-nav-title"&gt;
+  &lt;h2 id="project-nav-title"&gt;Project navigation&lt;/h2&gt;
+  &lt;button id="close-project-nav" aria-label="Close project navigation"&gt;×&lt;/button&gt;
+  &lt;nav aria-label="Project"&gt;
+    &lt;a href="/project/overview"&gt;Overview&lt;/a&gt;
+    &lt;a href="/project/tasks" data-project-route aria-current="page"&gt;Tasks&lt;/a&gt;
+  &lt;/nav&gt;
+&lt;/dialog&gt;
+
+&lt;dialog id="project-command" aria-labelledby="project-command-title"&gt;
+  &lt;h2 id="project-command-title"&gt;Commands&lt;/h2&gt;
+  &lt;button id="close-project-command" aria-label="Close commands"&gt;×&lt;/button&gt;
+  &lt;label for="project-command-search"&gt;Search commands&lt;/label&gt;
+  &lt;input id="project-command-search" type="search"&gt;
+  &lt;ul&gt;&lt;li&gt;&lt;a href="/project/tasks/new"&gt;Create task&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+&lt;/dialog&gt;</code></pre>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">const navTrigger = document.querySelector('#open-project-nav')
+const navDialog = document.querySelector('#project-nav')
+const commandTrigger = document.querySelector('#open-project-command')
+const commandDialog = document.querySelector('#project-command')
+const projectMain = document.querySelector('#project-main')
+let followedProjectRoute = false
+let commandReturnFocus
+
+navTrigger.addEventListener('click', () =&gt; navDialog.showModal())
+document.querySelector('#close-project-nav').addEventListener('click', () =&gt; navDialog.close())
+document.querySelectorAll('[data-project-route]').forEach(link =&gt; {
+  link.addEventListener('click', event =&gt; {
+    event.preventDefault() // The client router would update the real route here.
+    if (navDialog.open) {
+      followedProjectRoute = true
+      navDialog.close()
+    } else projectMain.focus()
+  })
+})
+navDialog.addEventListener('close', () =&gt; {
+  followedProjectRoute ? projectMain.focus() : navTrigger.focus()
+  followedProjectRoute = false
+})
+
+function openCommands() {
+  commandReturnFocus = document.activeElement
+  commandDialog.showModal()
+  document.querySelector('#project-command-search').focus()
+}
+commandTrigger.addEventListener('click', openCommands)
+document.querySelector('#close-project-command').addEventListener('click', () =&gt; commandDialog.close())
+commandDialog.addEventListener('close', () =&gt; commandReturnFocus?.focus())
+document.addEventListener('keydown', event =&gt; {
+  if ((event.ctrlKey || event.metaKey) &amp;&amp; event.key.toLowerCase() === 'k') {
+    event.preventDefault()
+    if (!commandDialog.open) openCommands()
+  }
+})
+
+matchMedia('(min-width: 48rem)').addEventListener('change', event =&gt; {
+  if (event.matches &amp;&amp; navDialog.open) navDialog.close()
+})</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300"><li>Navigation architecture defines the scope of each route surface.</li><li>Landmarks, labels, skip links, and real anchors provide the semantic baseline.</li><li><code>aria-current="page"</code> is the source of truth for current-route styling.</li><li>Desktop sidebars are persistent content; mobile drawers are modal workflows.</li><li>Command palettes need explicit dialog, combobox, listbox, and keyboard contracts.</li><li>Responsive changes must clean up modal, focus, and expanded state.</li></ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-33.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 33</a>
+            <a href="./lesson-35.html" class="inline-flex items-center gap-2 bg-rose-500 hover:bg-rose-400 text-white font-bold px-6 py-3 rounded-xl transition">Lesson 35 →</a>
+        </div>
+    </main>
+
+    <script>
+        const drawerTrigger = document.querySelector('#drawer-trigger')
+        const mobileNavigation = document.querySelector('#mobile-navigation')
+        const drawerClose = document.querySelector('#drawer-close')
+        const demoRouteTitle = document.querySelector('#demo-route-title')
+        let drawerFocusContent = false
+
+        drawerTrigger.addEventListener('click', () => mobileNavigation.showModal())
+        drawerClose.addEventListener('click', () => mobileNavigation.close())
+        mobileNavigation.addEventListener('close', () => {
+            if (drawerFocusContent) demoRouteTitle.focus()
+            else drawerTrigger.focus()
+            drawerFocusContent = false
+        })
+        matchMedia('(min-width: 48rem)').addEventListener('change', event => {
+            if (event.matches && mobileNavigation.open) {
+                drawerFocusContent = true
+                mobileNavigation.close()
+            }
+        })
+
+        function navigateDemo(label) {
+            document.querySelectorAll('[data-demo-route]').forEach(link => {
+                if (link.dataset.demoRoute === label) link.setAttribute('aria-current', 'page')
+                else link.removeAttribute('aria-current')
+            })
+            demoRouteTitle.textContent = label
+            demoActionStatus.textContent = ''
+        }
+
+        document.querySelectorAll('[data-demo-route]').forEach(link => link.addEventListener('click', event => {
+            event.preventDefault()
+            navigateDemo(link.dataset.demoRoute)
+            if (mobileNavigation.open) {
+                drawerFocusContent = true
+                mobileNavigation.close()
+            } else {
+                demoRouteTitle.focus()
+            }
+        }))
+
+        const commandTrigger = document.querySelector('#command-trigger')
+        const commandDialog = document.querySelector('#command-dialog')
+        const commandInput = document.querySelector('#command-input')
+        const commandClose = document.querySelector('#command-close')
+        const commandResults = document.querySelector('#command-results')
+        const commandCount = document.querySelector('#command-count')
+        const demoActionStatus = document.querySelector('#demo-action-status')
+        const commands = [
+            { label: 'Go to overview', keywords: 'home dashboard', route: 'Overview' },
+            { label: 'Go to projects', keywords: 'work apps', route: 'Projects' },
+            { label: 'View analytics', keywords: 'reports metrics', route: 'Analytics' },
+            { label: 'Manage team', keywords: 'members people', route: 'Team' },
+            { label: 'Open settings', keywords: 'preferences account', route: 'Settings' },
+            { label: 'Create project', keywords: 'new add', action: 'Project creation command selected.' },
+        ]
+        let filteredCommands = commands
+        let activeCommand = 0
+        let commandReturnFocus = commandTrigger
+
+        function setActiveCommand(index) {
+            activeCommand = index
+            commandResults.querySelectorAll('[role="option"]').forEach((option, optionIndex) => {
+                option.setAttribute('aria-selected', String(optionIndex === activeCommand))
+            })
+            commandInput.setAttribute('aria-activedescendant', `command-option-${activeCommand}`)
+        }
+
+        function renderCommands(announce = false) {
+            commandResults.replaceChildren()
+            if (!filteredCommands.length) {
+                const empty = document.createElement('li')
+                empty.className = 'px-4 py-8 text-center text-sm text-slate-400'
+                empty.textContent = 'No matching commands.'
+                commandResults.append(empty)
+                commandInput.removeAttribute('aria-activedescendant')
+            } else {
+                activeCommand = Math.min(activeCommand, filteredCommands.length - 1)
+                filteredCommands.forEach((command, index) => {
+                    const option = document.createElement('li')
+                    option.id = `command-option-${index}`
+                    option.role = 'option'
+                    option.setAttribute('aria-selected', String(index === activeCommand))
+                    option.className = 'flex cursor-default items-center justify-between rounded-lg px-4 py-3 text-sm text-slate-300 aria-selected:bg-rose-500/15 aria-selected:text-rose-200'
+                    option.innerHTML = `<span>${command.label}</span><span class="text-xs text-slate-500">${command.route ? 'Navigate' : 'Action'}</span>`
+                    option.addEventListener('pointermove', () => setActiveCommand(index))
+                    option.addEventListener('click', () => executeCommand(index))
+                    commandResults.append(option)
+                })
+                commandInput.setAttribute('aria-activedescendant', `command-option-${activeCommand}`)
+            }
+            if (announce) commandCount.textContent = `${filteredCommands.length} commands available.`
+        }
+
+        function openCommands() {
+            commandReturnFocus = document.activeElement
+            commandDialog.returnValue = ''
+            commandInput.value = ''
+            filteredCommands = commands
+            activeCommand = 0
+            commandDialog.showModal()
+            commandInput.setAttribute('aria-expanded', 'true')
+            renderCommands()
+            commandInput.focus()
+        }
+
+        function executeCommand(index = activeCommand) {
+            const command = filteredCommands[index]
+            if (!command) return
+            if (command.route) navigateDemo(command.route)
+            else demoActionStatus.textContent = command.action
+            commandDialog.close('selected')
+        }
+
+        commandTrigger.addEventListener('click', openCommands)
+        commandClose.addEventListener('click', () => commandDialog.close())
+        commandInput.addEventListener('input', () => {
+            const query = commandInput.value.trim().toLowerCase()
+            filteredCommands = commands.filter(command => `${command.label} ${command.keywords}`.toLowerCase().includes(query))
+            activeCommand = 0
+            renderCommands(true)
+        })
+        commandInput.addEventListener('keydown', event => {
+            if (!filteredCommands.length) return
+            const keys = {
+                ArrowDown: (activeCommand + 1) % filteredCommands.length,
+                ArrowUp: (activeCommand - 1 + filteredCommands.length) % filteredCommands.length,
+                Home: 0,
+                End: filteredCommands.length - 1,
+            }
+            if (keys[event.key] !== undefined) {
+                event.preventDefault()
+                setActiveCommand(keys[event.key])
+                document.querySelector(`#command-option-${activeCommand}`).scrollIntoView({ block: 'nearest' })
+            } else if (event.key === 'Enter') {
+                event.preventDefault()
+                executeCommand()
+            }
+        })
+        commandDialog.addEventListener('close', () => {
+            commandInput.setAttribute('aria-expanded', 'false')
+            if (commandDialog.returnValue === 'selected') demoRouteTitle.focus()
+            else commandReturnFocus?.focus()
+        })
+        document.addEventListener('keydown', event => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault()
+                if (!commandDialog.open && !mobileNavigation.open) openCommands()
+            }
+        })
+    </script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+@import "tailwindcss";
+@import "./shared-theme.css";
+
+/* Keep utility discovery stable regardless of where the CLI command is run. */
+@source "../index.html";
+@source "../button.html";
+@source "../button-study.html";
+@source "../lessons";
+@source "../gsap-lessons";
+@source "./gsap-lessons";
+
+/* Use a .dark class on <html> instead of the operating-system preference. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Apply theme utilities inside an application-controlled midnight theme. */
+@custom-variant theme-midnight (&:where([data-theme="midnight"], [data-theme="midnight"] *));
+
+/* Match application state on the element carrying the utility. */
+@custom-variant state-busy (&[data-state="busy"]);
+
+/* Offer hover effects only when hover is available, while preserving keyboard focus. */
+@custom-variant any-interaction {
+  @media (any-hover: hover) {
+    &:is(:hover, :focus-visible) {
+      @slot;
+    }
+  }
+}
+
+/* ---- Tailwind v4 theme customization (CSS-first config) ---- */
+@theme {
+  --color-brand: #2dd4bf;
+  --font-display: "Inter", "Segoe UI", sans-serif;
+  --spacing-30: 30px;
+  --breakpoint-xs: 30rem;
+  --breakpoint-3xl: 120rem;
+  --color-architecture: #6ee7b7;
+  --container-content: 52rem;
+  --spacing-gutter: 1.125rem;
+  --radius-panel: 0.875rem;
+  --shadow-panel: 0 18px 45px -24px rgb(0 0 0 / 0.65);
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.25rem;
+  --text-caption--letter-spacing: 0.04em;
+  --text-caption--font-weight: 600;
+  --text-fluid-display: clamp(2rem, 1.1667rem + 4.1667vw, 4.5rem);
+  --text-fluid-display--line-height: 1.05;
+  --text-fluid-display--letter-spacing: -0.035em;
+  --tracking-ui: 0.08em;
+  --aspect-photo: 4 / 3;
+  --ease-productive: cubic-bezier(0.2, 0, 0, 1);
+  --animate-nudge: nudge 600ms var(--ease-productive) infinite alternate;
+  --animate-rise-in: rise-in 420ms var(--ease-productive) both;
+
+  @keyframes nudge {
+    to {
+      transform: translateX(0.5rem);
+    }
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+/* Always emit this token for runtime CSS consumers, even without a matching utility. */
+@theme static {
+  --color-exported-status: #34d399;
+}
+
+/* Map runtime application variables directly into generated utility declarations. */
+@theme inline {
+  --color-runtime-accent: var(--app-accent);
+  --color-runtime-surface: var(--app-surface);
+}
+
+:root {
+  --app-accent: #34d399;
+  --app-surface: #0f172a;
+}
+
+[data-brand="violet"] {
+  --app-accent: #a78bfa;
+  --app-surface: #2e1065;
+}
+
+/* Lesson 26: custom static and functional utility APIs. */
+@theme {
+  --tab-size-github: 8;
+  --type-size-card: 1rem;
+}
+
+@utility content-auto {
+  content-visibility: auto;
+}
+
+@utility scrollbar-hidden {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility tab-* {
+  tab-size: --value(--tab-size-*, integer, [integer], --default(4));
+}
+
+@utility edge-* {
+  margin-inline: --spacing(--value(integer));
+  margin-inline: --value([percentage], [length]);
+}
+
+@utility -edge-* {
+  margin-inline: --spacing(--value(integer) * -1);
+  margin-inline: calc(--value([percentage], [length]) * -1);
+}
+
+@utility type-* {
+  font-size: --value(--type-size-*, [length]);
+  line-height: --modifier(--leading-*, [length], [*]);
+}
+
+/* Lesson 27: apply registered variants inside authored CSS. */
+.variant-demo-card {
+  border-color: var(--color-slate-700);
+  background-color: var(--color-slate-900);
+
+  @variant hover, focus-within {
+    border-color: var(--color-emerald-400);
+  }
+
+  @variant theme-midnight {
+    background-color: var(--color-indigo-950);
+  }
+}
+
+/* Lesson 28: place defaults and overridable component CSS in explicit layers. */
+@layer base {
+  ::selection {
+    background-color: var(--color-emerald-300);
+    color: var(--color-slate-950);
+  }
+}
+
+@layer components {
+  .directive-panel {
+    @apply border border-emerald-500/30 rounded-panel;
+    background-color: var(--color-slate-900);
+    padding: --spacing(5);
+    box-shadow: var(--shadow-panel);
+  }
+}
+
+/* Compatibility example only: prefer var(--spacing-gutter) in new CSS. */
+.legacy-theme-demo {
+  margin-block: theme(spacing.gutter);
+}
+
+/* Add your custom base styles, components, and utilities below. */
+
+/* Lesson 35: semantic theme utilities backed by runtime theme values. */
+@theme inline {
+  --color-theme-canvas: var(--theme-canvas);
+  --color-theme-surface: var(--theme-surface);
+  --color-theme-muted: var(--theme-muted);
+  --color-theme-text: var(--theme-text);
+  --color-theme-border: var(--theme-border);
+  --color-theme-accent: var(--theme-accent);
+  --color-theme-on-accent: var(--theme-on-accent);
+}
+
+.theme-preview {
+  color-scheme: light;
+  --theme-canvas: #f8fafc;
+  --theme-surface: #ffffff;
+  --theme-muted: #475569;
+  --theme-text: #0f172a;
+  --theme-border: #cbd5e1;
+  --theme-accent: #e11d48;
+  --theme-on-accent: #ffffff;
+}
+
+.theme-preview[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-canvas: #020617;
+  --theme-surface: #0f172a;
+  --theme-muted: #94a3b8;
+  --theme-text: #f8fafc;
+  --theme-border: #334155;
+  --theme-accent: #fb7185;
+  --theme-on-accent: #1e293b;
+}
+
+.theme-preview[data-theme="forest"] {
+  color-scheme: dark;
+  --theme-canvas: #052e2b;
+  --theme-surface: #064e3b;
+  --theme-muted: #a7f3d0;
+  --theme-text: #ecfdf5;
+  --theme-border: #047857;
+  --theme-accent: #fbbf24;
+  --theme-on-accent: #422006;
+}
+
+/* Lesson 42: center the popover as a safe fallback, then anchor it when supported. */
+.account-trigger {
+  anchor-name: --account-trigger;
+}
+
+.account-popover {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  margin: 0;
+  translate: -50% -50%;
+}
+
+@supports (anchor-name: --account-trigger) and (position-area: block-end) {
+  .account-popover {
+    position-anchor: --account-trigger;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline;
+    inset: auto;
+    translate: 0 0.5rem;
+  }
+}

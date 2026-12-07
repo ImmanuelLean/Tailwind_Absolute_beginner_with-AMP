@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 31 · Accessible Interactive Components</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-20 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-4xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-rose-400">Lesson 31 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-6 py-12">
+        <p class="text-rose-400 font-semibold">Level 7 · Professional Component Systems</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Accessible Dropdowns, Dialogs, Tabs, Tooltips & Accordions</h1>
+        <p class="text-lg text-slate-400 mb-10">Style real interaction patterns without confusing appearance for behavior. Every example on this page works with a keyboard, exposes state to assistive technology, and uses Tailwind as a view of the component's semantic state.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Tailwind styles state; behavior creates it</h2>
+            <p class="mb-4">ARIA attributes describe a widget, but they do not add keyboard support, focus movement, dismissal, or selection. Treat each component as a coordinated state machine.</p>
+            <div class="grid sm:grid-cols-4 gap-3 text-center text-sm">
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4"><strong class="text-rose-300">Semantics</strong><p class="mt-1 text-slate-400">Role and name</p></div>
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4"><strong class="text-rose-300">State</strong><p class="mt-1 text-slate-400">ARIA and DOM</p></div>
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4"><strong class="text-rose-300">Keyboard</strong><p class="mt-1 text-slate-400">Expected keys</p></div>
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4"><strong class="text-rose-300">Focus</strong><p class="mt-1 text-slate-400">Entry and return</p></div>
+            </div>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>First rule:</strong> prefer native HTML when it already supplies the required semantics and behavior. Add ARIA only where the native contract is insufficient.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. A disclosure is not automatically a menu</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Pattern</th><th class="p-3">Use</th><th class="p-3">Keyboard model</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Disclosure</td><td class="p-3">Shows ordinary content or navigation links</td><td class="p-3">Normal Tab order</td></tr><tr><td class="p-3">Menu button</td><td class="p-3">Opens app-like commands</td><td class="p-3">Arrow keys move among <code>menuitem</code>s</td></tr><tr><td class="p-3">Listbox</td><td class="p-3">Selects a value from options</td><td class="p-3">Selection-specific composite behavior</td></tr></tbody>
+                </table>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">Do not add <code>role="menu"</code> to every navigation dropdown. The role commits you to the desktop-menu keyboard model.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Working action menu</h2>
+            <p class="mb-4">The trigger exposes ownership and expansion. Opening moves focus into the menu; arrows, Home, and End move among items; Escape closes and returns focus.</p>
+            <div id="menu-demo" class="relative inline-block">
+                <button id="menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="action-menu" class="group inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 font-semibold text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400">
+                    Project actions
+                    <span aria-hidden="true" class="transition group-aria-expanded:rotate-180">⌄</span>
+                </button>
+                <div id="action-menu" role="menu" aria-labelledby="menu-trigger" hidden class="absolute left-0 z-10 mt-2 w-52 rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-2xl shadow-black/40">
+                    <button type="button" role="menuitem" tabindex="-1" class="w-full rounded-lg px-3 py-2 text-left text-sm text-slate-200 outline-none hover:bg-slate-800 focus:bg-rose-500/15 focus:text-rose-200">Rename project</button>
+                    <button type="button" role="menuitem" tabindex="-1" class="w-full rounded-lg px-3 py-2 text-left text-sm text-slate-200 outline-none hover:bg-slate-800 focus:bg-rose-500/15 focus:text-rose-200">Duplicate project</button>
+                    <button type="button" role="menuitem" tabindex="-1" class="w-full rounded-lg px-3 py-2 text-left text-sm text-red-300 outline-none hover:bg-red-500/10 focus:bg-red-500/15">Archive project</button>
+                </div>
+            </div>
+            <pre class="mt-5 bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;button aria-haspopup="menu" aria-expanded="false"
+  aria-controls="action-menu"&gt;Project actions&lt;/button&gt;
+
+&lt;div id="action-menu" role="menu" hidden&gt;
+  &lt;button role="menuitem" tabindex="-1"&gt;Rename&lt;/button&gt;
+  &lt;button role="menuitem" tabindex="-1"&gt;Duplicate&lt;/button&gt;
+  &lt;button role="menuitem" tabindex="-1"&gt;Archive&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Prefer native modal dialogs</h2>
+            <p class="mb-4"><code>&lt;dialog&gt;</code> opened with <code>showModal()</code> enters the top layer, makes the rest of the document inert, provides modal semantics, contains focus navigation, and supports Escape dismissal.</p>
+            <button id="dialog-trigger" type="button" class="rounded-lg bg-rose-500 px-4 py-2.5 font-bold text-white transition hover:bg-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400">Open confirmation</button>
+            <dialog id="confirm-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description" class="m-auto w-[min(32rem,calc(100%-2rem))] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-200 shadow-2xl backdrop:bg-slate-950/80 backdrop:backdrop-blur-sm open:animate-in">
+                <div class="p-6">
+                    <div class="flex items-start justify-between gap-4"><div><h3 id="dialog-title" class="text-xl font-bold text-white">Publish changes?</h3><p id="dialog-description" class="mt-2 text-sm text-slate-400">This will make the current version visible to everyone in your workspace.</p></div><button id="dialog-close-icon" type="button" aria-label="Close dialog" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-rose-400">×</button></div>
+                    <div class="mt-6 flex flex-row-reverse flex-wrap gap-3"><button id="dialog-confirm" type="button" class="rounded-lg bg-rose-500 px-4 py-2.5 font-bold text-white hover:bg-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400">Publish</button><button id="dialog-cancel" type="button" class="rounded-lg border border-slate-700 px-4 py-2.5 font-semibold text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-slate-400">Cancel</button></div>
+                </div>
+            </dialog>
+            <pre class="mt-5 bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">const trigger = document.querySelector('#dialog-trigger')
+const dialog = document.querySelector('#confirm-dialog')
+
+trigger.addEventListener('click', () =&gt; dialog.showModal())
+dialog.addEventListener('close', () =&gt; trigger.focus())
+
+// Close buttons call dialog.close(). Native modal behavior handles
+// the top layer, inert background, Escape, and contained Tab navigation.</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Always provide an accessible name, a visible close path, intentional initial focus, and focus return. Test browser and assistive-technology support required by your product.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Tabs use roving <code>tabindex</code></h2>
+            <p class="mb-4">Only the selected tab is in the page's Tab sequence. Arrow keys move focus and selection; Home and End jump to the edges. Each tab owns one labelled panel.</p>
+            <div id="tabs-demo" class="rounded-xl border border-slate-800 bg-slate-900">
+                <div role="tablist" aria-label="Account settings" class="flex overflow-x-auto border-b border-slate-800 p-1">
+                    <button id="tab-profile" role="tab" aria-selected="true" aria-controls="panel-profile" tabindex="0" class="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 outline-none aria-selected:bg-rose-500/15 aria-selected:text-rose-300 focus-visible:ring-2 focus-visible:ring-rose-400">Profile</button>
+                    <button id="tab-security" role="tab" aria-selected="false" aria-controls="panel-security" tabindex="-1" class="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 outline-none aria-selected:bg-rose-500/15 aria-selected:text-rose-300 focus-visible:ring-2 focus-visible:ring-rose-400">Security</button>
+                    <button id="tab-billing" role="tab" aria-selected="false" aria-controls="panel-billing" tabindex="-1" class="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 outline-none aria-selected:bg-rose-500/15 aria-selected:text-rose-300 focus-visible:ring-2 focus-visible:ring-rose-400">Billing</button>
+                </div>
+                <div id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" tabindex="0" class="p-5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-400"><h3 class="font-bold text-white">Profile settings</h3><p class="mt-2 text-sm text-slate-400">Manage your display name, avatar, and public information.</p></div>
+                <div id="panel-security" role="tabpanel" aria-labelledby="tab-security" tabindex="0" hidden class="p-5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-400"><h3 class="font-bold text-white">Security settings</h3><p class="mt-2 text-sm text-slate-400">Review passwords, sessions, and two-factor authentication.</p></div>
+                <div id="panel-billing" role="tabpanel" aria-labelledby="tab-billing" tabindex="0" hidden class="p-5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-400"><h3 class="font-bold text-white">Billing settings</h3><p class="mt-2 text-sm text-slate-400">Update payment methods, invoices, and subscription details.</p></div>
+            </div>
+            <div class="mt-4 grid sm:grid-cols-2 gap-3 text-sm"><div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Automatic activation</strong><p class="mt-1 text-slate-400">Arrow focus immediately selects when panels are already available.</p></div><div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Manual activation</strong><p class="mt-1 text-slate-400">Arrow focus moves only; Enter or Space selects when loading is slow.</p></div></div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Tooltips supplement—never replace—labels</h2>
+            <p class="mb-4">A tooltip appears on hover and keyboard focus, is referenced with <code>aria-describedby</code>, is not focusable, and closes with Escape. Essential instructions must remain available without it.</p>
+            <div class="flex items-center gap-4">
+                <span class="tooltip-demo relative inline-flex">
+                    <button type="button" aria-describedby="archive-tooltip" aria-label="Archive project" class="grid size-11 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-xl text-slate-300 hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400">⌂</button>
+                    <span id="archive-tooltip" role="tooltip" hidden class="absolute bottom-full left-1/2 mb-2 w-max max-w-48 -translate-x-1/2 rounded-md bg-slate-700 px-2.5 py-1.5 text-xs font-medium text-white shadow-xl">Archive project</span>
+                </span>
+                <p class="text-sm text-slate-400">Hover or focus the icon, then press Escape.</p>
+            </div>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Not a popover:</strong> if the floating content contains links, buttons, forms, or substantial help, use a non-modal dialog or popover pattern instead of <code>role="tooltip"</code>.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. Native accordions start with <code>&lt;details&gt;</code></h2>
+            <p class="mb-4">For independent disclosure sections, native <code>&lt;details&gt;</code> and <code>&lt;summary&gt;</code> provide keyboard activation, state, and semantics with no JavaScript. Tailwind's <code>open:</code> and <code>group-open:</code> variants style that state.</p>
+            <div class="space-y-3">
+                <details class="group rounded-xl border border-slate-800 bg-slate-900 open:border-rose-500/40 open:bg-rose-500/5">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400">Can multiple sections stay open?<span aria-hidden="true" class="text-rose-400 transition group-open:rotate-45">+</span></summary>
+                    <div class="border-t border-slate-800 px-4 py-4 text-sm text-slate-400">Yes. Independent <code>details</code> elements naturally allow multiple open sections.</div>
+                </details>
+                <details class="group rounded-xl border border-slate-800 bg-slate-900 open:border-rose-500/40 open:bg-rose-500/5">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400">When is custom JavaScript justified?<span aria-hidden="true" class="text-rose-400 transition group-open:rotate-45">+</span></summary>
+                    <div class="border-t border-slate-800 px-4 py-4 text-sm text-slate-400">Use a custom pattern when product requirements exceed native behavior, then reproduce the full button, expanded-state, region, and keyboard contract.</div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">8. Let semantic state drive Tailwind</h2>
+            <p class="mb-4">Stable classes can respond directly to state attributes. JavaScript changes one source of truth; CSS renders it.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">aria-expanded:bg-rose-500/15
+group-aria-expanded:rotate-180
+aria-selected:text-rose-300
+data-[state=open]:opacity-100
+open:border-rose-500/40
+backdrop:bg-slate-950/80</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Do not maintain separate <code>is-open</code> classes when <code>aria-expanded</code>, <code>aria-selected</code>, <code>open</code>, or <code>hidden</code> already represents the state accurately.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">9. Keyboard contracts at a glance</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Widget</th><th class="p-3">Required behavior</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Action menu</td><td class="p-3">Enter/Space opens; arrows navigate; Escape closes and returns focus</td></tr><tr><td class="p-3">Modal dialog</td><td class="p-3">Focus enters and stays inside; Escape/close exits; focus returns</td></tr><tr><td class="p-3">Tabs</td><td class="p-3">One tab stop; arrows move; Home/End jump; selection reveals one panel</td></tr><tr><td class="p-3">Tooltip</td><td class="p-3">Hover and focus reveal; Escape dismisses; content never receives focus</td></tr><tr><td class="p-3">Accordion</td><td class="p-3">Enter/Space toggles each heading button or native summary</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">10. Test behavior, not just attributes</h2>
+            <ol class="space-y-3 text-slate-300">
+                <li><strong class="text-rose-400">1.</strong> Complete every task with only the keyboard.</li>
+                <li><strong class="text-rose-400">2.</strong> Verify focus never disappears and returns after temporary UI closes.</li>
+                <li><strong class="text-rose-400">3.</strong> Inspect roles, names, states, and relationships in the accessibility tree.</li>
+                <li><strong class="text-rose-400">4.</strong> Test zoom, narrow viewports, long text, and high-contrast preferences.</li>
+                <li><strong class="text-rose-400">5.</strong> Test with target screen readers and browsers; ARIA correctness cannot be proven from markup alone.</li>
+            </ol>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-rose-500/10 border border-rose-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-rose-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Build an account action menu whose destructive item opens a native confirmation dialog:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>The menu trigger exposes <code>aria-haspopup</code>, <code>aria-expanded</code>, and <code>aria-controls</code>.</li>
+                    <li>Opening focuses the first command; arrows, Home, End, and Escape work.</li>
+                    <li>“Delete account” closes the menu and opens a labelled native dialog.</li>
+                    <li>Cancel, Escape, and confirmation close the dialog.</li>
+                    <li>Focus returns to the menu trigger after the dialog closes.</li>
+                </ol>
+                <details class="mt-6 border border-rose-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-rose-300 group-open:border-b group-open:border-rose-500/30">View solution</summary>
+                    <div class="p-4 space-y-3">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;button id="account-trigger" aria-haspopup="menu" aria-expanded="false"
+  aria-controls="account-menu"&gt;Account actions&lt;/button&gt;
+
+&lt;div id="account-menu" role="menu" hidden&gt;
+  &lt;button role="menuitem" tabindex="-1"&gt;Edit profile&lt;/button&gt;
+  &lt;button id="delete-account" role="menuitem" tabindex="-1"&gt;
+    Delete account
+  &lt;/button&gt;
+&lt;/div&gt;
+
+&lt;dialog id="delete-dialog" aria-labelledby="delete-title"
+  aria-describedby="delete-description"&gt;
+  &lt;h2 id="delete-title"&gt;Delete account?&lt;/h2&gt;
+  &lt;p id="delete-description"&gt;This action cannot be undone.&lt;/p&gt;
+  &lt;button id="cancel-delete"&gt;Cancel&lt;/button&gt;
+  &lt;button id="confirm-delete"&gt;Delete permanently&lt;/button&gt;
+&lt;/dialog&gt;</code></pre>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">const trigger = document.querySelector('#account-trigger')
+const menu = document.querySelector('#account-menu')
+const items = [...menu.querySelectorAll('[role="menuitem"]')]
+const dialog = document.querySelector('#delete-dialog')
+
+function openMenu() {
+  menu.hidden = false
+  trigger.setAttribute('aria-expanded', 'true')
+  items[0].focus()
+}
+
+function closeMenu({ restoreFocus = true } = {}) {
+  menu.hidden = true
+  trigger.setAttribute('aria-expanded', 'false')
+  if (restoreFocus) trigger.focus()
+}
+
+trigger.addEventListener('click', openMenu)
+menu.addEventListener('keydown', (event) =&gt; {
+  const index = items.indexOf(document.activeElement)
+  const targets = {
+    ArrowDown: items[(index + 1) % items.length],
+    ArrowUp: items[(index - 1 + items.length) % items.length],
+    Home: items[0],
+    End: items.at(-1),
+  }
+  if (targets[event.key]) {
+    event.preventDefault()
+    targets[event.key].focus()
+  }
+  if (event.key === 'Escape') closeMenu()
+})
+
+document.querySelector('#delete-account').addEventListener('click', () =&gt; {
+  closeMenu({ restoreFocus: false })
+  dialog.showModal()
+})
+document.querySelector('#cancel-delete').addEventListener('click', () =&gt; dialog.close())
+document.querySelector('#confirm-delete').addEventListener('click', () =&gt; dialog.close('confirmed'))
+dialog.addEventListener('close', () =&gt; trigger.focus())</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>ARIA communicates semantics and state but never supplies behavior.</li>
+                <li>Menu buttons, disclosures, and listboxes have different contracts.</li>
+                <li>Native modal dialogs provide a strong focus and top-layer foundation.</li>
+                <li>Tabs require roving <code>tabindex</code>, arrow navigation, and one visible panel.</li>
+                <li>Tooltips supplement labels and must work with hover, focus, and Escape.</li>
+                <li>Native <code>details</code>/<code>summary</code> is the best starting point for independent accordions.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-30.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 30</a>
+            <a href="./lesson-32.html" class="inline-flex items-center gap-2 bg-rose-500 hover:bg-rose-400 text-white font-bold px-6 py-3 rounded-xl transition">Lesson 32 →</a>
+        </div>
+    </main>
+
+    <script>
+        const menuDemo = document.querySelector('#menu-demo')
+        const menuTrigger = document.querySelector('#menu-trigger')
+        const actionMenu = document.querySelector('#action-menu')
+        const menuItems = [...actionMenu.querySelectorAll('[role="menuitem"]')]
+
+        function openActionMenu(focusLast = false) {
+            actionMenu.hidden = false
+            menuTrigger.setAttribute('aria-expanded', 'true')
+            ;(focusLast ? menuItems.at(-1) : menuItems[0]).focus()
+        }
+
+        function closeActionMenu(restoreFocus = true) {
+            actionMenu.hidden = true
+            menuTrigger.setAttribute('aria-expanded', 'false')
+            if (restoreFocus) menuTrigger.focus()
+        }
+
+        menuTrigger.addEventListener('click', () => {
+            menuTrigger.getAttribute('aria-expanded') === 'true' ? closeActionMenu() : openActionMenu()
+        })
+        menuTrigger.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault()
+                openActionMenu(event.key === 'ArrowUp')
+            }
+        })
+        actionMenu.addEventListener('keydown', (event) => {
+            const index = menuItems.indexOf(document.activeElement)
+            const targets = {
+                ArrowDown: menuItems[(index + 1) % menuItems.length],
+                ArrowUp: menuItems[(index - 1 + menuItems.length) % menuItems.length],
+                Home: menuItems[0],
+                End: menuItems.at(-1),
+            }
+            if (targets[event.key]) {
+                event.preventDefault()
+                targets[event.key].focus()
+            } else if (event.key === 'Escape') {
+                closeActionMenu()
+            } else if (event.key === 'Tab') {
+                closeActionMenu(false)
+            }
+        })
+        menuItems.forEach(item => item.addEventListener('click', () => closeActionMenu()))
+        document.addEventListener('pointerdown', (event) => {
+            if (!menuDemo.contains(event.target) && !actionMenu.hidden) closeActionMenu(false)
+        })
+
+        const dialogTrigger = document.querySelector('#dialog-trigger')
+        const confirmDialog = document.querySelector('#confirm-dialog')
+        dialogTrigger.addEventListener('click', () => confirmDialog.showModal())
+        document.querySelector('#dialog-close-icon').addEventListener('click', () => confirmDialog.close())
+        document.querySelector('#dialog-cancel').addEventListener('click', () => confirmDialog.close())
+        document.querySelector('#dialog-confirm').addEventListener('click', () => confirmDialog.close('confirmed'))
+        confirmDialog.addEventListener('close', () => dialogTrigger.focus())
+
+        const tabsDemo = document.querySelector('#tabs-demo')
+        const tabs = [...tabsDemo.querySelectorAll('[role="tab"]')]
+        function selectTab(nextTab) {
+            tabs.forEach(tab => {
+                const selected = tab === nextTab
+                tab.setAttribute('aria-selected', String(selected))
+                tab.tabIndex = selected ? 0 : -1
+                document.querySelector(`#${tab.getAttribute('aria-controls')}`).hidden = !selected
+            })
+            nextTab.focus()
+        }
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => selectTab(tab))
+            tab.addEventListener('keydown', (event) => {
+                const targets = {
+                    ArrowRight: tabs[(index + 1) % tabs.length],
+                    ArrowLeft: tabs[(index - 1 + tabs.length) % tabs.length],
+                    Home: tabs[0],
+                    End: tabs.at(-1),
+                }
+                if (targets[event.key]) {
+                    event.preventDefault()
+                    selectTab(targets[event.key])
+                }
+            })
+        })
+
+        document.querySelectorAll('.tooltip-demo').forEach(wrapper => {
+            const trigger = wrapper.querySelector('[aria-describedby]')
+            const tooltip = document.querySelector(`#${trigger.getAttribute('aria-describedby')}`)
+            const show = () => { tooltip.hidden = false }
+            const hide = () => { tooltip.hidden = true }
+            wrapper.addEventListener('mouseenter', show)
+            wrapper.addEventListener('mouseleave', hide)
+            trigger.addEventListener('focus', show)
+            trigger.addEventListener('blur', hide)
+            trigger.addEventListener('keydown', event => {
+                if (event.key === 'Escape') hide()
+            })
+        })
+    </script>
+</body>
+</html>

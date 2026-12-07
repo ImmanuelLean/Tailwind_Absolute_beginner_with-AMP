@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 11 · Dark Mode</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-sky-400">Lesson 11 of 16</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-sky-400 font-semibold">Phase 2 · Real Components</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Dark Mode</h1>
+        <p class="text-lg text-slate-400 mb-6">Design one component for two color schemes with Tailwind's <code>dark:</code> variant.</p>
+        <button id="darkToggle" type="button" class="mb-10 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2 rounded-lg transition" aria-pressed="false">Switch demo to dark</button>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. How the dark: variant works</h2>
+            <p class="mb-4">Write the light style normally, then prefix only its dark override. Here, <code class="text-sky-400">bg-white</code> becomes <code class="text-sky-400">dark:bg-slate-900</code> when an ancestor has the <code class="text-sky-400">dark</code> class.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-xl p-5 mb-4 transition-colors">
+                <h3 class="font-bold">One card, two themes</h3>
+                <p class="text-slate-600 dark:text-slate-400">Use the toggle above to switch this card.</p>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white"&gt;...&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Class-based dark mode in Tailwind v4</h2>
+            <p class="mb-4">By default, dark mode follows the operating system. This course uses a custom variant so JavaScript can control it by adding <code class="text-sky-400">class="dark"</code> to <code class="text-sky-400">&lt;html&gt;</code>.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">/* src/input.css */
+@custom-variant dark (&amp;:where(.dark, .dark *));
+
+/* JavaScript */
+document.documentElement.classList.toggle("dark");</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Borders, shadows, and balanced colors</h2>
+            <p class="mb-4">Dark surfaces need subtle borders because shadows are harder to see. Avoid pure black and white everywhere; slate shades preserve depth and readable contrast.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg dark:shadow-black/30 rounded-xl p-6 mb-4 transition-colors">
+                <span class="text-xs font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider">Pro plan</span>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white mt-1">Build without limits</h3>
+                <p class="text-slate-600 dark:text-slate-400 mt-2">Notice how the surface, text, border, and shadow all change together.</p>
+                <button class="mt-4 bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg font-semibold transition">Upgrade</button>
+            </article>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="bg-white dark:bg-slate-900
+  border-slate-200 dark:border-slate-700
+  shadow-lg dark:shadow-black/30"&gt;...&lt;/article&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. A practical toggle</h2>
+            <p class="mb-4">A real theme button should communicate its current state. For a production app, also save the choice in <code class="text-sky-400">localStorage</code> and respect the user's initial system preference.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">const button = document.querySelector("#darkToggle");
+button.addEventListener("click", () =&gt; {
+  const isDark = document.documentElement.classList.toggle("dark");
+  button.setAttribute("aria-pressed", isDark);
+});</code></pre>
+        </section>
+
+        <section class="mb-12"><div class="bg-sky-500/10 border border-sky-500/40 rounded-xl p-6">
+            <h2 class="text-2xl font-bold text-sky-300 mb-4">🎯 Your Exercise</h2>
+            <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                <li>Build a profile card with light defaults and <code>dark:</code> overrides.</li>
+                <li>Style its surface, heading, paragraph, border, and shadow in both modes.</li>
+                <li>Add a button that toggles <code>dark</code> on the root element, then test both themes.</li>
+            </ol>
+            <details class="mt-6 border border-sky-500/40 rounded-lg bg-slate-950/40 group"><summary class="cursor-pointer p-4 font-semibold text-sky-300 group-open:border-b group-open:border-sky-500/30">View solution</summary><div class="p-4"><p class="text-sm text-slate-400 mb-3">Add the variant to <code>src/input.css</code>, then use this markup and script:</p><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@custom-variant dark (&amp;:where(.dark, .dark *));
+
+&lt;button id="theme-toggle" class="mb-4 bg-sky-500 px-4 py-2 rounded-lg"&gt;Toggle theme&lt;/button&gt;
+&lt;article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-sm dark:shadow-xl rounded-xl p-6"&gt;
+  &lt;h2 class="text-slate-900 dark:text-white text-xl font-bold"&gt;Ada Lovelace&lt;/h2&gt;
+  &lt;p class="text-slate-600 dark:text-slate-300"&gt;Frontend engineer and problem solver.&lt;/p&gt;
+&lt;/article&gt;
+&lt;script&gt;
+  document.querySelector('#theme-toggle').addEventListener('click', () =&gt; {
+    document.documentElement.classList.toggle('dark');
+  });
+&lt;/script&gt;</code></pre></div></details>
+        </div></section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Normal utilities define light mode; <code>dark:</code> utilities override them.</li>
+                <li><code>@custom-variant</code> enables class-controlled dark mode in Tailwind v4.</li>
+                <li>Theme the entire visual system: surfaces, text, borders, shadows, and states.</li>
+                <li>Keep contrast accessible in both modes.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./lesson-10.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./lesson-12.html" class="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: Transitions & Animation →</a>
+        </div>
+    </main>
+    <script>
+        const darkToggle = document.getElementById("darkToggle");
+        darkToggle.addEventListener("click", () => {
+            const isDark = document.documentElement.classList.toggle("dark");
+            darkToggle.setAttribute("aria-pressed", String(isDark));
+            darkToggle.textContent = isDark ? "Switch demo to light" : "Switch demo to dark";
+        });
+    </script>
+</body>
+</html>

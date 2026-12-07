@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 15 · Custom Utilities & Variants</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-purple-400">Lesson 15 of 16</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-purple-400 font-semibold">Phase 3 · Tailwind v4 Superpowers</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Custom Utilities & Variants</h1>
+        <p class="text-lg text-slate-400 mb-10">Teach Tailwind brand-new utilities and states that generate proper responsive/hover variants for free.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. The @utility directive</h2>
+            <p class="mb-4">Create your own utility that behaves like a real Tailwind class (it works with variants like <code>hover:</code> and <code>md:</code>):</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">/* src/input.css */
+@utility content-auto {
+  content-visibility: auto;
+}
+
+&lt;div class="content-auto md:content-auto"&gt;...&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Utilities that use theme values</h2>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@utility tap-highlight {
+  -webkit-tap-highlight-color: var(--color-brand);
+}</code></pre>
+            <p>Because it reads a <code>@theme</code> variable, it stays in sync with your design system.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. The @custom-variant directive</h2>
+            <p class="mb-4">Invent your own state prefix. Here's a variant that targets touch devices:</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@custom-variant pointer-coarse (@media (pointer: coarse));
+
+&lt;button class="p-2 pointer-coarse:p-4"&gt;Bigger tap target on touch&lt;/button&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. A common one: class-based dark mode</h2>
+            <p class="mb-4">This is the exact snippet you'd add to enable toggled dark mode (from Lesson 11):</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@custom-variant dark (&amp;:where(.dark, .dark *));</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. @variant inside CSS</h2>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">.my-box {
+  background: white;
+  @variant dark {
+    background: black;
+  }
+}</code></pre>
+            <p>Use <code>@variant</code> when you want a variant's styles inside a hand-written rule.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Utility vs arbitrary value</h2>
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200">
+                If you need a one-off, use an arbitrary value (next lesson). If you'll reuse it across the project, make a real <code>@utility</code> so it's named, consistent, and variant-aware.
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-purple-500/10 border border-purple-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-purple-300 mb-4">🎯 Your Exercise</h2>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>In <code class="text-purple-400">src/input.css</code>, add <code class="text-purple-400">@utility text-balance-pretty { text-wrap: pretty; }</code>.</li>
+                    <li>Add a custom variant: <code class="text-purple-400">@custom-variant hocus (&amp;:hover, &amp;:focus);</code>.</li>
+                    <li>Run <code>npm run dev</code>, then use <code class="text-purple-400">hocus:bg-teal-400</code> on a button so it reacts to both hover and focus.</li>
+                </ol>
+                <details class="mt-6 border border-purple-500/40 rounded-lg bg-slate-950/40 group"><summary class="cursor-pointer p-4 font-semibold text-purple-300 group-open:border-b group-open:border-purple-500/30">View solution</summary><div class="p-4"><p class="text-sm text-slate-400 mb-3"><code>src/input.css</code></p><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@import "tailwindcss";
+
+@utility text-balance-pretty {
+  text-wrap: pretty;
+}
+
+@custom-variant hocus (&amp;:hover, &amp;:focus);</code></pre><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;p class="text-balance-pretty"&gt;This heading wraps cleanly across lines.&lt;/p&gt;
+&lt;button class="bg-purple-500 hocus:bg-teal-400 focus:outline-none px-5 py-2 rounded-lg"&gt;Hover or focus me&lt;/button&gt;</code></pre></div></details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li><code>@utility</code> creates real, variant-aware utility classes.</li>
+                <li><code>@custom-variant</code> invents new state prefixes.</li>
+                <li><code>@variant</code> applies a variant's styles inside a custom rule.</li>
+                <li>Reusable → make a utility; one-off → arbitrary value.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./lesson-14.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./lesson-16.html" class="inline-flex items-center gap-2 bg-purple-500 hover:bg-purple-400 text-white font-bold px-6 py-3 rounded-xl transition">Next: Arbitrary Values →</a>
+        </div>
+    </main>
+</body>
+</html>

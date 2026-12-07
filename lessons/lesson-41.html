@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 41 · Media, Scroll Snap & Overflow</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-violet-400">Lesson 41 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-violet-400">Level 8 · Advanced Layout & Visual Design</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Aspect Ratios, Object Positioning, Scroll Snap & Overflow</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Frame unpredictable media, preserve focal points, and build scroll regions that remain understandable and operable. You will reserve stable aspect-ratio space, choose object-fit behavior, diagnose overflow, coordinate snap containers and children, and add controls without replacing native scrolling.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. Aspect ratio reserves a predictable frame</h2>
+            <p class="mb-4"><code>aspect-ratio</code> describes the relationship between width and height. Give the element one flexible dimension and the browser derives the other, reducing layout shift while media loads.</p>
+            <div class="grid items-start gap-4 md:grid-cols-3">
+                <figure><div class="aspect-square rounded-xl bg-linear-to-br from-violet-500 to-indigo-950"></div><figcaption class="mt-2 text-sm text-slate-400"><code>aspect-square</code> · avatars and tiles</figcaption></figure>
+                <figure><div class="aspect-video rounded-xl bg-linear-to-br from-cyan-400 to-violet-700"></div><figcaption class="mt-2 text-sm text-slate-400"><code>aspect-video</code> · 16:9 media</figcaption></figure>
+                <figure><div class="aspect-[4/3] rounded-xl bg-linear-to-br from-fuchsia-500 to-amber-400"></div><figcaption class="mt-2 text-sm text-slate-400"><code>aspect-[4/3]</code> · custom ratio</figcaption></figure>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;figure class="w-full max-w-xl"&gt;
+  &lt;img src="..." alt="..."
+       width="1600" height="900"
+       class="aspect-video size-full rounded-xl object-cover"&gt;
+&lt;/figure&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Keep intrinsic <code>width</code> and <code>height</code> attributes on images when known. They supply an early ratio before CSS and help the browser allocate space.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. Object fit decides how media enters the frame</h2>
+            <p class="mb-4">Replaced content such as images and video has its own dimensions. <code>object-fit</code> resolves the conflict between that intrinsic shape and your CSS frame.</p>
+            <div class="grid gap-4 md:grid-cols-3">
+                <figure class="rounded-xl border border-slate-800 bg-slate-900 p-4"><div class="aspect-video overflow-hidden rounded-lg bg-slate-800"><img src="../src/software.jpeg" alt="Person holding a small white card" class="size-full object-contain"></div><figcaption class="mt-3 text-sm"><strong class="text-white">contain</strong><p class="text-slate-400">Shows the complete image and permits letterboxing.</p></figcaption></figure>
+                <figure class="rounded-xl border border-violet-500/40 bg-violet-500/10 p-4"><div class="aspect-video overflow-hidden rounded-lg bg-slate-800"><img src="../src/software.jpeg" alt="Person holding a small white card" class="size-full object-cover"></div><figcaption class="mt-3 text-sm"><strong class="text-white">cover</strong><p class="text-slate-400">Fills the frame and crops overflow.</p></figcaption></figure>
+                <figure class="rounded-xl border border-slate-800 bg-slate-900 p-4"><div class="aspect-video overflow-hidden rounded-lg bg-slate-800"><img src="../src/software.jpeg" alt="Person holding a small white card" class="size-full object-scale-down"></div><figcaption class="mt-3 text-sm"><strong class="text-white">scale-down</strong><p class="text-slate-400">Uses none or contain, whichever renders smaller.</p></figcaption></figure>
+            </div>
+            <div class="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"><strong>Cropping is a content decision.</strong> Do not use <code>object-cover</code> when the cropped edges may contain text, diagrams, product details, subtitles, or other essential information.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. Object position protects the focal point</h2>
+            <p class="mb-4"><code>object-position</code> chooses which part of a covered image remains emphasized. Named positions handle common cases; arbitrary percentages preserve editorial focal-point metadata.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <figure class="rounded-xl border border-slate-800 bg-slate-900 p-4"><div class="aspect-[16/7] overflow-hidden rounded-lg"><img src="../src/profile.jpeg" alt="Portrait of a person wearing glasses" class="size-full object-cover object-center"></div><figcaption class="mt-2 text-sm text-slate-400"><code>object-center</code></figcaption></figure>
+                <figure class="rounded-xl border border-violet-500/40 bg-violet-500/10 p-4"><div class="aspect-[16/7] overflow-hidden rounded-lg"><img src="../src/profile.jpeg" alt="Portrait of a person wearing glasses" class="size-full object-cover object-[60%_35%]"></div><figcaption class="mt-2 text-sm text-slate-400"><code>object-[60%_35%]</code> keeps the face near the upper focal area.</figcaption></figure>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;img class="aspect-video size-full object-cover object-[60%_35%]"
+     src="portrait.jpg" alt="Portrait of ..."&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">If a CMS stores focal coordinates, map a finite set of known values to complete class strings or use a CSS custom property. Do not dynamically construct partial Tailwind class names.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Overflow is a behavior, not a cleanup switch</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full min-w-3xl text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Utility</th><th class="p-3">Behavior</th><th class="p-3">Use intentionally when</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr><td class="p-3"><code>overflow-visible</code></td><td class="p-3">Paint may extend outside</td><td class="p-3">Decorative overflow should remain visible</td></tr>
+                        <tr><td class="p-3"><code>overflow-hidden</code></td><td class="p-3">Clips and remains a scroll container</td><td class="p-3">Rounded media or programmatic scrolling requires it</td></tr>
+                        <tr><td class="p-3"><code>overflow-clip</code></td><td class="p-3">Clips without scrolling</td><td class="p-3">Paint must be cut off with no scroll mechanism</td></tr>
+                        <tr><td class="p-3"><code>overflow-auto</code></td><td class="p-3">Scrollbars appear when needed</td><td class="p-3">Content may exceed a deliberate bounded region</td></tr>
+                        <tr><td class="p-3"><code>overflow-scroll</code></td><td class="p-3">Scrolling is always established</td><td class="p-3">A stable scroll region is explicitly required</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2"><div class="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm"><strong class="text-red-300">Do not hide symptoms.</strong><p class="mt-1">Global <code>overflow-x-hidden</code> can conceal broken widths, focus rings, off-screen controls, and content users cannot reach.</p></div><div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm"><strong class="text-emerald-300">Find the cause.</strong><p class="mt-1">Inspect fixed widths, <code>100vw</code>, transforms, long tokens, intrinsic minimums, negative margins, and absolutely positioned children.</p></div></div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Build robust scroll regions</h2>
+            <p class="mb-4">A scroll container needs a reason to be bounded, visible cues that more content exists, and reachable content for every input method.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;div class="max-h-80 overflow-y-auto overscroll-y-contain scrollbar-thin"&gt;
+  Long activity feed
+&lt;/div&gt;
+
+&lt;div class="overflow-x-auto"&gt;
+  &lt;table class="min-w-3xl"&gt;...&lt;/table&gt;
+&lt;/div&gt;</code></pre>
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 p-4"><code>overscroll-y-contain</code> prevents scroll chaining after an inner panel reaches its edge.</li>
+                <li class="rounded-lg border border-slate-800 p-4"><code>scrollbar-thin</code> reduces scrollbar width while preserving a visible scroll affordance.</li>
+                <li class="rounded-lg border border-slate-800 p-4"><code>min-w-0</code> lets flexible children shrink instead of forcing horizontal overflow.</li>
+                <li class="rounded-lg border border-slate-800 p-4"><code>break-words</code> handles long tokens while preserving ordinary word wrapping.</li>
+            </ul>
+            <p class="mt-3 text-sm text-slate-400">Avoid <code>scrollbar-none</code> on a primary scroll area unless equally clear controls and overflow cues remain. A hidden scrollbar can make mouse and keyboard discovery harder.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. Scroll snap coordinates a container and its children</h2>
+            <p class="mb-4">The container defines an axis and strictness. Children define alignment and optional stop behavior.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Responsibility</th><th class="p-3">Utilities</th><th class="p-3">Decision</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Container axis</td><td class="p-3"><code>snap-x</code>, <code>snap-y</code>, <code>snap-both</code></td><td class="p-3">Which scrolling direction snaps</td></tr><tr><td class="p-3">Strictness</td><td class="p-3"><code>snap-proximity</code>, <code>snap-mandatory</code></td><td class="p-3">May snap versus must snap</td></tr><tr><td class="p-3">Child alignment</td><td class="p-3"><code>snap-start</code>, <code>snap-center</code>, <code>snap-end</code></td><td class="p-3">Which child edge meets the snapport</td></tr><tr><td class="p-3">Child stop</td><td class="p-3"><code>snap-normal</code>, <code>snap-always</code></td><td class="p-3">Whether fast scrolling may pass a snap point</td></tr></tbody>
+                </table>
+            </div>
+            <div class="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"><strong>Start gently.</strong> <code>snap-proximity</code> preserves more user control. Mandatory snapping can trap tall items or make precision scrolling frustrating; reserve <code>snap-always</code> for short, essential sequences.</div>
+        </section>
+
+        <section class="mb-12">
+            <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+                <div><h2 class="text-2xl font-bold text-white">7. Build a native-first snap carousel</h2><p class="mt-2 text-slate-400">Drag, swipe, shift-wheel, or use the supplemental controls.</p></div>
+                <div class="flex gap-2"><button id="previous-slide" type="button" class="rounded-lg border border-violet-500/60 px-4 py-2 font-bold text-violet-300 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Previous slide">←</button><button id="next-slide" type="button" class="rounded-lg bg-violet-500 px-4 py-2 font-bold text-white disabled:cursor-not-allowed disabled:opacity-40" aria-label="Next slide">→</button></div>
+            </div>
+            <p id="carousel-status" aria-live="polite" class="mb-3 text-sm text-slate-400">Slide 1 of 4</p>
+            <div id="snap-carousel" role="region" aria-label="Featured stories" tabindex="0" class="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-ps-5 scroll-pe-5 p-5 scrollbar-thin focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400">
+                <article class="w-[85%] shrink-0 snap-start scroll-ms-5 rounded-xl border border-slate-800 bg-slate-900 p-4 sm:w-[48%] lg:w-[31%]"><img src="../src/profile.jpeg" alt="Portrait of a person wearing glasses" class="aspect-video w-full rounded-lg object-cover object-[60%_35%]"><h3 class="mt-4 font-bold text-white">Editorial portraits</h3><p class="mt-1 text-sm text-slate-400">Preserve a stored focal point inside a shared frame.</p></article>
+                <article class="w-[85%] shrink-0 snap-start scroll-ms-5 rounded-xl border border-slate-800 bg-slate-900 p-4 sm:w-[48%] lg:w-[31%]"><img src="../src/software.jpeg" alt="Person holding a small white card" class="aspect-video w-full rounded-lg bg-slate-800 object-contain"><h3 class="mt-4 font-bold text-white">Complete artifacts</h3><p class="mt-1 text-sm text-slate-400">Contain media when every edge carries information.</p></article>
+                <article class="w-[85%] shrink-0 snap-start scroll-ms-5 rounded-xl border border-slate-800 bg-slate-900 p-4 sm:w-[48%] lg:w-[31%]"><div aria-hidden="true" class="aspect-video rounded-lg bg-radial from-cyan-300 via-violet-500 to-indigo-950"></div><h3 class="mt-4 font-bold text-white">Native scrolling</h3><p class="mt-1 text-sm text-slate-400">Buttons supplement touch, trackpad, wheel, and keyboard access.</p></article>
+                <article class="w-[85%] shrink-0 snap-start scroll-ms-5 rounded-xl border border-slate-800 bg-slate-900 p-4 sm:w-[48%] lg:w-[31%]"><div aria-hidden="true" class="aspect-video rounded-lg bg-conic-45 from-amber-300 via-fuchsia-500 to-cyan-400"></div><h3 class="mt-4 font-bold text-white">Visible boundaries</h3><p class="mt-1 text-sm text-slate-400">A partial next card and scrollbar signal more content.</p></article>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;div class="flex snap-x snap-mandatory gap-4 overflow-x-auto
+            overscroll-x-contain scroll-ps-5 scrollbar-thin"&gt;
+  &lt;article class="w-[85%] shrink-0 snap-start scroll-ms-5"&gt;...&lt;/article&gt;
+  &lt;article class="w-[85%] shrink-0 snap-start scroll-ms-5"&gt;...&lt;/article&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">8. Scroll padding, margin, and sticky obstruction</h2>
+            <p class="mb-4">Scroll padding creates an inset inside the container's snapport. Scroll margin adds space around a child snap target. Their logical forms adapt to direction and writing mode.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;div class="snap-x overflow-x-auto scroll-ps-6 scroll-pe-6"&gt;
+  &lt;article class="snap-start scroll-ms-6"&gt;...&lt;/article&gt;
+&lt;/div&gt;
+
+&lt;main class="scroll-pt-20"&gt;
+  &lt;section id="billing" class="scroll-mt-20"&gt;...&lt;/section&gt;
+&lt;/main&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Use offsets so snapped or fragment-linked content is not hidden under sticky headers. Then test browser zoom, focus movement, RTL, and nested scroll containers.</p>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-violet-500/40 bg-violet-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-violet-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Build an accessible product-media rail:</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>Use a labeled scroll region with visible native overflow.</li>
+                    <li>Show one partial next item on narrow screens and three items on large screens.</li>
+                    <li>Use proximity snapping, logical scroll padding, and start-aligned children.</li>
+                    <li>Frame images at 4:3 and preserve a configurable focal point.</li>
+                    <li>Add previous and next buttons that respect reduced-motion preferences.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-violet-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-violet-300 group-open:border-b group-open:border-violet-500/30">View solution</summary>
+                    <div class="p-4">
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;button id="rail-previous" aria-label="Previous product"&gt;←&lt;/button&gt;
+&lt;button id="rail-next" aria-label="Next product"&gt;→&lt;/button&gt;
+
+&lt;div id="product-rail" role="region" aria-label="Product media"
+     tabindex="0"
+     class="flex snap-x snap-proximity gap-4 overflow-x-auto
+            scroll-ps-6 overscroll-x-contain scrollbar-thin"&gt;
+  &lt;figure class="w-[85%] shrink-0 snap-start scroll-ms-6 lg:w-[31%]"&gt;
+    &lt;img src="product.jpg" alt="..."
+         class="aspect-[4/3] w-full object-cover object-[65%_40%]"&gt;
+    &lt;figcaption&gt;Product view&lt;/figcaption&gt;
+  &lt;/figure&gt;
+  &lt;!-- More figures use the same complete class strings. --&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  const rail = document.querySelector('#product-rail')
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
+  function moveRail(direction) {
+    rail.scrollBy({
+      left: direction * rail.clientWidth * 0.8,
+      behavior: reducedMotion.matches ? 'auto' : 'smooth',
+    })
+  }
+
+  document.querySelector('#rail-previous')
+    .addEventListener('click', () =&gt; moveRail(-1))
+  document.querySelector('#rail-next')
+    .addEventListener('click', () =&gt; moveRail(1))
+&lt;/script&gt;</code></pre>
+                        <p class="mt-3 text-sm text-slate-400">The rail remains usable if JavaScript fails: native scrolling, snap behavior, semantics, and every media item are still present.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>Aspect ratios reserve stable frames while intrinsic dimensions reduce layout shift.</li>
+                <li>Object fit controls scaling and cropping; object position preserves the focal point.</li>
+                <li>Overflow should express a deliberate bounded region, not conceal layout defects.</li>
+                <li>Snap containers define axis and strictness; children define alignment and stop behavior.</li>
+                <li>Scroll padding and margin keep snap targets clear of edges and sticky obstructions.</li>
+                <li>Native scrolling, visible cues, semantic structure, and optional controls produce resilient carousels.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-40.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 40</a>
+            <a href="./lesson-42.html" class="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-6 py-3 font-bold text-white transition hover:bg-violet-400">Lesson 42 →</a>
+        </div>
+    </main>
+
+    <script>
+        const carousel = document.querySelector('#snap-carousel')
+        const slides = [...carousel.children]
+        const previousButton = document.querySelector('#previous-slide')
+        const nextButton = document.querySelector('#next-slide')
+        const carouselStatus = document.querySelector('#carousel-status')
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+        let currentSlide = 0
+        let scheduled = false
+
+        function updateCarouselState() {
+            const viewportCenter = carousel.scrollLeft + carousel.clientWidth / 2
+            currentSlide = slides.reduce((nearest, slide, index) => {
+                const center = slide.offsetLeft + slide.offsetWidth / 2
+                const nearestCenter = slides[nearest].offsetLeft + slides[nearest].offsetWidth / 2
+                return Math.abs(center - viewportCenter) < Math.abs(nearestCenter - viewportCenter)
+                    ? index
+                    : nearest
+            }, 0)
+            carouselStatus.textContent = `Slide ${currentSlide + 1} of ${slides.length}`
+            previousButton.disabled = currentSlide === 0
+            nextButton.disabled = currentSlide === slides.length - 1
+            scheduled = false
+        }
+
+        function showSlide(index) {
+            slides[Math.max(0, Math.min(index, slides.length - 1))].scrollIntoView({
+                behavior: reducedMotion.matches ? 'auto' : 'smooth',
+                block: 'nearest',
+                inline: 'start',
+            })
+        }
+
+        carousel.addEventListener('scroll', () => {
+            if (!scheduled) {
+                scheduled = true
+                requestAnimationFrame(updateCarouselState)
+            }
+        })
+        previousButton.addEventListener('click', () => showSlide(currentSlide - 1))
+        nextButton.addEventListener('click', () => showSlide(currentSlide + 1))
+        updateCarouselState()
+    </script>
+</body>
+</html>

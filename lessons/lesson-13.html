@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 13 · @theme (CSS-first Config)</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-purple-400">Lesson 13 of 16</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-purple-400 font-semibold">Phase 3 · Tailwind v4 Superpowers</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">@theme — CSS-first Configuration</h1>
+        <p class="text-lg text-slate-400 mb-10">The single biggest change in v4: your entire design system now lives in CSS. No more <code>tailwind.config.js</code>.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. v4 killed the JS config file</h2>
+            <p class="mb-4">In Tailwind v3 you configured everything in a JavaScript file. In v4, you just import Tailwind in your CSS and configure it there:</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">/* src/input.css */
+@import "tailwindcss";</code></pre>
+            <p>That one line pulls in the whole framework. Configuration happens right below it, in a <code class="text-purple-400">@theme</code> block.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. The @theme block → auto-generated utilities</h2>
+            <p class="mb-4">Every variable you define inside <code class="text-purple-400">@theme</code> becomes real utility classes automatically. The variable's <em>prefix</em> decides which utilities are generated:</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@theme {
+  --color-brand: #2dd4bf;
+  --font-display: "Inter", sans-serif;
+  --radius-card: 1.25rem;
+  --spacing-gutter: 2.5rem;
+}</code></pre>
+            <div class="overflow-x-auto mb-4">
+                <table class="w-full text-sm border border-slate-800 rounded-lg overflow-hidden">
+                    <thead class="bg-slate-900 text-slate-300">
+                        <tr><th class="text-left px-4 py-2">Variable</th><th class="text-left px-4 py-2">Generated utilities</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800 font-mono text-slate-400">
+                        <tr><td class="px-4 py-2">--color-brand</td><td class="px-4 py-2 text-purple-400">bg-brand · text-brand · border-brand</td></tr>
+                        <tr><td class="px-4 py-2">--font-display</td><td class="px-4 py-2 text-purple-400">font-display</td></tr>
+                        <tr><td class="px-4 py-2">--radius-card</td><td class="px-4 py-2 text-purple-400">rounded-card</td></tr>
+                        <tr><td class="px-4 py-2">--spacing-gutter</td><td class="px-4 py-2 text-purple-400">p-gutter · m-gutter · gap-gutter</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Your input.css already has a brand color 👇</p>
+            <div class="p-6 rounded-2xl text-slate-950 font-bold bg-teal-400">
+                This uses <code>bg-teal-400</code> here as a preview — after defining <code>--color-brand</code> in @theme, <code>bg-brand</code> renders this exact color.
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Custom colors</h2>
+            <p class="mb-4">Define once, use everywhere as a first-class utility:</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@theme {
+  --color-primary: #6366f1;
+  --color-accent:  #f43f5e;
+}
+
+&lt;!-- then in HTML --&gt;
+&lt;button class="bg-primary text-white hover:bg-accent"&gt;Buy&lt;/button&gt;</code></pre>
+            <div class="flex gap-3">
+                <span class="px-4 py-2 rounded-lg text-white font-semibold bg-indigo-500">bg-primary (preview)</span>
+                <span class="px-4 py-2 rounded-lg text-white font-semibold bg-rose-500">bg-accent (preview)</span>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Custom fonts</h2>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@theme {
+  --font-display: "Poppins", sans-serif;
+  --font-body:    "Inter", sans-serif;
+}
+&lt;h1 class="font-display"&gt;Big heading&lt;/h1&gt;</code></pre>
+            <p>Load the actual web font with a normal <code>&lt;link&gt;</code> or <code>@font-face</code>; <code>@theme</code> just wires up the <code>font-*</code> utility.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Spacing, radius & breakpoints</h2>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@theme {
+  --radius-card: 1.5rem;      /* rounded-card */
+  --spacing-section: 6rem;    /* py-section  */
+  --breakpoint-3xl: 120rem;   /* 3xl:flex    */
+}</code></pre>
+            <p>You can also <span class="text-white font-semibold">override</span> Tailwind's defaults by reusing an existing name, e.g. <code>--color-red-500: #ff0000;</code>.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Your real file</h2>
+            <p class="mb-4">Open <code class="text-purple-400">src/input.css</code> — it already contains this:</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@import "tailwindcss";
+
+@theme {
+  --color-brand: #2dd4bf;
+  --font-display: "Inter", "Segoe UI", sans-serif;
+}</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-purple-500/10 border border-purple-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-purple-300 mb-4">🎯 Your Exercise</h2>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Open <code class="text-purple-400">src/input.css</code>.</li>
+                    <li>Inside <code>@theme</code>, add <code class="text-purple-400">--color-primary: #6366f1;</code> and <code class="text-purple-400">--color-danger: #ef4444;</code>.</li>
+                    <li>Run <code class="text-purple-400">npm run dev</code>.</li>
+                    <li>In <code>index.html</code>, add a button with <code class="text-purple-400">bg-primary text-white</code> and a badge with <code class="text-purple-400">bg-danger</code>.</li>
+                    <li>Confirm your custom colors render — you just extended Tailwind with pure CSS!</li>
+                </ol>
+                <details class="mt-6 border border-purple-500/40 rounded-lg bg-slate-950/40 group"><summary class="cursor-pointer p-4 font-semibold text-purple-300 group-open:border-b group-open:border-purple-500/30">View solution</summary><div class="p-4"><p class="text-sm text-slate-400 mb-3"><code>src/input.css</code></p><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@import "tailwindcss";
+
+@theme {
+  --color-primary: #6366f1;
+  --color-danger: #ef4444;
+}</code></pre><p class="text-sm text-slate-400 mb-3"><code>index.html</code></p><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;button class="bg-primary text-white px-4 py-2 rounded-lg"&gt;Continue&lt;/button&gt;
+&lt;span class="bg-danger text-white px-2 py-1 rounded-full"&gt;Overdue&lt;/span&gt;</code></pre></div></details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>v4 config lives in CSS via <code>@import "tailwindcss";</code> + <code>@theme {}</code>.</li>
+                <li>Theme variables auto-generate utilities based on their prefix.</li>
+                <li><code>--color-*</code> → bg/text/border; <code>--font-*</code> → font-*; <code>--spacing-*</code> → p/m/gap; <code>--radius-*</code> → rounded-*.</li>
+                <li>Reuse a default name to override it.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./lesson-12.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./lesson-14.html" class="inline-flex items-center gap-2 bg-purple-500 hover:bg-purple-400 text-white font-bold px-6 py-3 rounded-xl transition">Next: @apply &amp; Components →</a>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,105 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 3 · Typography</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+
+    <!-- Top nav -->
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-teal-400">Lesson 3 of 16</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+
+        <!-- Title -->
+        <p class="text-teal-400 font-semibold">Phase 1 · Foundations</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Typography</h1>
+        <p class="text-lg text-slate-400 mb-10">Learn the utilities that make this part of Tailwind practical in real interfaces.</p>
+        <!-- Section 1 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Font size scale</h2>
+            <p class="mb-4">Tailwind includes text sizes from tiny labels to giant display type.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="space-y-2 mb-4"><p class="text-xs">text-xs small label</p><p class="text-sm">text-sm helper text</p><p class="text-base">text-base body text</p><p class="text-lg">text-lg lead text</p><p class="text-2xl font-bold">text-2xl heading</p><p class="text-5xl font-extrabold text-white">text-5xl display</p><p class="text-7xl font-black text-teal-400">text-7xl</p><p class="text-9xl font-black text-teal-500/40">9xl</p></div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;p class="text-xs"&gt;text-xs&lt;/p&gt;</code></pre>
+        </section>        <!-- Section 2 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Font weight</h2>
+            <p class="mb-4">Weights run from hairline-thin to maximum impact.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="grid sm:grid-cols-3 gap-2 mb-4"><p class="font-thin bg-slate-900 p-3 rounded">font-thin</p><p class="font-light bg-slate-900 p-3 rounded">font-light</p><p class="font-normal bg-slate-900 p-3 rounded">font-normal</p><p class="font-medium bg-slate-900 p-3 rounded">font-medium</p><p class="font-bold bg-slate-900 p-3 rounded">font-bold</p><p class="font-black bg-slate-900 p-3 rounded">font-black</p></div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;p class="font-thin"&gt;font-thin&lt;/p&gt;</code></pre>
+        </section>        <!-- Section 3 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Line height</h2>
+            <p class="mb-4">Leading controls the distance between lines.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="grid sm:grid-cols-2 gap-3 mb-4 text-sm"><p class="leading-none bg-slate-900 p-3 rounded">leading-none makes lines sit very close together for compact labels.</p><p class="leading-tight bg-slate-900 p-3 rounded">leading-tight is useful for headings that wrap onto multiple lines.</p><p class="leading-normal bg-slate-900 p-3 rounded">leading-normal is the default readable rhythm for plain text.</p><p class="leading-relaxed bg-slate-900 p-3 rounded">leading-relaxed gives paragraphs more breathing room and comfort.</p><p class="leading-loose bg-slate-900 p-3 rounded sm:col-span-2">leading-loose creates a roomy editorial feel for longer reading.</p></div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;p class="leading-relaxed"&gt;Readable paragraph text...&lt;/p&gt;</code></pre>
+        </section>        <!-- Section 4 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Letter spacing</h2>
+            <p class="mb-4">Tracking adjusts space between letters.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="space-y-2 mb-4"><p class="tracking-tight text-2xl font-bold">tracking-tight heading</p><p class="tracking-normal text-2xl font-bold">tracking-normal heading</p><p class="tracking-wide uppercase text-teal-400 font-semibold">tracking-wide label</p><p class="tracking-wider uppercase text-slate-400 font-semibold">tracking-wider label</p></div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;p class="tracking-wider uppercase"&gt;Section label&lt;/p&gt;</code></pre>
+        </section>        <!-- Section 5 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Text alignment, color, and decoration</h2>
+            <p class="mb-4">Combine text utilities to change alignment, color, decoration, style, and casing.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="space-y-2 mb-4"><p class="text-center text-teal-400 underline">text-center underline</p><p class="text-right text-rose-400 line-through">text-right line-through</p><p class="italic text-sky-400">italic colored text</p><p class="uppercase text-amber-300">uppercase transformation</p><p class="capitalize text-emerald-300">capitalize each word</p></div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;p class="text-center text-teal-400 underline italic uppercase"&gt;Styled text&lt;/p&gt;</code></pre>
+        </section>        <!-- Section 6 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Truncation and font families</h2>
+            <p class="mb-4">Use truncate for one-line overflow, line-clamp for multi-line previews, and font family utilities for voice.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="space-y-3 mb-4"><p class="truncate w-64 bg-slate-900 p-3 rounded">This very long sentence truncates on one line when it runs out of room.</p><p class="line-clamp-2 bg-slate-900 p-3 rounded">This paragraph is intentionally long so line-clamp-2 cuts it after two lines. Add more words and it will still preserve a tidy preview card layout.</p><p class="line-clamp-3 bg-slate-900 p-3 rounded">line-clamp-3 allows one extra line for slightly richer summaries before hiding the overflow from the reader.</p><p class="font-sans">font-sans interface text</p><p class="font-serif">font-serif editorial text</p><p class="font-mono">font-mono code text</p></div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;p class="truncate"&gt;Very long text...&lt;/p&gt;</code></pre>
+        </section>
+        <!-- Exercise -->
+        <section class="mb-12">
+            <div class="bg-teal-500/10 border border-teal-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-teal-300 mb-4">🎯 Your Exercise</h2>
+                <p class="mb-4">Style a blog article heading + lead paragraph + body. Use text-4xl, font-extrabold, leading-tight, text-slate-400, leading-relaxed, and one decorative utility like underline or italic.</p>
+                <ol class="list-decimal list-inside space-y-1 mb-4 text-slate-300">
+                    <li>Create the HTML structure first.</li>
+                    <li>Add the required Tailwind utilities one group at a time.</li>
+                    <li>Compare your result against the live examples above.</li>
+                </ol>
+                <details class="mt-6 border border-teal-500/40 rounded-lg bg-slate-950/40 group"><summary class="cursor-pointer p-4 font-semibold text-teal-300 group-open:border-b group-open:border-teal-500/30">View solution</summary><div class="p-4"><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="max-w-2xl mx-auto"&gt;
+  &lt;h1 class="text-4xl font-extrabold leading-tight text-white"&gt;Designing for clarity&lt;/h1&gt;
+  &lt;p class="mt-4 text-xl text-slate-400 leading-relaxed italic"&gt;Good interfaces help people focus on what matters.&lt;/p&gt;
+  &lt;p class="mt-6 text-slate-300 leading-relaxed"&gt;Typography creates hierarchy and rhythm. &lt;a class="text-teal-400 underline" href="#"&gt;Read the guide&lt;/a&gt;.&lt;/p&gt;
+&lt;/article&gt;</code></pre></div></details>
+            </div>
+        </section>
+
+        <!-- Recap -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Use small utilities to describe one visual decision at a time.</li>
+                <li>Combine related utilities directly on the element you are styling.</li>
+                <li>Live examples above show the same classes as the code blocks.</li>
+                <li>Practice by rebuilding the exercise without writing custom CSS.</li>
+            </ul>
+        </section>
+
+        <!-- Next -->
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./lesson-02.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./lesson-04.html" class="inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: Flexbox Layouts →</a>
+        </div>
+
+    </main>
+</body>
+</html>

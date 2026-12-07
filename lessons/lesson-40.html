@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 40 · Gradients, Masks & Visual Effects</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-violet-400">Lesson 40 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-violet-400">Level 8 · Advanced Layout & Visual Design</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Gradients, Masks, Filters, Blend Modes & Backgrounds</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Build rich surfaces without sacrificing structure or readability. You will control gradient geometry and color interpolation, compose alpha masks, distinguish element filters from backdrop filters, isolate blending, and keep visual effects decorative, performant, and accessible.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. Start with the rendering job</h2>
+            <p class="mb-4">These APIs can look similar while doing fundamentally different work. Choose by intent before choosing a utility.</p>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-violet-300">Background</h3><p class="mt-1 text-sm text-slate-400">Paints behind an element's content.</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-violet-300">Mask</h3><p class="mt-1 text-sm text-slate-400">Controls which pixels remain visible.</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-violet-300">Filter</h3><p class="mt-1 text-sm text-slate-400">Changes the rendered element and descendants.</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-violet-300">Backdrop</h3><p class="mt-1 text-sm text-slate-400">Changes pixels visible behind a translucent element.</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-4"><h3 class="font-bold text-violet-300">Blend</h3><p class="mt-1 text-sm text-slate-400">Defines how overlapping layers combine.</p></article>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. Gradients are generated images</h2>
+            <p class="mb-4">A gradient needs geometry, color stops, and optional stop positions. Tailwind v4 includes linear, radial, and conic APIs; its gradient utilities use OKLab interpolation by default.</p>
+            <div class="grid gap-4 md:grid-cols-3">
+                <div class="grid min-h-40 place-items-center rounded-xl bg-linear-to-br from-violet-500 from-10% via-fuchsia-500 via-55% to-cyan-400 text-lg font-bold text-white shadow-lg">Linear</div>
+                <div class="grid min-h-40 place-items-center rounded-xl bg-radial-[at_30%_25%] from-white from-0% via-violet-400 via-30% to-indigo-950 to-80% text-lg font-bold text-white shadow-lg">Radial</div>
+                <div class="grid min-h-40 place-items-center rounded-xl bg-conic-180 from-cyan-400 via-violet-600 to-rose-400 text-lg font-bold text-white shadow-lg">Conic</div>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">bg-linear-to-br from-violet-500 from-10%
+  via-fuchsia-500 via-55% to-cyan-400
+
+bg-radial-[at_30%_25%] from-white via-violet-400 to-indigo-950
+
+bg-conic-180 from-cyan-400 via-violet-600 to-rose-400</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Use linear gradients for directional flow, radial gradients for light or focus from a point, and conic gradients for angular data or decorative sweeps. A conic gradient is not automatically an accessible chart.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. Stop positions and color spaces change the result</h2>
+            <p class="mb-4">Stop percentages control where transitions begin and end. Interpolation modifiers choose how colors travel between those stops.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><div class="h-24 rounded-lg bg-linear-to-r/srgb from-indigo-500 to-emerald-400"></div><p class="mt-3 text-sm"><code>bg-linear-to-r/srgb</code></p></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><div class="h-24 rounded-lg bg-linear-to-r/oklch from-indigo-500 to-emerald-400"></div><p class="mt-3 text-sm"><code>bg-linear-to-r/oklch</code></p></div>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;div class="bg-linear-to-r/oklch
+            from-indigo-500 from-15%
+            via-fuchsia-500 via-45%
+            to-amber-300 to-90%"&gt;
+&lt;/div&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Compare interpolation modes visually and test gamut behavior on target browsers. The most saturated path is not always the most legible or brand-accurate one.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Layer backgrounds deliberately</h2>
+            <p class="mb-4">CSS paints the first background image on top. Multiple gradients can create grids, spotlights, and overlays without extra markup, but an explicit decorative element is often easier to inspect, blend, mask, and hide.</p>
+            <div class="relative isolate overflow-hidden rounded-2xl border border-violet-500/30 bg-slate-900 p-8">
+                <div aria-hidden="true" class="absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgb(167_139_250/0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgb(167_139_250/0.12)_1px,transparent_1px)] [background-size:2rem_2rem]"></div>
+                <div aria-hidden="true" class="absolute -top-32 left-1/2 -z-10 size-96 -translate-x-1/2 rounded-full bg-violet-500/30 blur-3xl"></div>
+                <h3 class="text-2xl font-bold text-white">Layer effects behind content</h3>
+                <p class="mt-2 max-w-xl text-slate-300">The semantic content remains ordinary HTML while separate, hidden decorative layers provide the visual surface.</p>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;section class="relative isolate overflow-hidden bg-slate-900"&gt;
+  &lt;div aria-hidden="true"
+       class="absolute inset-0 -z-10 [background-image:...]"&gt;&lt;/div&gt;
+  &lt;div aria-hidden="true"
+       class="absolute -z-10 rounded-full bg-violet-500/30 blur-3xl"&gt;&lt;/div&gt;
+  &lt;h2&gt;Real content stays above the effect.&lt;/h2&gt;
+&lt;/section&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Masks control visibility with alpha</h2>
+            <p class="mb-4">A mask does not add color. Opaque mask pixels reveal the element; transparent pixels hide it. Tailwind's directional and radial mask utilities compose using intersection.</p>
+            <div class="mb-4 flex flex-wrap items-center gap-3">
+                <button id="toggle-mask" type="button" aria-pressed="true" class="rounded-lg bg-violet-500 px-4 py-2 font-bold text-white hover:bg-violet-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400">Disable edge mask</button>
+                <button id="toggle-filter" type="button" aria-pressed="false" class="rounded-lg border border-violet-500/60 px-4 py-2 font-bold text-violet-300 hover:bg-violet-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400">Enable grayscale</button>
+                <p id="effect-status" class="text-sm text-slate-400">Radial mask on · full color.</p>
+            </div>
+            <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 p-6">
+                <div id="effect-preview" aria-hidden="true" class="mask-radial-from-25% mask-radial-to-80% grid min-h-56 place-items-center rounded-xl bg-conic-45 from-cyan-400 via-violet-600 to-rose-400 transition duration-300">
+                    <div class="rounded-xl bg-slate-950/65 p-5 text-center backdrop-blur-sm"><strong class="text-xl text-white">Rendered element</strong><p class="mt-1 text-sm text-slate-300">The mask changes visibility; the filter changes its pixels.</p></div>
+                </div>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;div class="mask-radial-from-25% mask-radial-to-80%
+            bg-conic-45 from-cyan-400 via-violet-600 to-rose-400"&gt;
+  ...
+&lt;/div&gt;
+
+&lt;div class="mask-b-from-60% mask-r-from-80%"&gt;...&lt;/div&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Mask decorative artwork—not instructions, text, controls, or the only representation of important data. Unsupported masks should degrade to visible content, not missing meaning.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. Filters and backdrop filters target different pixels</h2>
+            <div class="grid gap-4 lg:grid-cols-2">
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-5"><h3 class="font-bold text-white">Element filter</h3><p class="mt-2 text-sm text-slate-400"><code>blur-*</code>, <code>brightness-*</code>, <code>contrast-*</code>, <code>grayscale</code>, <code>hue-rotate-*</code>, <code>saturate-*</code>, and <code>drop-shadow-*</code> alter the element's rendered pixels, including descendants.</p><div class="mt-4 h-20 rounded-lg bg-linear-to-r from-cyan-400 to-violet-600 saturate-150"></div></div>
+                <div class="relative overflow-hidden rounded-xl border border-slate-800 bg-radial from-violet-500 to-cyan-500 p-5"><div aria-hidden="true" class="absolute inset-0 [background-image:radial-gradient(circle_at_20%_30%,white_0_4px,transparent_5px)] [background-size:2rem_2rem]"></div><div class="relative rounded-xl border border-white/25 bg-slate-950/45 p-5 backdrop-blur-md backdrop-saturate-150"><h3 class="font-bold text-white">Backdrop filter</h3><p class="mt-2 text-sm text-slate-200">The translucent panel stays sharp while pixels behind it are blurred and saturated.</p></div></div>
+            </div>
+            <div class="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"><strong>Transparency is required:</strong> an opaque background hides the backdrop, so its filter has no visible material to affect. Backdrop blur can also be expensive over large, changing regions; measure on lower-powered devices.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">7. Blend modes need a defined boundary</h2>
+            <p class="mb-4"><code>bg-blend-*</code> blends an element's own background layers. <code>mix-blend-*</code> blends the entire element with content behind it. Add <code>isolate</code> to establish a stacking context and prevent blending with unrelated ancestors.</p>
+            <div class="grid gap-4 md:grid-cols-3">
+                <div class="grid min-h-36 place-items-center rounded-xl bg-violet-500 [background-image:linear-gradient(45deg,transparent_25%,white_25%_50%,transparent_50%_75%,white_75%)] [background-size:2rem_2rem] bg-blend-soft-light font-bold text-white">Background blend</div>
+                <div class="isolate grid min-h-36 place-items-center overflow-hidden rounded-xl bg-cyan-400"><span class="text-5xl font-black text-violet-600 mix-blend-multiply">MIX</span></div>
+                <div class="grid min-h-36 place-items-center rounded-xl bg-slate-900 p-5 text-center"><div><code>isolate</code><p class="mt-2 text-sm text-slate-400">Contains mix blending within a predictable component boundary.</p></div></div>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">Blend results depend on every participating color. Re-test contrast when themes, images, or user-generated backgrounds change.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">8. Production visual-effects checklist</h2>
+            <ul class="grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 p-4">✓ Content remains understandable with backgrounds and masks disabled.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ Text contrast is tested over every possible blended pixel.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ Decorative layers use <code>aria-hidden="true"</code> or CSS-only rendering.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ <code>isolate</code> contains mix-blend behavior where needed.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ Large blur and backdrop-filter regions are measured on target devices.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ Forced colors, printing, dark themes, and older browsers degrade usefully.</li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-violet-500/40 bg-violet-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-violet-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Build an accessible campaign hero with rich but nonessential effects:</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>Keep content in a normal semantic layer with a solid dark fallback surface.</li>
+                    <li>Add a separate radial-gradient glow and fade it with a bottom mask.</li>
+                    <li>Add a grid texture and blend it without affecting the content layer.</li>
+                    <li>Isolate the component and hide decorative layers from assistive technology.</li>
+                    <li>Preserve readable text and visible actions when every effect is removed.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-violet-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-violet-300 group-open:border-b group-open:border-violet-500/30">View solution</summary>
+                    <div class="p-4">
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;section class="relative isolate overflow-hidden bg-slate-950 px-6 py-24"&gt;
+  &lt;div aria-hidden="true"
+       class="absolute inset-0 -z-20 bg-radial-[at_50%_0%]
+              from-violet-500/60 via-indigo-900/30 to-transparent to-70%
+              mask-b-from-70%"&gt;&lt;/div&gt;
+
+  &lt;div aria-hidden="true"
+       class="absolute inset-0 -z-10 opacity-30
+              [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)]
+              [background-size:3rem_3rem] mix-blend-soft-light"&gt;&lt;/div&gt;
+
+  &lt;div class="mx-auto max-w-3xl text-center"&gt;
+    &lt;p class="font-semibold text-violet-300"&gt;Design systems conference&lt;/p&gt;
+    &lt;h1 class="mt-3 text-5xl font-extrabold text-white"&gt;
+      Make every layer intentional
+    &lt;/h1&gt;
+    &lt;p class="mx-auto mt-5 max-w-prose text-lg text-slate-300"&gt;
+      Practical sessions for teams building durable interfaces.
+    &lt;/p&gt;
+    &lt;a href="/register"
+       class="mt-8 inline-flex rounded-lg bg-white px-5 py-3
+              font-bold text-slate-950 focus-visible:outline-2
+              focus-visible:outline-offset-4 focus-visible:outline-white"&gt;
+      Register now
+    &lt;/a&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+                        <p class="mt-3 text-sm text-slate-400">Removing both decorative divs leaves a complete, readable hero with the same heading, description, and action.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>Gradients are images defined by geometry, stops, positions, and interpolation.</li>
+                <li>Separate decorative layers make complex backgrounds easier to control and remove.</li>
+                <li>Masks control visibility; filters alter elements; backdrop filters alter pixels behind them.</li>
+                <li>Background and mix blend modes operate on different layer relationships.</li>
+                <li>Isolation, contrast testing, fallbacks, and performance measurement make effects production-safe.</li>
+                <li>Meaning and interaction must never depend on a decorative effect.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-39.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 39</a>
+            <a href="./lesson-41.html" class="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-6 py-3 font-bold text-white transition hover:bg-violet-400">Lesson 41 →</a>
+        </div>
+    </main>
+
+    <script>
+        const effectPreview = document.querySelector('#effect-preview')
+        const maskButton = document.querySelector('#toggle-mask')
+        const filterButton = document.querySelector('#toggle-filter')
+        const effectStatus = document.querySelector('#effect-status')
+
+        function updateEffectStatus() {
+            const masked = maskButton.getAttribute('aria-pressed') === 'true'
+            const filtered = filterButton.getAttribute('aria-pressed') === 'true'
+            effectStatus.textContent = `Radial mask ${masked ? 'on' : 'off'} · ${filtered ? 'grayscale' : 'full color'}.`
+        }
+
+        maskButton.addEventListener('click', () => {
+            const masked = maskButton.getAttribute('aria-pressed') !== 'true'
+            maskButton.setAttribute('aria-pressed', String(masked))
+            effectPreview.classList.toggle('mask-radial-from-25%', masked)
+            effectPreview.classList.toggle('mask-radial-to-80%', masked)
+            maskButton.textContent = masked ? 'Disable edge mask' : 'Enable edge mask'
+            updateEffectStatus()
+        })
+
+        filterButton.addEventListener('click', () => {
+            const filtered = filterButton.getAttribute('aria-pressed') !== 'true'
+            filterButton.setAttribute('aria-pressed', String(filtered))
+            effectPreview.classList.toggle('grayscale', filtered)
+            filterButton.textContent = filtered ? 'Disable grayscale' : 'Enable grayscale'
+            updateEffectStatus()
+        })
+    </script>
+</body>
+</html>

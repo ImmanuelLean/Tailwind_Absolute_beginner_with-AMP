@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Advanced Project 3 · Reusable Design System</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-lime-400">Advanced Project 3 of 4</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-lime-400">Advanced Projects · Integration Challenge</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Reusable Design System</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Turn visual decisions into a dependable product language. Define semantic tokens, accessible component contracts, explicit variants, composable layout primitives, documentation, and regression checks that can evolve without making every consumer migrate at once.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">🧩 What you’ll build</h2>
+            <div id="system-demo" class="overflow-hidden rounded-2xl border border-slate-700 bg-slate-100 text-slate-950 shadow-2xl [--ds-radius:0.75rem] [--ds-space:1.25rem] dark:bg-slate-950 dark:text-slate-100">
+                <header class="border-b border-slate-200 bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
+                    <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-3">
+                        <div class="me-auto"><p class="font-black tracking-tight">Orbit UI</p><p class="text-xs text-slate-500 dark:text-slate-400">Component laboratory · v1.4.0</p></div>
+                        <div class="flex items-center gap-2" aria-label="Preview settings">
+                            <button id="density-toggle" type="button" aria-pressed="false" class="min-h-11 rounded-[var(--ds-radius)] border border-slate-300 px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-700">Compact</button>
+                            <button id="theme-toggle" type="button" aria-pressed="false" class="min-h-11 rounded-[var(--ds-radius)] bg-indigo-600 px-3 text-sm font-bold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"><span aria-hidden="true">◐</span> <span class="sr-only">Use dark theme</span>Theme</button>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="mx-auto grid max-w-5xl gap-6 p-5 md:grid-cols-[13rem_minmax(0,1fr)] md:p-7">
+                    <aside>
+                        <nav aria-label="Design system sections" class="sticky top-24">
+                            <p class="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500">Foundations</p>
+                            <ul class="space-y-1 text-sm"><li><a href="#tokens" aria-current="page" class="block min-h-11 rounded-[var(--ds-radius)] bg-indigo-100 px-3 py-3 font-bold text-indigo-900 dark:bg-indigo-950 dark:text-indigo-200">Tokens</a></li><li><a href="#actions" class="block min-h-11 rounded-[var(--ds-radius)] px-3 py-3 font-medium hover:bg-slate-200 dark:hover:bg-slate-800">Actions</a></li><li><a href="#forms" class="block min-h-11 rounded-[var(--ds-radius)] px-3 py-3 font-medium hover:bg-slate-200 dark:hover:bg-slate-800">Forms</a></li><li><a href="#patterns" class="block min-h-11 rounded-[var(--ds-radius)] px-3 py-3 font-medium hover:bg-slate-200 dark:hover:bg-slate-800">Patterns</a></li></ul>
+                        </nav>
+                    </aside>
+
+                    <div class="min-w-0 space-y-6">
+                        <section id="tokens" aria-labelledby="tokens-title" class="rounded-[var(--ds-radius)] border border-slate-200 bg-white p-[var(--ds-space)] dark:border-slate-800 dark:bg-slate-900">
+                            <div class="flex flex-wrap items-end justify-between gap-2"><div><p class="text-sm font-bold text-indigo-700 dark:text-indigo-300">Foundations</p><h2 id="tokens-title" class="text-2xl font-black">Semantic tokens</h2></div><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">WCAG AA reviewed</span></div>
+                            <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                <div><div class="h-16 rounded-[var(--ds-radius)] border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"></div><p class="mt-2 text-xs font-bold">surface</p><code class="text-xs text-slate-500">--color-surface</code></div>
+                                <div><div class="h-16 rounded-[var(--ds-radius)] bg-indigo-600"></div><p class="mt-2 text-xs font-bold">accent</p><code class="text-xs text-slate-500">--color-accent</code></div>
+                                <div><div class="h-16 rounded-[var(--ds-radius)] bg-emerald-600"></div><p class="mt-2 text-xs font-bold">positive</p><code class="text-xs text-slate-500">--color-positive</code></div>
+                                <div><div class="h-16 rounded-[var(--ds-radius)] bg-rose-600"></div><p class="mt-2 text-xs font-bold">critical</p><code class="text-xs text-slate-500">--color-critical</code></div>
+                            </div>
+                        </section>
+
+                        <section id="actions" aria-labelledby="actions-title" class="rounded-[var(--ds-radius)] border border-slate-200 bg-white p-[var(--ds-space)] dark:border-slate-800 dark:bg-slate-900">
+                            <p class="text-sm font-bold text-indigo-700 dark:text-indigo-300">Components</p><h2 id="actions-title" class="text-2xl font-black">Button</h2><p class="mt-1 text-sm text-slate-600 dark:text-slate-400">One semantic element, three emphasis levels, consistent focus and disabled behavior.</p>
+                            <div class="mt-5 flex flex-wrap items-center gap-3">
+                                <button type="button" class="min-h-11 rounded-[var(--ds-radius)] bg-indigo-600 px-4 font-bold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Create project</button>
+                                <button type="button" class="min-h-11 rounded-[var(--ds-radius)] border border-slate-300 bg-white px-4 font-bold hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800">Preview</button>
+                                <button type="button" class="min-h-11 rounded-[var(--ds-radius)] px-4 font-bold text-rose-700 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:text-rose-300 dark:hover:bg-rose-950">Delete</button>
+                                <button type="button" disabled class="min-h-11 cursor-not-allowed rounded-[var(--ds-radius)] bg-slate-200 px-4 font-bold text-slate-500 disabled:opacity-70 dark:bg-slate-800">Processing…</button>
+                            </div>
+                        </section>
+
+                        <section id="forms" aria-labelledby="forms-title" class="rounded-[var(--ds-radius)] border border-slate-200 bg-white p-[var(--ds-space)] dark:border-slate-800 dark:bg-slate-900">
+                            <p class="text-sm font-bold text-indigo-700 dark:text-indigo-300">Components</p><h2 id="forms-title" class="text-2xl font-black">Field</h2>
+                            <div class="mt-5 grid gap-5 sm:grid-cols-2">
+                                <div><label for="project-name" class="text-sm font-bold">Project name</label><input id="project-name" value="Launch dashboard" aria-describedby="project-name-help" class="mt-2 min-h-11 w-full rounded-[var(--ds-radius)] border border-slate-400 bg-white px-3 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/30 dark:border-slate-600 dark:bg-slate-950"><p id="project-name-help" class="mt-2 text-xs text-slate-500 dark:text-slate-400">Shown to everyone in your workspace.</p></div>
+                                <div><label for="project-key" class="text-sm font-bold">Project key</label><input id="project-key" value="launch dashboard" aria-invalid="true" aria-describedby="project-key-error" class="mt-2 min-h-11 w-full rounded-[var(--ds-radius)] border border-rose-600 bg-white px-3 outline-none focus:ring-2 focus:ring-rose-600/30 dark:bg-slate-950"><p id="project-key-error" class="mt-2 text-xs font-semibold text-rose-700 dark:text-rose-300">Use uppercase letters, numbers, or hyphens.</p></div>
+                            </div>
+                        </section>
+
+                        <section id="patterns" aria-labelledby="patterns-title" class="rounded-[var(--ds-radius)] border border-slate-200 bg-white p-[var(--ds-space)] dark:border-slate-800 dark:bg-slate-900">
+                            <p class="text-sm font-bold text-indigo-700 dark:text-indigo-300">Pattern</p><h2 id="patterns-title" class="text-2xl font-black">Actionable notice</h2>
+                            <div class="mt-5 flex items-start gap-3 rounded-[var(--ds-radius)] border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"><span aria-hidden="true" class="text-xl">⚠</span><div class="min-w-0 flex-1"><h3 class="font-bold">Two invitations expire tomorrow</h3><p class="mt-1 text-sm text-amber-800 dark:text-amber-200">Review pending members before their access links expire.</p><button type="button" class="mt-3 min-h-11 rounded-[var(--ds-radius)] bg-amber-900 px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-900 dark:bg-amber-200 dark:text-amber-950">Review invitations</button></div></div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">System contract</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+                <article class="rounded-xl border border-lime-500/30 bg-lime-500/10 p-5"><h3 class="font-bold text-lime-300">Foundation contract</h3><ul class="mt-3 list-inside list-disc space-y-1 text-sm text-slate-300"><li>Tokens describe purpose rather than a literal color</li><li>Light and dark modes preserve semantic meaning</li><li>Spacing, type, radius, and motion use bounded scales</li><li>Focus, contrast, zoom, and target sizes are defaults</li><li>Breaking token changes require migration notes</li><li>Application values do not leak into shared foundations</li></ul></article>
+                <article class="rounded-xl border border-violet-500/30 bg-violet-500/10 p-5"><h3 class="font-bold text-violet-300">Component contract</h3><ul class="mt-3 list-inside list-disc space-y-1 text-sm text-slate-300"><li>Native semantics remain the starting point</li><li>Variants are finite literal maps, never string-built classes</li><li>Consumers control content; components control structure</li><li>Every state appears in docs and automated checks</li><li>Escape hatches are narrow, named, and reviewed</li><li>Deprecations ship before removals in a major release</li></ul></article>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">Package boundaries</h2>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="font-bold text-lime-300">tokens</p><p class="mt-2 text-sm text-slate-400">Versioned semantic values and themes without application markup.</p></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="font-bold text-lime-300">styles</p><p class="mt-2 text-sm text-slate-400">Tailwind entry, token registration, base defaults, and shared utilities.</p></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="font-bold text-lime-300">components</p><p class="mt-2 text-sm text-slate-400">Accessible behavior and explicit visual recipes with typed APIs.</p></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="font-bold text-lime-300">docs</p><p class="mt-2 text-sm text-slate-400">Usage guidance, state fixtures, accessibility notes, and migrations.</p></div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">Release checklist</h2>
+            <div class="grid gap-x-8 gap-y-3 rounded-xl border border-slate-800 bg-slate-900 p-6 text-sm text-slate-300 sm:grid-cols-2"><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Review public API and generated types</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Render every variant, state, and theme</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Test keyboard and screen-reader behavior</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Run axe and contrast checks</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Compare visual regression snapshots</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Build a fixture with the packed package</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Record changes and migration guidance</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Publish with the correct semantic version</label></div>
+        </section>
+
+        <section class="mb-12 rounded-xl border border-lime-500/40 bg-lime-500/10 p-6">
+            <h2 class="mb-3 text-2xl font-bold text-lime-300">🎯 Build it yourself</h2>
+            <p class="text-slate-300">Create a small system with semantic color and spacing tokens, Button and Field components, light and dark fixtures, typed variant APIs, usage documentation, and tests for keyboard behavior, accessibility, visual states, and package consumption.</p>
+            <details class="group mt-6 rounded-lg border border-lime-500/40 bg-slate-950/40">
+                <summary class="cursor-pointer p-4 font-semibold text-lime-300">Show implementation blueprint</summary>
+                <div class="space-y-6 border-t border-lime-500/20 p-4">
+                    <div><h3 class="mb-2 font-bold text-white">CSS-first semantic theme</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">@import "tailwindcss" source(none);
+@source "../components";
+@custom-variant dark (&amp;:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-surface: var(--surface);
+  --color-content: var(--text);
+  --color-accent: oklch(0.51 0.23 277);
+  --color-positive: oklch(0.55 0.16 160);
+  --color-critical: oklch(0.55 0.22 25);
+  --radius-control: 0.75rem;
+}
+
+@layer base {
+  :root { --surface: white; --text: var(--color-slate-950); }
+  [data-theme="dark"] { --surface: var(--color-slate-950); --text: white; }
+}</code></pre></div>
+                    <div><h3 class="mb-2 font-bold text-white">Finite component recipe</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">const tone = {
+  primary: "bg-accent text-white hover:brightness-110",
+  secondary: "border border-slate-300 bg-surface hover:bg-slate-50",
+  danger: "text-critical hover:bg-red-50",
+} as const
+
+type ButtonProps = React.ButtonHTMLAttributes&lt;HTMLButtonElement&gt; &amp; {
+  tone?: keyof typeof tone
+}
+
+export function Button({ tone: kind = "primary", className, ...props }: ButtonProps) {
+  return &lt;button className={cx(base, tone[kind], className)} {...props} /&gt;
+}</code></pre></div>
+                    <div><h3 class="mb-2 font-bold text-white">Consumer and regression checks</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">import AxeBuilder from "@axe-core/playwright"
+
+test("published button preserves its contract", async ({ page }) =&gt; {
+  await page.goto("/fixtures/button")
+  const save = page.getByRole("button", { name: "Save changes" })
+  await save.focus()
+  await expect(save).toBeFocused()
+  await expect(save).toHaveScreenshot("button-primary-focused.png")
+  const results = await new AxeBuilder({ page }).analyze()
+  expect(results.violations).toEqual([])
+})
+
+# CI validates the artifact consumers actually install
+npm pack --workspace packages/components
+npm install ./components-*.tgz --prefix fixtures/consumer
+npm run build --prefix fixtures/consumer</code></pre></div>
+                </div>
+            </details>
+        </section>
+
+        <section class="mb-12 rounded-2xl border border-lime-500/40 bg-gradient-to-br from-lime-500/15 to-violet-500/10 p-8 text-center">
+            <h2 class="text-3xl font-extrabold text-white">Consistency is a maintained contract</h2>
+            <p class="mx-auto mt-3 max-w-2xl text-slate-300">A design system succeeds when teams can ship accessible, coherent interfaces faster—and can upgrade confidently because ownership, APIs, evidence, and migration paths are explicit.</p>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./advanced-project-02.html" class="font-medium text-slate-400 transition hover:text-white">← Advanced Project 2</a>
+            <a href="./advanced-project-04.html" class="inline-flex items-center gap-2 rounded-xl bg-lime-400 px-6 py-3 font-bold text-slate-950 transition hover:bg-lime-300">Advanced Project 4 →</a>
+        </div>
+    </main>
+
+    <script>
+        const demo = document.querySelector('#system-demo')
+        const themeToggle = document.querySelector('#theme-toggle')
+        const densityToggle = document.querySelector('#density-toggle')
+
+        themeToggle.addEventListener('click', () => {
+            const dark = demo.classList.toggle('dark')
+            themeToggle.setAttribute('aria-pressed', String(dark))
+            themeToggle.querySelector('.sr-only').textContent = dark ? 'Use light theme' : 'Use dark theme'
+        })
+
+        densityToggle.addEventListener('click', () => {
+            const compact = densityToggle.getAttribute('aria-pressed') !== 'true'
+            densityToggle.setAttribute('aria-pressed', String(compact))
+            demo.style.setProperty('--ds-space', compact ? '0.75rem' : '1.25rem')
+            densityToggle.textContent = compact ? 'Comfortable' : 'Compact'
+        })
+    </script>
+</body>
+</html>

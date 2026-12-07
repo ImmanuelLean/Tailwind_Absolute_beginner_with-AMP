@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 38 · Logical Properties & RTL</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-violet-400">Lesson 38 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-violet-400">Level 8 · Advanced Layout & Visual Design</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Logical Properties, RTL Support & International Layouts</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Build interfaces around flow rather than assumed screen edges. You will use logical spacing, borders, corners, positioning, and alignment; apply direction variants only where behavior truly differs; and design components that survive translation, text expansion, and mixed-direction content.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. Replace left and right with start and end</h2>
+            <p class="mb-4">Physical properties target a fixed side of the screen. Logical properties target the beginning or end of the current writing flow. In horizontal English, inline start is left; in horizontal Arabic, it is right.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <div dir="ltr" class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                    <p class="text-xs font-bold uppercase tracking-widest text-violet-400">LTR · English</p>
+                    <div class="mt-4 border-s-4 border-violet-400 ps-4 text-start"><strong class="text-white">Inline start</strong><p class="text-sm text-slate-400">The border and padding appear on the left.</p></div>
+                </div>
+                <div dir="rtl" lang="ar" class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                    <p class="text-xs font-bold uppercase tracking-widest text-violet-400">RTL · العربية</p>
+                    <div class="mt-4 border-s-4 border-violet-400 ps-4 text-start"><strong class="text-white">بداية السطر</strong><p class="text-sm text-slate-400">تظهر الحدود والمسافة على اليمين.</p></div>
+                </div>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;aside class="border-s-4 border-violet-400 ps-4 text-start"&gt;
+  One component follows either direction.
+&lt;/aside&gt;</code></pre>
+            <div class="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-amber-200"><strong>Two independent attributes:</strong> <code>dir</code> controls text direction and layout flow; <code>lang</code> identifies the language for pronunciation, font behavior, line breaking, and hyphenation. Set both correctly.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. Learn the logical utility families</h2>
+            <p class="mb-4">Tailwind maps concise utility names to CSS logical properties. Inline follows the text direction; block follows the writing mode.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Intent</th><th class="p-3">Utilities</th><th class="p-3">CSS concept</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr><td class="p-3">Inline margin</td><td class="p-3"><code>ms-*</code>, <code>me-*</code></td><td class="p-3">margin-inline-start/end</td></tr>
+                        <tr><td class="p-3">Block margin</td><td class="p-3"><code>mbs-*</code>, <code>mbe-*</code></td><td class="p-3">margin-block-start/end</td></tr>
+                        <tr><td class="p-3">Inline padding</td><td class="p-3"><code>ps-*</code>, <code>pe-*</code></td><td class="p-3">padding-inline-start/end</td></tr>
+                        <tr><td class="p-3">Block padding</td><td class="p-3"><code>pbs-*</code>, <code>pbe-*</code></td><td class="p-3">padding-block-start/end</td></tr>
+                        <tr><td class="p-3">Logical position</td><td class="p-3"><code>inset-s-*</code>, <code>inset-e-*</code></td><td class="p-3">inset-inline-start/end</td></tr>
+                        <tr><td class="p-3">Alignment</td><td class="p-3"><code>text-start</code>, <code>text-end</code></td><td class="p-3">start/end alignment</td></tr>
+                        <tr><td class="p-3">Borders</td><td class="p-3"><code>border-s-*</code>, <code>border-e-*</code></td><td class="p-3">inline-start/end border</td></tr>
+                        <tr><td class="p-3">Corners</td><td class="p-3"><code>rounded-s-*</code>, <code>rounded-e-*</code></td><td class="p-3">flow-relative corner pairs</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;section class="mbs-6 mbe-8 pbs-4 pbe-6"&gt;
+  Block-axis spacing follows the active writing mode.
+&lt;/section&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Use physical utilities such as <code>top-*</code> when the physical edge is intentional. “Start” is not automatically better; it is better when the design means start.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. One component can serve both directions</h2>
+            <p class="mb-4">Toggle the nearest container's <code>dir</code>. The avatar spacing, status position, border, corner shape, alignment, and action flow all adapt without replacing classes.</p>
+            <div class="mb-4 flex flex-wrap items-center gap-3">
+                <button id="toggle-direction" type="button" aria-pressed="false" class="rounded-lg bg-violet-500 px-4 py-2 font-bold text-white hover:bg-violet-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400">Switch preview to RTL</button>
+                <p id="direction-status" role="status" class="text-sm text-slate-400">Preview direction: left to right.</p>
+            </div>
+            <div id="direction-preview" dir="ltr" class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <article class="relative flex items-start rounded-s-2xl rounded-e-md border-s-4 border-violet-500 bg-slate-950 p-5 text-start">
+                    <div class="grid size-12 shrink-0 place-items-center rounded-full bg-violet-500 font-bold text-white">AK</div>
+                    <div class="min-w-0 ms-4 pe-8">
+                        <h3 class="font-bold text-white">Amina Khalid</h3>
+                        <p class="break-words text-sm text-slate-400">Localization review is ready for the product team.</p>
+                        <div class="mt-3 flex flex-wrap gap-2"><button class="rounded-md bg-violet-500 px-3 py-1.5 text-sm font-semibold text-white">Review</button><button class="rounded-md border border-slate-700 px-3 py-1.5 text-sm font-semibold text-slate-300">Dismiss</button></div>
+                    </div>
+                    <span class="absolute inset-e-3 top-3 size-2 rounded-full bg-emerald-400" aria-label="Online"></span>
+                </article>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;article class="relative flex items-start rounded-s-2xl rounded-e-md
+                border-s-4 border-violet-500 text-start"&gt;
+  &lt;img class="size-12 shrink-0 rounded-full" alt=""&gt;
+  &lt;div class="min-w-0 ms-4 pe-8"&gt;...&lt;/div&gt;
+  &lt;span class="absolute inset-e-3 top-3"&gt;...&lt;/span&gt;
+&lt;/article&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Use <code>rtl:</code> and <code>ltr:</code> for real exceptions</h2>
+            <p class="mb-4">Logical utilities should handle ordinary layout. Direction variants are for behavior that must differ, such as mirroring a directional arrow or choosing a physical transform.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <a dir="ltr" href="#direction-variants" class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900 p-5 font-semibold text-white hover:border-violet-500"><span>Read next chapter</span><span aria-hidden="true" class="ms-3 rtl:-scale-x-100">→</span></a>
+                <a dir="rtl" lang="ar" href="#direction-variants" class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900 p-5 font-semibold text-white hover:border-violet-500"><span>اقرأ الفصل التالي</span><span aria-hidden="true" class="ms-3 rtl:-scale-x-100">→</span></a>
+            </div>
+            <pre id="direction-variants" class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;a class="flex items-center" href="..."&gt;
+  &lt;span&gt;Next chapter&lt;/span&gt;
+  &lt;svg class="ms-2 rtl:-scale-x-100" aria-hidden="true"&gt;...&lt;/svg&gt;
+&lt;/a&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Do not mirror universal symbols, brand marks, media controls, clocks, or checkmarks merely because the interface is RTL. Mirror only symbols whose meaning follows reading or movement direction.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Flex and Grid already understand direction</h2>
+            <p class="mb-4">A row flex container follows the inline direction, and Grid's inline axis follows it too. Prefer <code>gap-*</code> for sibling spacing, keep DOM order semantic, and test rather than manually reversing every row.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <nav dir="ltr" aria-label="English workflow" class="flex flex-wrap gap-2 rounded-xl border border-slate-800 bg-slate-900 p-4"><a href="#flow" class="rounded-lg bg-violet-500 px-3 py-2 font-semibold text-white">Account</a><a href="#flow" class="rounded-lg bg-slate-800 px-3 py-2">Billing</a><a href="#flow" class="rounded-lg bg-slate-800 px-3 py-2">Confirm</a></nav>
+                <nav dir="rtl" lang="ar" aria-label="مسار العمل" class="flex flex-wrap gap-2 rounded-xl border border-slate-800 bg-slate-900 p-4"><a href="#flow" class="rounded-lg bg-violet-500 px-3 py-2 font-semibold text-white">الحساب</a><a href="#flow" class="rounded-lg bg-slate-800 px-3 py-2">الفوترة</a><a href="#flow" class="rounded-lg bg-slate-800 px-3 py-2">تأكيد</a></nav>
+            </div>
+            <pre id="flow" class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;nav class="flex flex-wrap gap-2"&gt;
+  &lt;a href="..."&gt;Account&lt;/a&gt;
+  &lt;a href="..."&gt;Billing&lt;/a&gt;
+  &lt;a href="..."&gt;Confirm&lt;/a&gt;
+&lt;/nav&gt;</code></pre>
+            <div class="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm"><strong class="text-red-300">Avoid visual-order fixes:</strong> do not use arbitrary <code>order-*</code>, reversed DOM, or duplicated markup just to make RTL “look right.” Reading and keyboard order must remain meaningful.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. Mixed-direction content needs isolation</h2>
+            <p class="mb-4">Usernames, phone numbers, URLs, and product codes can have a different direction from the surrounding sentence. Let semantic HTML isolate uncertain text instead of forcing an entire component to one direction.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <div dir="rtl" lang="ar" class="rounded-xl border border-slate-800 bg-slate-900 p-5 text-start"><p>رقم الطلب: <bdi class="rounded bg-slate-800 px-2 py-1 font-mono text-violet-300">INV-2048-X</bdi></p><p class="mt-3">المستخدم: <bdi class="font-semibold text-white">alex_27</bdi></p></div>
+                <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;p&gt;
+  Order: &lt;bdi&gt;{userValue}&lt;/bdi&gt;
+&lt;/p&gt;
+
+&lt;input dir="auto" name="displayName"&gt;</code></pre>
+            </div>
+            <p class="mt-3 text-sm text-slate-400"><code>&lt;bdi&gt;</code> isolates an unknown-direction fragment. <code>dir="auto"</code> lets user-authored fields infer direction from their first strong character. Use Unicode bidi control characters only with specialist knowledge.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">7. International layout is more than RTL</h2>
+            <p class="mb-4">Translations may be much longer, scripts have different line metrics, names do not share one structure, and localized numbers or dates can change width.</p>
+            <ul class="grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-violet-300">Allow expansion.</strong><p class="mt-1 text-sm text-slate-400">Avoid fixed widths and heights around text; use wrapping and content-driven sizing.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-violet-300">Protect flexible children.</strong><p class="mt-1 text-sm text-slate-400">Use <code>min-w-0</code>, <code>break-words</code>, and intentional overflow behavior.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-violet-300">Localize data.</strong><p class="mt-1 text-sm text-slate-400">Format dates, numbers, currency, and plurals with locale-aware APIs—not string concatenation.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-violet-300">Choose capable fonts.</strong><p class="mt-1 text-sm text-slate-400">Verify script coverage, fallback metrics, weights, and legibility at real sizes.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-violet-300">Use complete labels.</strong><p class="mt-1 text-sm text-slate-400">Do not assemble translated sentences from independently positioned fragments.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-violet-300">Test real locales.</strong><p class="mt-1 text-sm text-slate-400">Include long Latin text, RTL scripts, CJK text, mixed content, and zoom.</p></li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">8. Audit from the document outward</h2>
+            <ol class="space-y-3 text-slate-300">
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">1 · Document:</strong> set accurate <code>lang</code> and <code>dir</code> on the root or nearest language region.</li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">2 · Components:</strong> replace physical edges with logical ones only where the design intent is flow-relative.</li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">3 · Content:</strong> isolate unknown-direction values and use locale-aware formatting.</li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">4 · Interaction:</strong> verify focus order, arrow-key meaning, overlays, animations, and directional icons.</li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">5 · Stress test:</strong> use real translations, 200% zoom, narrow screens, and multiple font fallbacks.</li>
+            </ol>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-violet-500/40 bg-violet-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-violet-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Build one reusable notification card that works in English and Arabic:</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>Add an accent border and padding at inline start.</li>
+                    <li>Place the close button at inline end without left/right utilities.</li>
+                    <li>Align all text to the reading start and allow long translations to wrap.</li>
+                    <li>Keep a directional “view details” arrow after its label and mirror only the arrow in RTL.</li>
+                    <li>Show the same markup inside correctly labeled LTR and RTL containers.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-violet-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-violet-300 group-open:border-b group-open:border-violet-500/30">View solution</summary>
+                    <div class="p-4">
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;!-- Render this component under dir="ltr" lang="en",
+     then with translated content under dir="rtl" lang="ar". --&gt;
+&lt;article class="relative border-s-4 border-violet-500
+                rounded-xl bg-slate-900 ps-5 pe-12 py-5 text-start"&gt;
+  &lt;button type="button" aria-label="Dismiss"
+          class="absolute inset-e-3 top-3 rounded-md p-2"&gt;
+    ×
+  &lt;/button&gt;
+
+  &lt;h2 class="font-bold text-white"&gt;Payment received&lt;/h2&gt;
+  &lt;p class="mt-1 break-words text-slate-400"&gt;
+    The invoice has been paid successfully.
+  &lt;/p&gt;
+  &lt;a href="/invoice/2048"
+     class="mt-3 inline-flex items-center font-semibold text-violet-300"&gt;
+    &lt;span&gt;View details&lt;/span&gt;
+    &lt;span aria-hidden="true" class="ms-2 rtl:-scale-x-100"&gt;→&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/article&gt;</code></pre>
+                        <p class="mt-3 text-sm text-slate-400">Translate the visible strings and accessible label as complete messages. The component geometry needs no alternate class list.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>Logical properties describe flow-relative intent instead of fixed screen edges.</li>
+                <li>Inline and block utility families cover spacing, positioning, borders, corners, and alignment.</li>
+                <li><code>dir</code> controls direction; <code>lang</code> identifies language. Correct interfaces often need both.</li>
+                <li>Use <code>rtl:</code> and <code>ltr:</code> for true directional exceptions, not routine spacing.</li>
+                <li>Semantic source order and CSS layout direction should cooperate rather than fight.</li>
+                <li>Robust international design also handles text expansion, mixed direction, fonts, and localized data.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-37.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 37</a>
+            <a href="./lesson-39.html" class="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-6 py-3 font-bold text-white transition hover:bg-violet-400">Lesson 39 →</a>
+        </div>
+    </main>
+
+    <script>
+        const directionButton = document.querySelector('#toggle-direction')
+        const directionPreview = document.querySelector('#direction-preview')
+        const directionStatus = document.querySelector('#direction-status')
+
+        directionButton.addEventListener('click', () => {
+            const rtl = directionPreview.dir !== 'rtl'
+            directionPreview.dir = rtl ? 'rtl' : 'ltr'
+            directionButton.setAttribute('aria-pressed', String(rtl))
+            directionButton.textContent = rtl ? 'Switch preview to LTR' : 'Switch preview to RTL'
+            directionStatus.textContent = rtl
+                ? 'Preview direction: right to left.'
+                : 'Preview direction: left to right.'
+        })
+    </script>
+</body>
+</html>

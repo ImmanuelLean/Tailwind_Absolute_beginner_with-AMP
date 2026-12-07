@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 17 · Complex Responsive Design</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-cyan-400">Lesson 17 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-cyan-400 font-semibold">Level 5 · Advanced Variants & Selectors</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Complex Responsive Design & Custom Breakpoints</h1>
+        <p class="text-lg text-slate-400 mb-10">Move beyond adding <code>md:</code> everywhere: design intentional ranges, one-off constraints, and project-specific breakpoints.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Mobile-first is an architecture</h2>
+            <p class="mb-4">Unprefixed utilities are the default for every viewport. A breakpoint utility applies at that minimum width and remains active above it until another utility overrides it.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇 Resize the browser</p>
+            <article class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-6 lg:p-8 grid gap-4 md:grid-cols-[1fr_auto] md:items-center mb-4">
+                <div><span class="text-xs font-bold text-cyan-400">MOBILE FIRST</span><h3 class="text-xl lg:text-2xl font-bold text-white">Start simple, enhance with space</h3><p class="text-slate-400 mt-1">One column by default; two purposeful columns from <code>md</code>.</p></div>
+                <button class="w-full md:w-auto bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-5 py-2.5 rounded-lg transition">Open report</button>
+            </article>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="p-4 sm:p-6 lg:p-8 grid gap-4
+  md:grid-cols-[1fr_auto] md:items-center"&gt;
+  &lt;button class="w-full md:w-auto"&gt;Open report&lt;/button&gt;
+&lt;/article&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Target breakpoint ranges</h2>
+            <p class="mb-4"><code class="text-cyan-400">md:</code> means “medium and above.” Stack it with <code class="text-cyan-400">max-xl:</code> when a style should exist only from <code>md</code> up to—but not including—<code>xl</code>.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 md:max-xl:bg-cyan-500 md:max-xl:text-slate-950 mb-4">
+                This panel is cyan only in the <strong>md → xl</strong> range.
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="md:max-xl:bg-cyan-500 md:max-xl:text-slate-950"&gt;...&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Target exactly one named breakpoint</h2>
+            <p class="mb-4">Use the minimum variant and the next breakpoint's maximum variant together. <code class="text-cyan-400">md:max-lg:</code> means only the <code>md</code> interval: 48rem ≤ width &lt; 64rem.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;aside class="hidden md:max-lg:block"&gt;Tablet-only tips&lt;/aside&gt;</code></pre>
+            <div class="hidden md:max-lg:block border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 rounded-lg p-4">You can see this callout only at the <code>md</code> breakpoint.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. One-off min and max breakpoints</h2>
+            <p class="mb-4">For a value that does not belong in your design system, use arbitrary <code class="text-cyan-400">min-[…]</code> or <code class="text-cyan-400">max-[…]</code> variants. Keep repeated values out of markup—promote those to theme variables.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="min-[520px]:grid-cols-2 max-[380px]:text-sm"&gt;...&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Custom breakpoints in Tailwind v4</h2>
+            <p class="mb-4">Define reusable breakpoints in the <code class="text-cyan-400">--breakpoint-*</code> namespace. They immediately generate matching variants such as <code class="text-cyan-400">xs:</code> and <code class="text-cyan-400">3xl:</code>.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@theme {
+  --breakpoint-xs: 30rem;
+  --breakpoint-3xl: 120rem;
+}
+
+&lt;div class="grid xs:grid-cols-2 3xl:grid-cols-6"&gt;...&lt;/div&gt;</code></pre>
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Ordering rule:</strong> use the same unit as the default breakpoints. Tailwind defaults to <code>rem</code>; mixing <code>px</code> and <code>rem</code> can produce unexpected generated order.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Choose breakpoints from content, not devices</h2>
+            <p class="mb-4">Do not create “iPhone,” “tablet,” or “laptop” breakpoints. Resize the component until its content becomes uncomfortable, then introduce the smallest layout change that fixes it.</p>
+            <ul class="grid xs:grid-cols-2 gap-3 text-sm">
+                <li class="bg-slate-900 border border-slate-800 rounded-lg p-4"><strong class="text-white">Page structure:</strong> viewport breakpoints such as <code>md:</code>.</li>
+                <li class="bg-slate-900 border border-slate-800 rounded-lg p-4"><strong class="text-white">Reusable components:</strong> container queries, covered next.</li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-cyan-500/10 border border-cyan-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-cyan-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Build a responsive analytics toolbar that:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Stacks its title, date filter, and export button on the smallest screens.</li>
+                    <li>Uses two columns from the custom <code>xs</code> breakpoint.</li>
+                    <li>Shows a cyan “Tablet layout” label only in the <code>md</code> breakpoint interval.</li>
+                    <li>Places all controls in one row from <code>lg</code> upward.</li>
+                    <li>Uses a one-off <code>max-[380px]:text-sm</code> adjustment.</li>
+                </ol>
+                <details class="mt-6 border border-cyan-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-cyan-300 group-open:border-b group-open:border-cyan-500/30">View solution</summary>
+                    <div class="p-4 space-y-3">
+                        <p class="text-sm text-slate-400">First ensure <code>--breakpoint-xs: 30rem</code> exists in <code>src/input.css</code>, then use:</p>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;header class="grid gap-3 xs:grid-cols-2 lg:flex lg:items-center
+  max-[380px]:text-sm bg-slate-900 border border-slate-800 rounded-xl p-4"&gt;
+  &lt;div class="xs:col-span-2 lg:col-span-1 lg:mr-auto"&gt;
+    &lt;p class="text-xs text-cyan-400 font-bold"&gt;ANALYTICS&lt;/p&gt;
+    &lt;h2 class="text-xl font-bold text-white"&gt;Revenue overview&lt;/h2&gt;
+  &lt;/div&gt;
+
+  &lt;span class="hidden md:max-lg:inline-flex text-xs bg-cyan-500/15
+    text-cyan-300 px-2 py-1 rounded-full"&gt;Tablet layout&lt;/span&gt;
+
+  &lt;select class="w-full lg:w-auto bg-slate-800 border border-slate-700 rounded-lg px-3 py-2"&gt;
+    &lt;option&gt;Last 30 days&lt;/option&gt;
+    &lt;option&gt;Last 90 days&lt;/option&gt;
+  &lt;/select&gt;
+  &lt;button class="w-full lg:w-auto bg-cyan-500 text-slate-950
+    font-bold px-4 py-2 rounded-lg"&gt;Export&lt;/button&gt;
+&lt;/header&gt;</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Unprefixed styles are the mobile-first baseline; breakpoint styles apply upward.</li>
+                <li>Stack <code>min</code> and <code>max-*</code> variants to target ranges.</li>
+                <li>Use arbitrary breakpoints once and <code>--breakpoint-*</code> tokens repeatedly.</li>
+                <li>Keep breakpoint units consistent so generated rules sort correctly.</li>
+                <li>Choose breakpoints where content needs them, not from device labels.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./project-04.html" class="text-slate-400 hover:text-white font-medium transition">← Foundation Capstone</a>
+            <a href="./lesson-18.html" class="inline-flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: Container Queries →</a>
+        </div>
+    </main>
+</body>
+</html>

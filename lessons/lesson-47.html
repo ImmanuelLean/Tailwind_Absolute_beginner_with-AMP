@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 47 · Performance, CSS Size & Production Debugging</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-orange-400">Lesson 47 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-orange-400">Level 9 · Production Engineering</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Performance, CSS Size, Debugging &amp; Production Builds</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Replace “Tailwind feels fast” with evidence. You will produce an explicit optimized build, measure raw and transferred bytes, set regression budgets, control source scope, distinguish generation defects from cascade defects, inspect runtime CSS cost, and reproduce failures against the exact artifact users receive.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. Measure three different performance questions</h2>
+            <p class="mb-4">Build speed, stylesheet weight, and browser rendering are related but not interchangeable. Optimize the metric that is actually failing.</p>
+            <div class="grid gap-4 md:grid-cols-3">
+                <article class="rounded-xl border border-sky-500/30 bg-sky-500/10 p-5"><p class="text-xs font-bold uppercase tracking-widest text-sky-300">Build pipeline</p><h3 class="mt-1 font-bold text-white">How long does CSS generation take?</h3><p class="mt-2 text-sm text-slate-300">Measure clean production builds and incremental development rebuilds separately.</p></article>
+                <article class="rounded-xl border border-orange-500/30 bg-orange-500/10 p-5"><p class="text-xs font-bold uppercase tracking-widest text-orange-300">Network</p><h3 class="mt-1 font-bold text-white">How many bytes reach the user?</h3><p class="mt-2 text-sm text-slate-300">Track minified raw size and the actual Brotli or gzip transfer size.</p></article>
+                <article class="rounded-xl border border-violet-500/30 bg-violet-500/10 p-5"><p class="text-xs font-bold uppercase tracking-widest text-violet-300">Browser</p><h3 class="mt-1 font-bold text-white">What costs rendering time?</h3><p class="mt-2 text-sm text-slate-300">Profile selector use, style recalculation, layout, paint, filters, and animation.</p></article>
+            </div>
+            <div class="mt-4 rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><strong class="text-white">A fast build can ship oversized CSS.</strong><span class="text-slate-400"> A tiny file can still animate an expensive blur over the viewport. One metric cannot prove all three layers are healthy.</span></div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. Make development and production commands explicit</h2>
+            <p class="mb-4">The Tailwind v4 CLI generates utilities from detected candidates in every mode. Production does not activate a hidden PurgeCSS pass. The production difference should be an explicit optimized, minified command.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">{
+  "scripts": {
+    "dev:css": "tailwindcss -i ./src/app.css -o ./dist/app.css --watch --map",
+    "build:css": "tailwindcss -i ./src/app.css -o ./dist/app.css --minify"
+  }
+}</code></pre>
+            <div class="mt-4 overflow-x-auto rounded-xl border border-slate-800"><table class="w-full text-left text-sm"><thead class="bg-slate-900 text-white"><tr><th class="p-3">CLI option</th><th class="p-3">Purpose</th></tr></thead><tbody class="divide-y divide-slate-800"><tr><td class="p-3"><code>--watch</code></td><td class="p-3">Keep the development compiler alive for incremental rebuilds</td></tr><tr><td class="p-3"><code>--map</code></td><td class="p-3">Generate a source map when tracing authored CSS is useful</td></tr><tr><td class="p-3"><code>--optimize</code></td><td class="p-3">Optimize output while keeping it unminified</td></tr><tr><td class="p-3"><code>--minify</code></td><td class="p-3">Optimize and minify the production output</td></tr></tbody></table></div>
+            <p class="mt-3 text-sm text-slate-400">Use the framework’s supported integration when it owns CSS compilation. Tailwind 4.3 also provides first-party Vite, PostCSS, and webpack integrations; do not run a second CLI build over framework output unless the architecture requires a separate stylesheet.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. Compare raw, minified, and transferred bytes</h2>
+            <p class="mb-4">The file on disk is not the number sent over the network when the CDN serves Brotli or gzip. Record both: raw bytes expose generated-code growth, while compressed bytes approximate transfer cost.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">node -e "const fs=require('fs'),z=require('zlib');\
+const b=fs.readFileSync('dist/app.css');\
+console.log({raw:b.length,gzip:z.gzipSync(b).length,\
+brotli:z.brotliCompressSync(b).length})"</code></pre>
+            <p class="mt-4 text-sm uppercase tracking-widest text-slate-500 font-bold">Live model 👇 The same stylesheet at each delivery stage</p>
+            <div class="mt-3 rounded-xl border border-slate-800 bg-slate-900 p-6">
+                <div class="space-y-4 text-sm">
+                    <div><div class="mb-1 flex justify-between"><span>Readable development CSS</span><span class="text-slate-400">largest</span></div><div class="h-3 rounded-full bg-slate-800"><div class="h-3 w-full rounded-full bg-slate-500"></div></div></div>
+                    <div><div class="mb-1 flex justify-between"><span>Minified production CSS</span><span class="text-orange-300">smaller on disk</span></div><div class="h-3 rounded-full bg-slate-800"><div class="h-3 w-3/4 rounded-full bg-orange-500"></div></div></div>
+                    <div><div class="mb-1 flex justify-between"><span>Brotli transfer</span><span class="text-emerald-300">smallest transfer</span></div><div class="h-3 rounded-full bg-slate-800"><div class="h-3 w-1/4 rounded-full bg-emerald-500"></div></div></div>
+                </div>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">Confirm compression from the deployed response headers and browser Network panel. Locally calculating Brotli size does not prove the server actually sends <code>Content-Encoding: br</code>.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Set a project-specific regression budget</h2>
+            <p class="mb-4">There is no universal correct stylesheet size. Establish a reviewed baseline, choose a limit that catches accidental growth, and fail CI with an actionable message.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">// scripts/check-css-size.mjs
+import { readFile } from "node:fs/promises"
+import { brotliCompressSync } from "node:zlib"
+
+const css = await readFile("dist/app.css")
+const brotliBytes = brotliCompressSync(css).byteLength
+const budget = 25 * 1024
+
+console.log(`CSS: ${css.byteLength} B raw, ${brotliBytes} B Brotli`)
+
+if (brotliBytes &gt; budget) {
+  throw new Error(`CSS exceeds the ${budget} B Brotli budget`)
+}</code></pre>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">{
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/app.css -o ./dist/app.css --minify",
+    "check:css-size": "node ./scripts/check-css-size.mjs",
+    "build": "npm run build:css &amp;&amp; npm run check:css-size"
+  }
+}</code></pre>
+            <p class="mt-3 text-sm text-slate-400">A budget is an alarm, not a target to game. When it fails, inspect the diff and either remove accidental output or approve a justified baseline change with evidence.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Investigate output growth at its source</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full min-w-3xl text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Growth source</th><th class="p-3">Evidence</th><th class="p-3">Smallest correction</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Source path includes stories, fixtures, docs, or generated archives</td><td class="p-3">Removing one path sharply reduces selectors</td><td class="p-3">Narrow the base or use <code>@source not</code></td></tr><tr><td class="p-3">Broad <code>@source inline()</code> expansion</td><td class="p-3">Large utility family exists without ordinary source owners</td><td class="p-3">Safelist exact reviewed states</td></tr><tr><td class="p-3"><code>@theme static</code> exports many variables</td><td class="p-3">Large theme block, not a large selector family</td><td class="p-3">Keep only runtime-required static tokens</td></tr><tr><td class="p-3">Third-party or authored CSS import</td><td class="p-3">Rules remain even without detected utility use</td><td class="p-3">Use a smaller entry point or remove the import</td></tr><tr><td class="p-3">App scans a package and imports its compiled CSS</td><td class="p-3">Equivalent rules appear in two ownership layers</td><td class="p-3">Choose one package delivery model</td></tr></tbody>
+                </table>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">@import "tailwindcss" source(none);
+
+@source "../src";
+@source "../../packages/ui/dist";
+@source not "../src/stories";
+@source not "../src/fixtures";</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Do not exclude tests or stories merely because they are not production routes if those files are the only literal owners of a class needed at runtime. Correct source ownership comes before size reduction.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. Treat coverage as evidence—not a deletion list</h2>
+            <p class="mb-4">Chrome DevTools Coverage records used and unused CSS bytes for the interactions and page states you exercise. Record representative routes, open menus and dialogs, trigger validation, resize viewports, switch themes, and test print where relevant.</p>
+            <ol class="grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">1. Open Coverage</strong><p class="mt-1 text-sm text-slate-400">DevTools → More tools → Coverage, then start instrumenting.</p></li>
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">2. Exercise real states</strong><p class="mt-1 text-sm text-slate-400">Responsive, hover, focus, open, error, loading, and theme rules need activation.</p></li>
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">3. Find large owners</strong><p class="mt-1 text-sm text-slate-400">Use unused-byte concentration to prioritize package and source-scope investigation.</p></li>
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">4. Re-measure</strong><p class="mt-1 text-sm text-slate-400">Verify transfer size and behavior after changing ownership or splitting output.</p></li>
+            </ol>
+            <div class="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm"><strong class="text-red-300">Unused in one recording does not mean dead.</strong><span class="text-slate-300"> Media queries, interaction states, lazy routes, CMS content, and error UI may not execute during a short session.</span></div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">7. Debug by locating the first broken stage</h2>
+            <p class="mb-4">Do not change source paths, add <code>!</code>, and clear caches at random. Inspect the pipeline in order and stop at the first failed assertion.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800"><table class="w-full text-left text-sm"><thead class="bg-slate-900 text-white"><tr><th class="p-3">Observation</th><th class="p-3">Likely layer</th><th class="p-3">Next inspection</th></tr></thead><tbody class="divide-y divide-slate-800"><tr><td class="p-3">Expected class is absent from the DOM</td><td class="p-3">Application state or component logic</td><td class="p-3">Props, branch, merge result, and rendered element</td></tr><tr><td class="p-3">Class exists in DOM; selector is absent from CSS</td><td class="p-3">Candidate validity or source detection</td><td class="p-3">Complete source token, theme namespace, package path</td></tr><tr><td class="p-3">Selector exists but is crossed out</td><td class="p-3">Cascade, specificity, layer, or conflict</td><td class="p-3">Computed styles and winning declaration</td></tr><tr><td class="p-3">Declaration wins but result is wrong</td><td class="p-3">CSS context or browser capability</td><td class="p-3">Inherited variables, containing block, feature support</td></tr><tr><td class="p-3">Local artifact works; deployed page fails</td><td class="p-3">Delivery or cache</td><td class="p-3">Requested URL, response body, content type, hash, encoding</td></tr></tbody></table></div>
+            <p class="mt-3 text-sm text-slate-400">Search minified output for an escaped selector or inspect it in DevTools. For example, <code>md:grid-cols-4</code> appears as a selector whose colon is escaped; searching only for the raw HTML token can give a false negative.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">8. Reproduce the exact production artifact</h2>
+            <p class="mb-4">Watch mode has history. A clean build starts from current sources and proves the output is reproducible. Debug the file created by the same command and dependency lock used in CI.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300"># CI outline
+npm ci
+npm run build
+npm run check:css-size
+
+# Then serve the generated output locally and verify:
+# - critical routes and lazy routes
+# - responsive and interaction states
+# - the CSS URL and response headers
+# - package-only classes and custom theme utilities</code></pre>
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Pin dependencies.</strong><p class="mt-1 text-sm text-slate-400">The lockfile makes local and CI compilers agree.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Use one build owner.</strong><p class="mt-1 text-sm text-slate-400">Avoid a framework build and an unrelated second Tailwind pass racing to the same file.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Fail on warnings and missing assets.</strong><p class="mt-1 text-sm text-slate-400">A successful process exit is insufficient if the HTML references the wrong CSS path.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Smoke-test selectors.</strong><p class="mt-1 text-sm text-slate-400">Assert a few app-only and package-only utilities exist after every production build.</p></li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">9. Optimize browser work only after profiling</h2>
+            <p class="mb-4">Stylesheet bytes affect download and parsing, but visual choices can dominate runtime cost. Record the Performance panel on representative hardware before simplifying effects.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <article class="rounded-xl border border-orange-500/30 bg-orange-500/10 p-5"><h3 class="font-bold text-orange-300">Common paint pressure</h3><ul class="mt-3 list-inside list-disc space-y-1 text-sm text-slate-300"><li>Large animated blur and backdrop-filter regions</li><li>Many layered shadows on scrolling content</li><li>Filters and blend modes over large surfaces</li><li>Animations of layout-affecting properties</li></ul></article>
+                <article class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5"><h3 class="font-bold text-emerald-300">Measured responses</h3><ul class="mt-3 list-inside list-disc space-y-1 text-sm text-slate-300"><li>Reduce effect area or visual complexity</li><li>Animate transform and opacity where appropriate</li><li>Pause offscreen or nonessential animation</li><li>Honor <code>motion-reduce:</code> preferences</li></ul></article>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">Do not add <code>will-change</code> everywhere. It can consume memory and create unnecessary compositing layers; reserve it for a demonstrated bottleneck with a bounded lifetime.</p>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-orange-500/40 bg-orange-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-orange-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Repair a production CSS regression:</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>The Brotli stylesheet grew from 19 KiB to 61 KiB after adding Storybook fixtures.</li>
+                    <li>A shared package card renders <code>md:grid-cols-4</code> in the DOM, but the selector is absent from production CSS.</li>
+                    <li>Create explicit production and CSS-budget commands.</li>
+                    <li>Narrow source ownership without hiding runtime classes.</li>
+                    <li>Add one smoke assertion that proves the package selector ships.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-orange-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-orange-300 group-open:border-b group-open:border-orange-500/30">View solution</summary>
+                    <div class="space-y-4 p-4">
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">/* apps/dashboard/src/app.css */
+@import "tailwindcss" source(none);
+
+@source ".";
+@source "../../../packages/ui/dist";
+@source not "../../../packages/ui/dist/fixtures";
+
+/* Do not scan the repository root or Storybook build output. */</code></pre>
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">// scripts/check-css.mjs
+import { readFile } from "node:fs/promises"
+import { brotliCompressSync } from "node:zlib"
+
+const css = await readFile("dist/app.css", "utf8")
+const bytes = brotliCompressSync(css).byteLength
+
+if (bytes &gt; 25 * 1024) throw new Error(`CSS budget failed: ${bytes} B`)
+if (!css.includes(".md\\:grid-cols-4")) {
+  throw new Error("Package smoke selector md:grid-cols-4 is missing")
+}</code></pre>
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">{
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/app.css -o ./dist/app.css --minify",
+    "check:css": "node ./scripts/check-css.mjs",
+    "build": "npm run build:css &amp;&amp; npm run check:css"
+  }
+}</code></pre>
+                        <p class="text-sm text-slate-400">The fix removes unrelated fixture candidates while explicitly registering the published UI package that owns the missing class. The budget catches renewed growth, and the selector assertion distinguishes a source-detection regression from a later cascade or browser problem.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>Measure build time, transferred CSS, and browser rendering as separate concerns.</li>
+                <li>Tailwind v4 detects candidates in every mode; <code>--minify</code> explicitly optimizes production output.</li>
+                <li>Track raw and compressed bytes against a reviewed project-specific budget.</li>
+                <li>Investigate broad sources, safelists, static themes, imports, and duplicate delivery models.</li>
+                <li>Coverage reveals investigation targets but cannot prove an unexercised rule is dead.</li>
+                <li>Debug DOM → compiled selector → cascade → CSS context → deployed response.</li>
+                <li>Use clean locked builds, selector smoke tests, and profiling before optimizing runtime effects.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-46.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 46</a>
+            <a href="./lesson-48.html" class="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-bold text-white transition hover:bg-orange-400">Lesson 48 →</a>
+        </div>
+    </main>
+</body>
+</html>

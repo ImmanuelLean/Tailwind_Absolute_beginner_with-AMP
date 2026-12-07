@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Advanced Project 4 · Production SaaS Application Capstone</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-lime-400">Advanced Project 4 of 4</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-lime-400">Advanced Projects · Final Capstone</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Production SaaS Application</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Synthesize the complete advanced course into a dependable operations workspace. Build an accessible shell, responsive data views, explicit UI states, safe creation workflow, shared visual language, measurable quality gates, and an immutable release path.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">🚀 What you’ll build</h2>
+            <div id="saas-demo" class="relative overflow-hidden rounded-2xl border border-slate-700 bg-slate-100 text-slate-950 shadow-2xl">
+                <a href="#workspace-main" class="absolute start-4 top-3 z-40 -translate-y-20 rounded-lg bg-cyan-300 px-4 py-2 font-bold transition focus:translate-y-0">Skip to workspace content</a>
+                <div class="grid min-h-[700px] md:grid-cols-[13rem_minmax(0,1fr)]">
+                    <aside class="hidden border-e border-slate-800 bg-slate-950 p-4 text-slate-200 md:flex md:flex-col">
+                        <a href="#workspace-main" class="flex items-center gap-3 px-2 py-2 font-black text-white"><span class="grid size-9 place-items-center rounded-lg bg-cyan-400 text-slate-950">S</span> SignalOps</a>
+                        <nav class="mt-7" aria-label="Workspace navigation"><ul class="space-y-1 text-sm"><li><a href="#workspace-main" aria-current="page" class="flex min-h-11 items-center rounded-lg bg-slate-800 px-3 font-bold text-white">Overview</a></li><li><a href="#services" class="flex min-h-11 items-center rounded-lg px-3 text-slate-300 hover:bg-slate-900">Services</a></li><li><a href="#activity" class="flex min-h-11 items-center rounded-lg px-3 text-slate-300 hover:bg-slate-900">Activity</a></li><li><a href="#team" class="flex min-h-11 items-center rounded-lg px-3 text-slate-300 hover:bg-slate-900">Team</a></li></ul></nav>
+                        <div class="mt-auto rounded-lg border border-slate-800 p-3"><p class="text-xs text-slate-400">Production region</p><p class="mt-1 flex items-center gap-2 text-sm font-bold"><span class="size-2 rounded-full bg-emerald-400"></span> EU West healthy</p></div>
+                    </aside>
+
+                    <div class="min-w-0">
+                        <header class="border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+                            <div class="flex items-center gap-3">
+                                <details class="relative md:hidden"><summary class="grid size-11 cursor-pointer list-none place-items-center rounded-lg border border-slate-300 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700"><span aria-hidden="true">☰</span><span class="sr-only">Workspace navigation</span></summary><nav aria-label="Mobile workspace navigation" class="absolute start-0 top-12 z-20 w-48 rounded-lg border border-slate-200 bg-white p-2 shadow-xl"><a href="#workspace-main" class="block rounded-md bg-cyan-50 px-3 py-2 font-bold text-cyan-900">Overview</a><a href="#services" class="mt-1 block rounded-md px-3 py-2 hover:bg-slate-100">Services</a><a href="#activity" class="mt-1 block rounded-md px-3 py-2 hover:bg-slate-100">Activity</a></nav></details>
+                                <div class="min-w-0"><p class="truncate text-xs font-semibold text-slate-500">Acme Cloud / Production</p><h2 class="truncate font-black">Operations overview</h2></div>
+                                <button id="create-open" type="button" aria-haspopup="dialog" class="ms-auto min-h-11 rounded-lg bg-cyan-700 px-4 text-sm font-bold text-white hover:bg-cyan-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700">Create service</button>
+                            </div>
+                        </header>
+
+                        <div id="workspace-main" tabindex="-1" class="p-4 outline-none sm:p-6">
+                            <div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-sm font-bold text-cyan-800">Monday, 20 July</p><h2 class="mt-1 text-2xl font-black sm:text-3xl">System health</h2><p class="mt-1 text-sm text-slate-600">Live operational summary across customer-facing services.</p></div><p class="rounded-full bg-emerald-100 px-3 py-2 text-xs font-bold text-emerald-800"><span class="me-1 inline-block size-2 rounded-full bg-emerald-600"></span> All systems operational</p></div>
+
+                            <section aria-labelledby="metrics-title" class="mt-6"><h3 id="metrics-title" class="sr-only">Key metrics</h3><div class="grid grid-cols-2 gap-3 lg:grid-cols-4"><article class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs font-bold text-slate-500">Availability</p><p class="mt-2 text-2xl font-black">99.98%</p><p class="mt-1 text-xs font-semibold text-emerald-700">Within SLO</p></article><article class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs font-bold text-slate-500">P95 latency</p><p class="mt-2 text-2xl font-black">184 ms</p><p class="mt-1 text-xs text-slate-500">−12 ms this week</p></article><article class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs font-bold text-slate-500">Error rate</p><p class="mt-2 text-2xl font-black">0.07%</p><p class="mt-1 text-xs font-semibold text-emerald-700">Below budget</p></article><article class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs font-bold text-slate-500">Open incidents</p><p class="mt-2 text-2xl font-black">1</p><p class="mt-1 text-xs font-semibold text-amber-700">Low severity</p></article></div></section>
+
+                            <section id="services" aria-labelledby="services-title" class="mt-6 rounded-xl border border-slate-200 bg-white">
+                                <div class="flex flex-col gap-4 border-b border-slate-200 p-4 sm:flex-row sm:items-end sm:justify-between"><div><h3 id="services-title" class="text-lg font-black">Services</h3><p id="service-count" aria-live="polite" class="mt-1 text-sm text-slate-600">4 services shown</p></div><div class="flex gap-2" aria-label="Filter services"><button type="button" data-filter="all" aria-pressed="true" class="service-filter min-h-11 rounded-lg bg-slate-950 px-3 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700">All</button><button type="button" data-filter="healthy" aria-pressed="false" class="service-filter min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700">Healthy</button><button type="button" data-filter="attention" aria-pressed="false" class="service-filter min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700">Attention</button></div></div>
+                                <div class="overflow-x-auto"><div class="min-w-[38rem]"><div class="grid grid-cols-[minmax(0,2fr)_1fr_1fr_auto] gap-4 border-b border-slate-200 px-4 py-3 text-xs font-bold uppercase tracking-wide text-slate-500"><span>Service</span><span>Status</span><span>Latency</span><span class="w-20">Owner</span></div><ul id="service-list">
+                                    <li data-state="healthy" class="service-row grid grid-cols-[minmax(0,2fr)_1fr_1fr_auto] items-center gap-4 border-b border-slate-100 px-4 py-4"><div class="min-w-0"><p class="truncate font-bold">Public API</p><p class="truncate text-xs text-slate-500">api.signalops.dev</p></div><span class="font-semibold text-emerald-700">● Healthy</span><span>128 ms</span><span class="w-20 text-sm">Platform</span></li>
+                                    <li data-state="healthy" class="service-row grid grid-cols-[minmax(0,2fr)_1fr_1fr_auto] items-center gap-4 border-b border-slate-100 px-4 py-4"><div class="min-w-0"><p class="truncate font-bold">Dashboard</p><p class="truncate text-xs text-slate-500">app.signalops.dev</p></div><span class="font-semibold text-emerald-700">● Healthy</span><span>203 ms</span><span class="w-20 text-sm">Web</span></li>
+                                    <li data-state="attention" class="service-row grid grid-cols-[minmax(0,2fr)_1fr_1fr_auto] items-center gap-4 border-b border-slate-100 px-4 py-4"><div class="min-w-0"><p class="truncate font-bold">Event worker</p><p class="truncate text-xs text-slate-500">eu-west queue</p></div><span class="font-semibold text-amber-700">● Attention</span><span>412 ms</span><span class="w-20 text-sm">Data</span></li>
+                                    <li data-state="healthy" class="service-row grid grid-cols-[minmax(0,2fr)_1fr_1fr_auto] items-center gap-4 px-4 py-4"><div class="min-w-0"><p class="truncate font-bold">Authentication</p><p class="truncate text-xs text-slate-500">identity cluster</p></div><span class="font-semibold text-emerald-700">● Healthy</span><span>96 ms</span><span class="w-20 text-sm">Identity</span></li>
+                                </ul></div></div>
+                            </section>
+
+                            <section id="activity" aria-labelledby="activity-title" class="mt-6 grid gap-4 lg:grid-cols-2"><article class="rounded-xl border border-slate-200 bg-white p-5"><h3 id="activity-title" class="font-black">Recent activity</h3><ol class="mt-4 space-y-4 text-sm"><li class="flex gap-3"><span class="mt-1 size-2 flex-none rounded-full bg-cyan-600"></span><p><strong>v2.18.0 deployed</strong><br><span class="text-slate-500">Public API · 18 minutes ago</span></p></li><li class="flex gap-3"><span class="mt-1 size-2 flex-none rounded-full bg-emerald-600"></span><p><strong>Incident resolved</strong><br><span class="text-slate-500">Email delivery · 2 hours ago</span></p></li></ol></article><article id="team" class="rounded-xl border border-slate-200 bg-white p-5"><h3 class="font-black">Release readiness</h3><div class="mt-4 h-2 overflow-hidden rounded-full bg-slate-200"><div class="h-full w-4/5 rounded-full bg-cyan-600"></div></div><p class="mt-3 text-sm text-slate-600">8 of 10 production checks complete</p><a href="#release-gates" class="mt-3 inline-block rounded font-bold text-cyan-800 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700">Review release gates</a></article></section>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="create-status" role="status" class="sr-only" aria-live="polite"></p>
+                <dialog id="create-dialog" aria-labelledby="create-title" class="m-auto w-[min(92vw,32rem)] rounded-2xl bg-white p-0 text-slate-950 shadow-2xl backdrop:bg-slate-950/60">
+                    <form id="create-form"><div class="flex items-center justify-between border-b border-slate-200 p-5"><div><p class="text-sm font-bold text-cyan-700">New resource</p><h2 id="create-title" class="text-xl font-black">Create service</h2></div><button id="create-close" type="button" class="grid size-11 place-items-center rounded-lg border border-slate-300 text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700"><span aria-hidden="true">×</span><span class="sr-only">Close create service dialog</span></button></div><div class="space-y-5 p-5"><div><label for="service-name" class="text-sm font-bold">Service name</label><input id="service-name" required maxlength="40" autocomplete="off" class="mt-2 min-h-11 w-full rounded-lg border border-slate-400 px-3 outline-none focus:border-cyan-700 focus:ring-2 focus:ring-cyan-700/30"><p class="mt-2 text-xs text-slate-500">Use the customer-facing or operational name.</p></div><div><label for="service-state" class="text-sm font-bold">Initial status</label><select id="service-state" class="mt-2 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 focus:border-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-700/30"><option value="healthy">Healthy</option><option value="attention">Needs attention</option></select></div></div><div class="flex justify-end gap-3 border-t border-slate-200 p-5"><button id="create-cancel" type="button" class="min-h-11 rounded-lg border border-slate-300 px-4 font-bold">Cancel</button><button type="submit" class="min-h-11 rounded-lg bg-cyan-700 px-4 font-bold text-white hover:bg-cyan-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700">Create service</button></div></form>
+                </dialog>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">Capstone contract</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+                <article class="rounded-xl border border-lime-500/30 bg-lime-500/10 p-5"><h3 class="font-bold text-lime-300">Product behavior</h3><ul class="mt-3 list-inside list-disc space-y-1 text-sm text-slate-300"><li>Every route has loading, empty, error, partial, and success states</li><li>URLs preserve shareable navigation and filter state</li><li>Mutations prevent duplicates and explain recovery</li><li>Permissions are enforced by the server, not hidden controls</li><li>Keyboard, screen-reader, zoom, RTL, and narrow layouts work</li><li>Analytics describe outcomes without collecting sensitive content</li></ul></article>
+                <article class="rounded-xl border border-violet-500/30 bg-violet-500/10 p-5"><h3 class="font-bold text-violet-300">Production behavior</h3><ul class="mt-3 list-inside list-disc space-y-1 text-sm text-slate-300"><li>Auth, tenant, and authorization boundaries are explicit</li><li>Requests carry trace IDs through logs and user-facing errors</li><li>Rate limits, timeouts, retries, and idempotency are intentional</li><li>Budgets cover CSS, JavaScript, images, and Web Vitals</li><li>One tested artifact moves through preview, canary, and production</li><li>Rollback restores a compatible whole release and is rehearsed</li></ul></article>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">Architecture and ownership</h2>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="font-bold text-lime-300">Interface</p><p class="mt-2 text-sm text-slate-400">Routes compose shared accessible components and model complete async states.</p></div><div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="font-bold text-lime-300">Application</p><p class="mt-2 text-sm text-slate-400">Use cases own validation, permissions, idempotency, and domain transitions.</p></div><div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="font-bold text-lime-300">Platform</p><p class="mt-2 text-sm text-slate-400">Adapters isolate storage, queues, identity, telemetry, and third parties.</p></div><div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="font-bold text-lime-300">Delivery</p><p class="mt-2 text-sm text-slate-400">CI proves the artifact; release automation promotes and rolls it back.</p></div></div>
+        </section>
+
+        <section id="release-gates" class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">Production acceptance gates</h2>
+            <div class="grid gap-x-8 gap-y-3 rounded-xl border border-slate-800 bg-slate-900 p-6 text-sm text-slate-300 sm:grid-cols-2"><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Critical journeys pass across supported browsers</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Accessibility audit has no serious violations</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Authorization and tenant-isolation tests pass</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Error, timeout, retry, and offline states are proven</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Performance and asset budgets remain green</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Logs, metrics, traces, dashboards, and alerts work</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Migration and rollback are rehearsed on staging</label><label class="flex gap-3"><input type="checkbox" class="mt-1 accent-lime-400"> Owner, runbook, release notes, and support are ready</label></div>
+        </section>
+
+        <section class="mb-12 rounded-xl border border-lime-500/40 bg-lime-500/10 p-6">
+            <h2 class="mb-3 text-2xl font-bold text-lime-300">🎯 Build the capstone</h2>
+            <p class="text-slate-300">Choose a real multi-user workflow. Deliver the shell, one read journey, one validated mutation, complete async and permission states, a shared component boundary, tests at appropriate layers, observability, budgets, and a release/rollback runbook.</p>
+            <details class="group mt-6 rounded-lg border border-lime-500/40 bg-slate-950/40">
+                <summary class="cursor-pointer p-4 font-semibold text-lime-300">Show production blueprint</summary>
+                <div class="space-y-6 border-t border-lime-500/20 p-4">
+                    <div><h3 class="mb-2 font-bold text-white">Ownership-oriented structure</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">apps/dashboard/
+├── src/routes/              # route composition and boundaries
+├── src/features/services/  # service UI, use cases, tests
+├── src/platform/           # API, auth, telemetry adapters
+├── src/styles/app.css      # explicit Tailwind source boundary
+└── tests/journeys/         # critical browser workflows
+packages/
+├── ui/                     # versioned accessible components
+├── contracts/              # schemas and generated API types
+└── observability/          # structured telemetry helpers
+ops/
+├── dashboards/  ├── alerts/  └── runbooks/</code></pre></div>
+                    <div><h3 class="mb-2 font-bold text-white">Explicit route-state model</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">type ServicesState =
+  | { status: "loading" }
+  | { status: "error"; traceId: string; retry: () =&gt; void }
+  | { status: "forbidden"; requiredRole: string }
+  | { status: "ready"; services: Service[]; stale: boolean }
+
+export function ServicesRoute({ state }: { state: ServicesState }) {
+  if (state.status === "loading") return &lt;ServicesSkeleton /&gt;
+  if (state.status === "error") return &lt;RouteError {...state} /&gt;
+  if (state.status === "forbidden") return &lt;PermissionNotice {...state} /&gt;
+  if (state.services.length === 0) return &lt;ServicesEmpty /&gt;
+  return &lt;ServicesTable services={state.services} stale={state.stale} /&gt;
+}</code></pre></div>
+                    <div><h3 class="mb-2 font-bold text-white">Journey and release evidence</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">test("operator creates a service once", async ({ page }) =&gt; {
+  await page.goto("/acme/services")
+  await page.getByRole("button", { name: "Create service" }).click()
+  await page.getByLabel("Service name").fill("Billing API")
+  await page.getByRole("button", { name: "Create service", exact: true }).last().click()
+  await expect(page.getByRole("status")).toHaveText("Billing API created.")
+  await expect(page.getByText("Billing API", { exact: true })).toHaveCount(1)
+})
+
+npm ci &amp;&amp; npm run lint &amp;&amp; npm run typecheck
+npm run test:unit &amp;&amp; npm run test:journeys &amp;&amp; npm run test:a11y
+npm run build &amp;&amp; npm run test:artifact
+./release preview "$RELEASE_ID"
+./release canary "$RELEASE_ID" --observe=30m
+./release promote "$RELEASE_ID"</code></pre></div>
+                </div>
+            </details>
+        </section>
+
+        <section class="mb-12 rounded-2xl border border-lime-500/40 bg-gradient-to-br from-lime-500/20 to-cyan-500/10 p-8 text-center">
+            <p class="text-sm font-bold uppercase tracking-widest text-lime-300">Advanced course complete</p><h2 class="mt-2 text-3xl font-extrabold text-white">You can build the interface—and the system around it</h2><p class="mx-auto mt-3 max-w-2xl text-slate-300">Completion means connecting design, accessibility, state, performance, architecture, testing, delivery, and operations into one trustworthy product outcome.</p>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./advanced-project-03.html" class="font-medium text-slate-400 transition hover:text-white">← Advanced Project 3</a>
+            <a href="./index.html" class="inline-flex items-center gap-2 rounded-xl bg-lime-400 px-6 py-3 font-bold text-slate-950 transition hover:bg-lime-300">Course complete — Course Home →</a>
+        </div>
+    </main>
+
+    <script>
+        const filters = [...document.querySelectorAll('.service-filter')]
+        const serviceList = document.querySelector('#service-list')
+        const serviceCount = document.querySelector('#service-count')
+        const dialog = document.querySelector('#create-dialog')
+        const openButton = document.querySelector('#create-open')
+        const closeButton = document.querySelector('#create-close')
+        const cancelButton = document.querySelector('#create-cancel')
+        const form = document.querySelector('#create-form')
+        const nameInput = document.querySelector('#service-name')
+        const status = document.querySelector('#create-status')
+        let activeFilter = 'all'
+
+        function applyFilter(filter) {
+            activeFilter = filter
+            filters.forEach((button) => {
+                const active = button.dataset.filter === filter
+                button.setAttribute('aria-pressed', String(active))
+                button.classList.toggle('bg-slate-950', active)
+                button.classList.toggle('text-white', active)
+                button.classList.toggle('bg-white', !active)
+            })
+            let visible = 0
+            document.querySelectorAll('.service-row').forEach((row) => {
+                const show = filter === 'all' || row.dataset.state === filter
+                row.hidden = !show
+                if (show) visible++
+            })
+            serviceCount.textContent = `${visible} ${visible === 1 ? 'service' : 'services'} shown`
+        }
+
+        filters.forEach((button) => button.addEventListener('click', () => applyFilter(button.dataset.filter)))
+        openButton.addEventListener('click', () => dialog.showModal())
+        closeButton.addEventListener('click', () => dialog.close())
+        cancelButton.addEventListener('click', () => dialog.close())
+        dialog.addEventListener('close', () => openButton.focus())
+        nameInput.addEventListener('input', () => nameInput.setCustomValidity(''))
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault()
+            const name = nameInput.value.trim()
+            const state = document.querySelector('#service-state').value
+            if (!name) {
+                nameInput.setCustomValidity('Enter a service name that is not only spaces.')
+                nameInput.reportValidity()
+                return
+            }
+            const duplicate = [...serviceList.querySelectorAll('.service-row p:first-child')]
+                .some((label) => label.textContent.trim().toLowerCase() === name.toLowerCase())
+            if (duplicate) {
+                nameInput.setCustomValidity('A service with this name already exists.')
+                nameInput.reportValidity()
+                return
+            }
+            const row = document.createElement('li')
+            row.dataset.state = state
+            row.className = 'service-row grid grid-cols-[minmax(0,2fr)_1fr_1fr_auto] items-center gap-4 border-t border-slate-100 px-4 py-4'
+            const stateLabel = state === 'healthy' ? '● Healthy' : '● Attention'
+            const stateClass = state === 'healthy' ? 'text-emerald-700' : 'text-amber-700'
+            row.innerHTML = '<div class="min-w-0"><p class="truncate font-bold"></p><p class="truncate text-xs text-slate-500">Newly configured</p></div><span class="font-semibold"></span><span>Pending</span><span class="w-20 text-sm">You</span>'
+            row.querySelector('p').textContent = name
+            const stateElement = row.querySelector('span')
+            stateElement.textContent = stateLabel
+            stateElement.classList.add(stateClass)
+            serviceList.append(row)
+            form.reset()
+            dialog.close()
+            applyFilter(activeFilter)
+            status.textContent = `${name} created.`
+        })
+    </script>
+</body>
+</html>

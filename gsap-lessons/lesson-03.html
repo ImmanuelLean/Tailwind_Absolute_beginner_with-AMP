@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lesson 3 — Timing and easing</title><link rel="stylesheet" href="../dist/output.css"><style>body{background:#022c22;color:#ecfdf5;font:16px/1.65 system-ui}main,nav{max-width:900px;margin:auto;padding:1.25rem}section{background:#064e3b;margin:1rem 0;padding:1.4rem;border:1px solid #10b981;border-radius:1rem}h1,h2{color:#6ee7b7}code,pre{background:#052e2b}pre{padding:1rem;overflow:auto}.lane{background:#022c22;margin:.7rem 0;padding:.55rem;border-radius:2rem}.runner{width:2.3rem;height:2.3rem;border-radius:50%;display:grid;place-items:center;background:#34d399;color:#022c22;font-size:.7rem}.controls{display:flex;gap:1rem;flex-wrap:wrap}label{display:grid}button,a{color:white;background:#047857;padding:.55rem .85rem;border-radius:.5rem}</style></head><body><nav aria-label="Course navigation"><a href="index.html">Course</a> <a href="lesson-02.html">← Previous</a> <span aria-current="page">Lesson 3</span> <a href="lesson-04.html">Next →</a></nav><main>
+<header><h1>3. Timing and easing: motion has a rhythm</h1><p>Where something goes is only half the design. Timing says when; easing says how speed changes.</p></header><section><h2>Objectives</h2><ul><li>Predict duration, delay, repeats, repeatDelay, and yoyo.</li><li>compare four ease families visually.</li><li>select easing from motion intent—not fashion.</li></ul></section>
+<section><h2>A clock and a speed curve</h2><p><strong>Duration</strong> is one trip’s seconds. <strong>Delay</strong> waits before the first trip. <strong>Repeat</strong> counts extra trips, so repeat 1 plays twice. <strong>repeatDelay</strong> is the pause between trips. <strong>yoyo</strong> reverses direction on alternating repeats.</p><p>An <strong>ease</strong> maps elapsed-time progress to movement progress. <code>none</code> is constant speed. <code>power2.out</code> starts quickly and settles. <code>back.out</code> overshoots then returns. <code>bounce.out</code> imitates impacts. Those expressive eases suit playful arrivals, not a continuously rotating loading indicator.</p></section>
+<section><h2>Ease race (same distance and duration)</h2><p>Labels identify curves; it is not a competition because each communicates different intent.</p><div class="lane"><div class="runner" data-ease="none">linear</div></div><div class="lane"><div class="runner" data-ease="power2.out">power</div></div><div class="lane"><div class="runner" data-ease="back.out(1.7)">back</div></div><div class="lane"><div class="runner" data-ease="bounce.out">bounce</div></div><div class="controls"><label>duration<input id="timing-duration" type="range" min=".3" max="4" step=".1" value="1.5"></label><label>delay<input id="timing-delay" type="range" min="0" max="2" step=".1" value="0"></label><label>extra repeats<input id="timing-repeat" type="number" min="0" max="3" value="0"></label><label><input id="timing-yoyo" type="checkbox"> yoyo</label><button id="timing-play">Run comparison</button></div><p><strong>Experiment:</strong> use repeat 1 without yoyo: each runner snaps back before its second trip. Enable yoyo and it travels home instead.</p></section>
+<section><h2>API breakdown</h2><pre><code>gsap.to(ball, {
+  x: 500,
+  duration: 1.5,      // seconds per leg
+  delay: 0.2,         // before first leg
+  repeat: 1,          // one extra leg
+  repeatDelay: 0.25,  // between legs
+  yoyo: true,         // reverse the repeated leg
+  ease: "power2.out" // speed curve
+});</code></pre></section>
+<section><h2>Guided exercise: notification arrival</h2><p>A toast should wait 0.4s, rise 24px into place, settle gently over 0.6s, then perform one returning trip after 1s. Write the tween.</p><details><summary>Solution and reasoning</summary><pre><code>gsap.from(".toast", {
+  y: 24,
+  duration: 0.6,
+  delay: 0.4,
+  ease: "power2.out",
+  repeat: 1,
+  repeatDelay: 1,
+  yoyo: true
+});</code></pre><p><code>from</code> begins 24px low and reaches the CSS position. One repeat plus yoyo returns it. A settling power ease conveys arrival better than bounce for a serious notice.</p></details></section>
+<section><h2>Common mistakes</h2><ul><li>Assuming repeat 1 means one total play.</li><li>Using bounce for every interface.</li><li>Confusing delay with repeatDelay.</li><li>Expecting yoyo to do anything when repeat is zero.</li></ul><h2>Pro practice</h2><p>Keep interaction feedback short, reserve delay for purposeful choreography, and compare curves at equal duration. Reduced-motion mode here finishes immediately.</p><h2>Recap</h2><p>Timing schedules legs and pauses; easing shapes velocity within each leg. Choose both to express intent.</p></section>
+</main><script type="module" src="../src/gsap-lessons/lesson-03.js"></script></body></html>

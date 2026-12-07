@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 35 · Production Theme Systems</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-20 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-5xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-rose-400">Lesson 35 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-6 py-12">
+        <p class="text-rose-400 font-semibold">Level 7 · Professional Component Systems</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Dark Mode, Multiple Themes & Persisted Preferences</h1>
+        <p class="text-lg text-slate-400 mb-10">Move beyond a decorative dark-mode toggle. Build a deterministic theme pipeline that separates user preference from resolved appearance, uses semantic tokens, renders correctly before first paint, and stays synchronized with the operating system and other tabs.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Separate preference from resolved theme</h2>
+            <p class="mb-4">“System” is a preference, not a palette. Resolve it to light or dark at runtime while preserving the user's chosen mode.</p>
+            <div class="grid sm:grid-cols-4 gap-3 text-center text-sm">
+                <div class="rounded-lg border border-slate-700 bg-slate-900 p-4"><strong class="text-white">System</strong><p class="mt-1 text-slate-400">Follows the OS</p></div>
+                <div class="rounded-lg border border-slate-700 bg-slate-900 p-4"><strong class="text-white">Light</strong><p class="mt-1 text-slate-400">Always light</p></div>
+                <div class="rounded-lg border border-slate-700 bg-slate-900 p-4"><strong class="text-white">Dark</strong><p class="mt-1 text-slate-400">Always dark</p></div>
+                <div class="rounded-lg border border-slate-700 bg-slate-900 p-4"><strong class="text-white">Forest</strong><p class="mt-1 text-slate-400">Named brand theme</p></div>
+            </div>
+            <pre class="mt-5 bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">const preference = localStorage.getItem('theme') ?? 'system'
+const systemDark = matchMedia('(prefers-color-scheme: dark)').matches
+const resolvedTheme = preference === 'system'
+  ? (systemDark ? 'dark' : 'light')
+  : preference</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Choose one dark-mode strategy</h2>
+            <p class="mb-4">Tailwind's default <code>dark:</code> variant follows <code>prefers-color-scheme</code>. Override it when the application—not only the OS—owns theme selection.</p>
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-5"><h3 class="font-bold text-white">System-only</h3><pre class="mt-3 overflow-x-auto text-sm"><code>// No override required
+&lt;article class="bg-white dark:bg-slate-900"&gt;</code></pre><p class="mt-3 text-sm text-slate-400">Best when users do not need an in-app preference.</p></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-5"><h3 class="font-bold text-white">Application-controlled</h3><pre class="mt-3 overflow-x-auto text-sm"><code>@custom-variant dark
+  (&amp;:where(.dark, .dark *));</code></pre><p class="mt-3 text-sm text-slate-400">Toggle <code>.dark</code> on <code>html</code> after resolving system or explicit preference.</p></div>
+            </div>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Do not mix ownership models.</strong> If some components follow the media query while others follow a class or data attribute, explicit user choices produce contradictory UI.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Scale themes with semantic tokens</h2>
+            <p class="mb-4">Repeated <code>dark:</code> overrides work for two small palettes. Multiple product themes scale better when components consume semantic roles and theme roots provide values.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@theme inline {
+  --color-theme-canvas: var(--theme-canvas);
+  --color-theme-surface: var(--theme-surface);
+  --color-theme-text: var(--theme-text);
+  --color-theme-accent: var(--theme-accent);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --theme-canvas: #f8fafc;
+  --theme-surface: #ffffff;
+  --theme-text: #0f172a;
+  --theme-accent: #e11d48;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-canvas: #020617;
+  --theme-surface: #0f172a;
+  --theme-text: #f8fafc;
+  --theme-accent: #fb7185;
+}</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Components now use stable classes such as <code>bg-theme-surface</code> and <code>text-theme-text</code>. Theme names choose values; they never leak into component APIs.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Working multi-theme preview</h2>
+            <p class="mb-5">Choose a preference. “System” updates when the operating-system preference changes; explicit choices remain stable.</p>
+            <div id="theme-preview" data-theme="dark" class="theme-preview overflow-hidden rounded-2xl border border-theme-border bg-theme-canvas text-theme-text transition-colors">
+                <div class="border-b border-theme-border bg-theme-surface p-5">
+                    <fieldset>
+                        <legend class="font-bold">Appearance</legend>
+                        <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                            <label class="has-checked:border-theme-accent has-checked:ring-2 has-checked:ring-theme-accent/30 rounded-lg border border-theme-border bg-theme-canvas p-3 text-sm font-semibold"><input type="radio" name="preview-theme" value="system" class="accent-theme-accent" checked> <span class="ml-1">System</span></label>
+                            <label class="has-checked:border-theme-accent has-checked:ring-2 has-checked:ring-theme-accent/30 rounded-lg border border-theme-border bg-theme-canvas p-3 text-sm font-semibold"><input type="radio" name="preview-theme" value="light" class="accent-theme-accent"> <span class="ml-1">Light</span></label>
+                            <label class="has-checked:border-theme-accent has-checked:ring-2 has-checked:ring-theme-accent/30 rounded-lg border border-theme-border bg-theme-canvas p-3 text-sm font-semibold"><input type="radio" name="preview-theme" value="dark" class="accent-theme-accent"> <span class="ml-1">Dark</span></label>
+                            <label class="has-checked:border-theme-accent has-checked:ring-2 has-checked:ring-theme-accent/30 rounded-lg border border-theme-border bg-theme-canvas p-3 text-sm font-semibold"><input type="radio" name="preview-theme" value="forest" class="accent-theme-accent"> <span class="ml-1">Forest</span></label>
+                        </div>
+                    </fieldset>
+                    <p id="theme-status" role="status" class="mt-3 text-sm text-theme-muted">Preference: System · Resolved: Dark</p>
+                </div>
+                <div class="grid gap-5 p-5 md:grid-cols-[1.2fr_0.8fr]">
+                    <article class="rounded-xl border border-theme-border bg-theme-surface p-5 shadow-lg">
+                        <p class="text-xs font-bold uppercase tracking-widest text-theme-accent">Workspace report</p>
+                        <h3 class="mt-2 text-2xl font-bold">Theme-aware analytics</h3>
+                        <p class="mt-2 text-sm text-theme-muted">The component uses semantic canvas, surface, text, border, muted, and accent roles. Its class list never names light, dark, or forest.</p>
+                        <button type="button" class="mt-5 rounded-lg bg-theme-accent px-4 py-2.5 font-bold text-theme-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-theme-accent">Open report</button>
+                    </article>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="rounded-xl border border-theme-border bg-theme-surface p-4"><span class="text-sm text-theme-muted">Revenue</span><strong class="mt-1 block text-xl">$24.8k</strong></div>
+                        <div class="rounded-xl border border-theme-border bg-theme-surface p-4"><span class="text-sm text-theme-muted">Growth</span><strong class="mt-1 block text-xl">+18%</strong></div>
+                        <div class="col-span-2 rounded-xl border border-theme-border bg-theme-surface p-4"><label for="theme-note" class="text-sm font-semibold">Theme-aware native control</label><input id="theme-note" placeholder="Add a note" class="mt-2 w-full rounded-lg border border-theme-border bg-theme-canvas px-3 py-2 text-theme-text outline-none placeholder:text-theme-muted focus:border-theme-accent focus:ring-3 focus:ring-theme-accent/20"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Apply the theme before first paint</h2>
+            <p class="mb-4">A deferred bundle runs after the browser has already painted. Put the smallest safe resolver inline in <code>head</code>, before theme-dependent content and preferably before stylesheets.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;script&gt;
+  try {
+    const stored = localStorage.getItem('theme')
+    const saved = ['system', 'light', 'dark', 'forest'].includes(stored)
+      ? stored
+      : 'system'
+    const systemDark = matchMedia('(prefers-color-scheme: dark)').matches
+    const resolved = saved === 'system'
+      ? (systemDark ? 'dark' : 'light')
+      : saved
+
+    document.documentElement.dataset.theme = resolved
+    document.documentElement.classList.toggle('dark', resolved === 'dark')
+    document.documentElement.style.colorScheme =
+      resolved === 'light' ? 'light' : 'dark'
+  } catch {
+    // Keep the server/default theme when storage is unavailable.
+  }
+&lt;/script&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">For server-rendered applications, a cookie or account preference can let the server emit the correct root attribute before HTML reaches the browser. Keep the inline resolver and hydrated application consistent to avoid mismatches.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. <code>color-scheme</code> themes browser UI</h2>
+            <p class="mb-4">Your tokens style authored components. The CSS <code>color-scheme</code> property lets the browser render compatible form controls, scrollbars, selection UI, and other native surfaces.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;meta name="color-scheme" content="dark light"&gt;
+
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="forest"] { color-scheme: dark; }</code></pre>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>It does not design your theme.</strong> <code>color-scheme</code> coordinates browser-rendered UI; you still own foreground, background, border, focus, status, and interaction contrast.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. Synchronize all preference sources</h2>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">const systemQuery = matchMedia('(prefers-color-scheme: dark)')
+
+systemQuery.addEventListener('change', () =&gt; {
+  if (preference === 'system') applyTheme('system')
+})
+
+window.addEventListener('storage', event =&gt; {
+  if (event.key === 'theme') {
+    preference = event.newValue || 'system'
+    applyTheme(preference)
+  }
+})</code></pre>
+            <p class="mt-3 text-sm text-slate-400">The <code>storage</code> event fires in other same-origin documents, not the tab that made the change. Update the current tab immediately, then use the event to synchronize its siblings.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">8. Theme controls expose a choice—not a mystery toggle</h2>
+            <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5"><h3 class="font-bold text-emerald-300">Prefer</h3><ul class="mt-2 list-disc list-inside space-y-1 text-slate-300"><li>A labelled radio group for three or more choices</li><li>Visible labels such as System, Light, and Dark</li><li>A status that explains the resolved system theme</li><li>Keyboard focus visible in every palette</li></ul></div>
+                <div class="rounded-xl border border-red-500/30 bg-red-500/10 p-5"><h3 class="font-bold text-red-300">Avoid</h3><ul class="mt-2 list-disc list-inside space-y-1 text-slate-300"><li>An unlabeled sun/moon icon</li><li><code>aria-pressed</code> that disagrees with appearance</li><li>Animating every color on initial page load</li><li>Assuming dark means pure black everywhere</li></ul></div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">9. Audit every palette independently</h2>
+            <ul class="grid sm:grid-cols-2 gap-3 text-sm text-slate-300"><li class="rounded-lg border border-slate-800 p-4">Text, muted text, borders, focus rings, and status colors meet contrast needs.</li><li class="rounded-lg border border-slate-800 p-4">Transparent images, logos, charts, shadows, and gradients remain legible.</li><li class="rounded-lg border border-slate-800 p-4">Hover, active, disabled, selected, invalid, and autofill states work in every theme.</li><li class="rounded-lg border border-slate-800 p-4">Print, forced-colors, reduced motion, and browser-native controls remain usable.</li><li class="rounded-lg border border-slate-800 p-4">System changes, reloads, private browsing, blocked storage, and multiple tabs behave safely.</li><li class="rounded-lg border border-slate-800 p-4">No private account choice leaks into shared caches or server-rendered HTML.</li></ul>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-rose-500/10 border border-rose-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-rose-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Build a production light/dark/system controller:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300"><li>Override Tailwind's <code>dark:</code> variant with a root class.</li><li>Apply a saved preference before first paint.</li><li>Expose System, Light, and Dark as a labelled radio group.</li><li>Follow OS changes only while System is selected.</li><li>Persist explicit choices and synchronize other tabs.</li></ol>
+                <details class="mt-6 border border-rose-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-rose-300 group-open:border-b group-open:border-rose-500/30">View complete solution</summary>
+                    <div class="p-4 space-y-3">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">/* app.css */
+@import "tailwindcss";
+@custom-variant dark (&amp;:where(.dark, .dark *));
+
+:root { color-scheme: light; }
+:root.dark { color-scheme: dark; }</code></pre>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;!-- Place in head before the stylesheet. --&gt;
+&lt;script&gt;
+  try {
+    const stored = localStorage.getItem('theme')
+    const preference = ['system', 'light', 'dark'].includes(stored)
+      ? stored
+      : 'system'
+    const dark = preference === 'dark' ||
+      (preference === 'system' &amp;&amp; matchMedia('(prefers-color-scheme: dark)').matches)
+    document.documentElement.classList.toggle('dark', dark)
+  } catch {}
+&lt;/script&gt;</code></pre>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;fieldset id="theme-choices"&gt;
+  &lt;legend&gt;Appearance&lt;/legend&gt;
+  &lt;label&gt;&lt;input type="radio" name="theme" value="system"&gt; System&lt;/label&gt;
+  &lt;label&gt;&lt;input type="radio" name="theme" value="light"&gt; Light&lt;/label&gt;
+  &lt;label&gt;&lt;input type="radio" name="theme" value="dark"&gt; Dark&lt;/label&gt;
+&lt;/fieldset&gt;
+&lt;p id="theme-status" role="status"&gt;&lt;/p&gt;</code></pre>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">const choices = document.querySelector('#theme-choices')
+const status = document.querySelector('#theme-status')
+const system = matchMedia('(prefers-color-scheme: dark)')
+const allowed = new Set(['system', 'light', 'dark'])
+let preference
+
+function readPreference() {
+  try { return localStorage.getItem('theme') || 'system' }
+  catch { return 'system' }
+}
+
+function savePreference(value) {
+  try { localStorage.setItem('theme', value) }
+  catch { /* The in-memory choice still works. */ }
+}
+
+function applyTheme(nextPreference) {
+  preference = allowed.has(nextPreference) ? nextPreference : 'system'
+  const resolved = preference === 'system'
+    ? (system.matches ? 'dark' : 'light')
+    : preference
+  document.documentElement.classList.toggle('dark', resolved === 'dark')
+  document.documentElement.style.colorScheme = resolved
+  choices.querySelector(`[value="${preference}"]`).checked = true
+  status.textContent = `Theme: ${preference}; showing ${resolved}`
+}
+
+choices.addEventListener('change', event =&gt; {
+  savePreference(event.target.value)
+  applyTheme(event.target.value)
+})
+system.addEventListener('change', () =&gt; {
+  if (preference === 'system') applyTheme('system')
+})
+window.addEventListener('storage', event =&gt; {
+  if (event.key === 'theme') applyTheme(event.newValue || 'system')
+})
+
+applyTheme(readPreference())</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300"><li>Preference and resolved theme are separate pieces of state.</li><li>Choose either system-driven or selector-driven ownership for <code>dark:</code>.</li><li>Semantic runtime tokens scale components across more than two themes.</li><li>Resolve theme before first paint and coordinate browser UI with <code>color-scheme</code>.</li><li>System and storage events keep active System preferences and other tabs synchronized.</li><li>Every theme requires complete contrast, state, asset, and failure-mode testing.</li></ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-34.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 34</a>
+            <a href="./lesson-36.html" class="inline-flex items-center gap-2 bg-rose-500 hover:bg-rose-400 text-white font-bold px-6 py-3 rounded-xl transition">Lesson 36 →</a>
+        </div>
+    </main>
+
+    <script>
+        const themePreview = document.querySelector('#theme-preview')
+        const themeChoices = [...document.querySelectorAll('[name="preview-theme"]')]
+        const themeStatus = document.querySelector('#theme-status')
+        const systemTheme = matchMedia('(prefers-color-scheme: dark)')
+        const storageKey = 'lesson-35-theme'
+        const allowedThemes = new Set(['system', 'light', 'dark', 'forest'])
+        let previewPreference = 'system'
+
+        try {
+            const saved = localStorage.getItem(storageKey)
+            if (allowedThemes.has(saved)) previewPreference = saved
+        } catch {}
+
+        function resolvePreviewTheme(preference) {
+            return preference === 'system' ? (systemTheme.matches ? 'dark' : 'light') : preference
+        }
+
+        function applyPreviewTheme(preference) {
+            previewPreference = allowedThemes.has(preference) ? preference : 'system'
+            const resolved = resolvePreviewTheme(previewPreference)
+            themePreview.dataset.theme = resolved
+            themeChoices.forEach(choice => { choice.checked = choice.value === previewPreference })
+            themeStatus.textContent = `Preference: ${previewPreference[0].toUpperCase() + previewPreference.slice(1)} · Resolved: ${resolved[0].toUpperCase() + resolved.slice(1)}`
+        }
+
+        themeChoices.forEach(choice => choice.addEventListener('change', () => {
+            try { localStorage.setItem(storageKey, choice.value) } catch {}
+            applyPreviewTheme(choice.value)
+        }))
+        systemTheme.addEventListener('change', () => {
+            if (previewPreference === 'system') applyPreviewTheme('system')
+        })
+        window.addEventListener('storage', event => {
+            if (event.key === storageKey) applyPreviewTheme(event.newValue || 'system')
+        })
+
+        applyPreviewTheme(previewPreference)
+    </script>
+</body>
+</html>

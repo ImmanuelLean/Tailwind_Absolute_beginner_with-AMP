@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 26 · Custom & Functional Utilities</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Lesson 26 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-emerald-400 font-semibold">Level 6 · Tailwind v4 Architecture</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4"><code>@utility</code>, Functional Utilities & Negative Values</h1>
+        <p class="text-lg text-slate-400 mb-10">Turn project-specific CSS into a deliberate utility API that understands variants, theme tokens, typed arguments, arbitrary values, modifiers, and negative values.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Choose the smallest extension point</h2>
+            <p class="mb-4">Use built-in utilities first, arbitrary values for one-off exceptions, theme variables for reusable design tokens, and <code class="text-emerald-400">@utility</code> only when your project needs a reusable CSS behavior or a new class family.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Need</th><th class="p-3">Best tool</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Existing CSS behavior</td><td class="p-3">Built-in utility</td></tr><tr><td class="p-3">One unusual value</td><td class="p-3">Arbitrary value</td></tr><tr><td class="p-3">Reusable design decision</td><td class="p-3"><code>@theme</code> token</td></tr><tr><td class="p-3">Reusable project-specific behavior</td><td class="p-3"><code>@utility</code></td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Register a simple utility</h2>
+            <p class="mb-4">A static utility has one exact name. Tailwind places it in the utilities layer and lets it participate in variants just like a built-in utility.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@utility content-auto {
+  content-visibility: auto;
+}</code></pre>
+            <pre class="mt-3 bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="content-auto lg:content-auto"&gt;...&lt;/article&gt;</code></pre>
+            <div class="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5 content-auto">
+                <strong class="text-emerald-300">Live utility:</strong> this panel uses the project-defined <code>content-auto</code> class.
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Nest selectors for complex behavior</h2>
+            <p class="mb-4">A custom utility may contain multiple declarations and nested selectors. This makes one focused class useful for behavior that needs vendor-specific selectors.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@utility scrollbar-hidden {
+  scrollbar-width: none;
+
+  &amp;::-webkit-scrollbar {
+    display: none;
+  }
+}</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Keep the utility cohesive. A class that bundles an entire visual component is harder to override than a class that owns one behavior.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. The wildcard creates a functional utility</h2>
+            <p class="mb-4">A name ending in <code>*</code> accepts an argument. Inside the rule, <code class="text-emerald-400">--value()</code> resolves that argument and drops declarations it cannot resolve.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@theme {
+  --tab-size-github: 8;
+}
+
+@utility tab-* {
+  tab-size: --value(--tab-size-*, integer, [integer]);
+}</code></pre>
+            <div class="mt-4 grid sm:grid-cols-3 gap-3 text-sm">
+                <div class="rounded-lg bg-slate-900 border border-slate-800 p-4"><code class="text-emerald-300">tab-github</code><p class="mt-2 text-slate-400">Theme lookup → <code>8</code></p></div>
+                <div class="rounded-lg bg-slate-900 border border-slate-800 p-4"><code class="text-emerald-300">tab-3</code><p class="mt-2 text-slate-400">Bare integer → <code>3</code></p></div>
+                <div class="rounded-lg bg-slate-900 border border-slate-800 p-4"><code class="text-emerald-300">tab-[12]</code><p class="mt-2 text-slate-400">Arbitrary integer → <code>12</code></p></div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Resolve only values your API accepts</h2>
+            <div class="space-y-4 text-sm">
+                <div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Theme:</strong> <code>--value(--tab-size-*)</code> resolves named variables such as <code>--tab-size-github</code>.</div>
+                <div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Bare:</strong> <code>--value(integer)</code> validates an unbracketed argument. Bare types are <code>number</code>, <code>integer</code>, <code>ratio</code>, and <code>percentage</code>.</div>
+                <div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Literal:</strong> <code>--value("inherit", "initial", "unset")</code> allows only those exact words.</div>
+                <div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Arbitrary:</strong> <code>--value([integer])</code> accepts a bracketed value after validating its CSS data type.</div>
+            </div>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Do not default to <code>[*]</code>.</strong> A precise type documents the contract and rejects accidental values. Use the broad type only when the property genuinely accepts many unrelated CSS forms.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Order resolution and transform values</h2>
+            <p class="mb-4">Multiple arguments resolve from left to right. Use separate declarations when different value types need different transformations; unresolved declarations disappear.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">/* Same output treatment: one resolver is concise. */
+tab-size: --value(--tab-size-*, integer, [integer]);
+
+/* Different treatment: use separate declarations. */
+opacity: --value([percentage]);
+opacity: calc(--value(integer) * 1%);
+opacity: --value(--opacity-*);</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. Support a value-less default deliberately</h2>
+            <p class="mb-4"><code class="text-emerald-400">--default()</code> lets the family name itself resolve when no argument is present.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@utility tab-* {
+  tab-size: --value(integer, --default(4));
+}
+
+/* tab   → tab-size: 4
+   tab-2 → tab-size: 2 */</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Add a default only when the bare class has an obvious semantic meaning. Otherwise require an explicit value.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">8. Negative values require a separate utility</h2>
+            <p class="mb-4">Tailwind does not automatically negate custom functional utilities. Define positive and negative families explicitly so each supported input is transformed correctly.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@utility edge-* {
+  margin-inline: --spacing(--value(integer));
+  margin-inline: --value([percentage], [length]);
+}
+
+@utility -edge-* {
+  margin-inline: --spacing(--value(integer) * -1);
+  margin-inline: calc(--value([percentage], [length]) * -1);
+}</code></pre>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mt-5 mb-3">Live result 👇</p>
+            <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900 p-6">
+                <div class="h-2 rounded-full bg-slate-700"></div>
+                <div class="edge-6 mt-3 rounded-lg bg-emerald-500 p-3 text-center font-bold text-slate-950">edge-6: positive inline margins</div>
+                <div class="-edge-4 mt-3 rounded-lg bg-emerald-300 p-3 text-center font-bold text-slate-950">-edge-4: negative inline margins</div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">9. Add slash modifiers with <code>--modifier()</code></h2>
+            <p class="mb-4">A modifier is the part after <code>/</code>. It is optional, and any declaration that depends on it is omitted when no modifier exists.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@theme {
+  --type-size-card: 1rem;
+}
+
+@utility type-* {
+  font-size: --value(--type-size-*, [length]);
+  line-height: --modifier(--leading-*, [length], [*]);
+}</code></pre>
+            <div class="mt-4 rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <p class="type-card/relaxed text-white">This paragraph uses <code>type-card/relaxed</code>: the value controls font size and the modifier controls line height.</p>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">10. Fractions are value-plus-modifier pairs</h2>
+            <p class="mb-4">A slash normally separates a modifier. Including the <code>ratio</code> type tells Tailwind to combine both sides into one value instead.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@utility aspect-* {
+  aspect-ratio: --value(--aspect-ratio-*, ratio, [ratio]);
+}
+
+/* Supports aspect-square, aspect-3/4, and aspect-[7/9]. */</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">11. Design custom utilities like a public API</h2>
+            <ul class="space-y-3 text-slate-300">
+                <li><strong class="text-white">Name by behavior:</strong> use stable concepts rather than one page's visual appearance.</li>
+                <li><strong class="text-white">Accept a finite contract:</strong> prefer theme keys and typed values over unrestricted input.</li>
+                <li><strong class="text-white">Preserve composability:</strong> avoid unrelated declarations that fight ordinary utilities.</li>
+                <li><strong class="text-white">Implement both signs:</strong> if negative values make sense, define and test the negative family.</li>
+                <li><strong class="text-white">Verify generated CSS:</strong> test theme, bare, arbitrary, default, modifier, negative, and invalid candidates.</li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-emerald-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Create a <code>bleed-*</code> utility API for full-bleed content inside a padded article:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li><code>bleed-*</code> applies negative inline margins.</li>
+                    <li>It accepts bare spacing integers such as <code>bleed-6</code>.</li>
+                    <li>It accepts arbitrary percentages and lengths such as <code>bleed-[10%]</code> and <code>bleed-[2rem]</code>.</li>
+                    <li>A separate <code>unbleed-*</code> family applies matching positive margins.</li>
+                    <li>Demonstrate a responsive <code>md:bleed-8</code> candidate.</li>
+                </ol>
+                <details class="mt-6 border border-emerald-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-emerald-300 group-open:border-b group-open:border-emerald-500/30">View solution</summary>
+                    <div class="p-4 space-y-3">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@utility bleed-* {
+  margin-inline: --spacing(--value(integer) * -1);
+  margin-inline: calc(--value([percentage], [length]) * -1);
+}
+
+@utility unbleed-* {
+  margin-inline: --spacing(--value(integer));
+  margin-inline: --value([percentage], [length]);
+}</code></pre>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="px-6"&gt;
+  &lt;img class="bleed-6 md:bleed-8 max-w-none" src="cover.jpg" alt=""&gt;
+  &lt;p class="unbleed-6 md:unbleed-8"&gt;Article copy...&lt;/p&gt;
+&lt;/article&gt;</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li><code>@utility name</code> registers a static, variant-aware utility.</li>
+                <li><code>@utility name-*</code> registers a functional utility.</li>
+                <li><code>--value()</code> resolves theme, bare, literal, arbitrary, and default values.</li>
+                <li>Separate declarations can transform different input types differently.</li>
+                <li>Negative utilities need their own registration and negation logic.</li>
+                <li><code>--modifier()</code> resolves slash modifiers; the <code>ratio</code> type handles fractions.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-25.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 25</a>
+            <a href="./lesson-27.html" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Lesson 27 →</a>
+        </div>
+    </main>
+</body>
+</html>

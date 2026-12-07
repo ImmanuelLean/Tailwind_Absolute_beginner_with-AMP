@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 5 · Responsive Design</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+
+    <!-- Top nav -->
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-teal-400">Lesson 5 of 16</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+
+        <!-- Title -->
+        <p class="text-teal-400 font-semibold">Phase 1 · Foundations</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Responsive Design</h1>
+        <p class="text-lg text-slate-400 mb-10">Make layouts adapt beautifully without writing media queries.</p>
+        <!-- Section 1 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Mobile-first philosophy</h2>
+            <p class="mb-4">Unprefixed classes apply at every size. A responsive prefix applies from that breakpoint and up, so you design mobile first and enhance for larger screens.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 md:p-8 mb-4"><p class="font-bold text-white">Resize your browser.</p><p class="text-slate-400">This box uses p-4 by default, then md:p-8 at medium screens and up.</p></div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="p-4 md:p-8"&gt;Mobile padding, larger tablet padding&lt;/div&gt;</code></pre>
+        </section>        <!-- Section 2 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Breakpoints</h2>
+            <p class="mb-4">Tailwind v4 default breakpoints are sm 640px, md 768px, lg 1024px, xl 1280px, and 2xl 1536px.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="overflow-x-auto mb-4"><table class="w-full text-sm border border-slate-800"><tbody class="divide-y divide-slate-800"><tr><td class="px-4 py-2 text-teal-400">sm</td><td class="px-4 py-2">640px and up</td></tr><tr><td class="px-4 py-2 text-teal-400">md</td><td class="px-4 py-2">768px and up</td></tr><tr><td class="px-4 py-2 text-teal-400">lg</td><td class="px-4 py-2">1024px and up</td></tr><tr><td class="px-4 py-2 text-teal-400">xl</td><td class="px-4 py-2">1280px and up</td></tr><tr><td class="px-4 py-2 text-teal-400">2xl</td><td class="px-4 py-2">1536px and up</td></tr></tbody></table></div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="sm:bg-sky-500 md:bg-teal-500 lg:bg-indigo-500"&gt;Breakpoint color&lt;/div&gt;</code></pre>
+        </section>        <!-- Section 3 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Prefix syntax</h2>
+            <p class="mb-4">Place the breakpoint before the utility, like class="flex-col md:flex-row". Resize the window to see the direction change.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="flex flex-col md:flex-row gap-4 mb-4"><div class="flex-1 bg-teal-500 text-slate-950 p-4 rounded-lg font-bold">First</div><div class="flex-1 bg-sky-500 p-4 rounded-lg font-bold">Second</div><div class="flex-1 bg-indigo-500 p-4 rounded-lg font-bold">Third</div></div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="flex flex-col md:flex-row gap-4"&gt;...&lt;/div&gt;</code></pre>
+        </section>        <!-- Section 4 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Responsive grid</h2>
+            <p class="mb-4">Grid columns can change at each breakpoint for card layouts.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4"><div class="bg-slate-900 p-4 rounded-lg">Card 1</div><div class="bg-slate-900 p-4 rounded-lg">Card 2</div><div class="bg-slate-900 p-4 rounded-lg">Card 3</div><div class="bg-slate-900 p-4 rounded-lg">Card 4</div><div class="bg-slate-900 p-4 rounded-lg">Card 5</div><div class="bg-slate-900 p-4 rounded-lg">Card 6</div></div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"&gt;...&lt;/div&gt;</code></pre>
+        </section>        <!-- Section 5 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Responsive visibility</h2>
+            <p class="mb-4">Combine display utilities to show or hide content at different breakpoints.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="bg-slate-900 p-4 rounded-lg mb-4"><p class="md:hidden text-amber-300 font-bold">Visible below md only: md:hidden</p><p class="hidden md:block text-teal-300 font-bold">Visible at md and up: hidden md:block</p></div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;p class="md:hidden"&gt;Mobile only&lt;/p&gt;</code></pre>
+        </section>        <!-- Section 6 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Responsive spacing & text</h2>
+            <p class="mb-4">Spacing and typography often scale up on wider screens.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="p-4 md:p-8 bg-slate-900 rounded-lg mb-4"><h3 class="text-2xl md:text-4xl font-extrabold text-white mb-2">Responsive heading</h3><p class="text-slate-400">This container uses p-4 md:p-8 and the title uses text-2xl md:text-4xl.</p></div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;h3 class="text-2xl md:text-4xl"&gt;Responsive heading&lt;/h3&gt;</code></pre>
+        </section>
+        <!-- Exercise -->
+        <section class="mb-12"><div class="bg-teal-500/10 border border-teal-500/40 rounded-xl p-6">
+            <h2 class="text-2xl font-bold text-teal-300 mb-4">🎯 Your Exercise</h2>
+            <p class="mb-4">Build a card grid that is 1 column on mobile, 2 columns on tablet, and 3 columns on desktop using grid-cols-1 sm:grid-cols-2 lg:grid-cols-3.</p>
+            <ol class="list-decimal list-inside space-y-1 mb-4 text-slate-300"><li>Build the base HTML.</li><li>Add the listed Tailwind classes.</li><li>Test the behavior by resizing or interacting as needed.</li></ol>
+            <details class="mt-6 border border-teal-500/40 rounded-lg bg-slate-950/40 group"><summary class="cursor-pointer p-4 font-semibold text-teal-300 group-open:border-b group-open:border-teal-500/30">View solution</summary><div class="p-4"><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"&gt;
+  &lt;article class="bg-slate-900 border border-slate-800 rounded-xl p-6"&gt;Card one&lt;/article&gt;
+  &lt;article class="bg-slate-900 border border-slate-800 rounded-xl p-6"&gt;Card two&lt;/article&gt;
+  &lt;article class="bg-slate-900 border border-slate-800 rounded-xl p-6"&gt;Card three&lt;/article&gt;
+&lt;/div&gt;</code></pre></div></details>
+        </div></section>
+
+        <!-- Recap -->
+        <section class="mb-12"><h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2><ul class="list-disc list-inside space-y-1 text-slate-300"><li>Tailwind variants and layout utilities are mobile-first and composable.</li><li>Unprefixed utilities define the default state.</li><li>Prefixed or variant utilities layer changes on top.</li><li>Use live examples and escaped code blocks as your reference.</li></ul></section>
+
+        <!-- Next -->
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./lesson-04.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./lesson-06.html" class="inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: States & Variants →</a>
+        </div>
+
+    </main>
+</body>
+</html>

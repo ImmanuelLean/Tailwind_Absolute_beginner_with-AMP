@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 32 · Advanced Accessible Forms</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-20 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-4xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-rose-400">Lesson 32 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-6 py-12">
+        <p class="text-rose-400 font-semibold">Level 7 · Professional Component Systems</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Advanced Forms, Validation States & Accessible Focus</h1>
+        <p class="text-lg text-slate-400 mb-10">Build forms that prevent mistakes without punishing users: start with native controls, reveal errors at the right time, connect every message semantically, preserve focus, and treat server validation as part of the same field contract.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Design the validation lifecycle</h2>
+            <p class="mb-4">A field is not simply valid or invalid. Its presentation depends on what the user has done and what the application knows.</p>
+            <div class="grid sm:grid-cols-4 gap-3 text-center text-sm">
+                <div class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-white">Untouched</strong><p class="mt-1 text-slate-400">Neutral guidance</p></div>
+                <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4"><strong class="text-amber-300">Editing</strong><p class="mt-1 text-slate-400">Do not interrupt</p></div>
+                <div class="rounded-lg border border-red-500/30 bg-red-500/10 p-4"><strong class="text-red-300">Attempted</strong><p class="mt-1 text-slate-400">Actionable error</p></div>
+                <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4"><strong class="text-emerald-300">Accepted</strong><p class="mt-1 text-slate-400">Submit or confirm</p></div>
+            </div>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Avoid the wall of red.</strong> An empty required field matches <code>:invalid</code> immediately. Prefer <code>user-invalid:</code> for progressive browser-managed feedback, or add application error state only after blur or submission.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Start with native constraints</h2>
+            <p class="mb-4">Semantic input types and attributes provide mobile keyboards, browser validation, and a Constraint Validation API. Tailwind can style those states without template conditionals.</p>
+            <div class="mb-4 max-w-lg">
+                <label for="native-email" class="block text-sm font-semibold text-white">Work email <span class="text-rose-400" aria-hidden="true">*</span></label>
+                <input id="native-email" type="email" required autocomplete="email" placeholder="you@company.com" class="peer mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-white outline-none transition placeholder:text-slate-500 focus:border-rose-400 focus:ring-3 focus:ring-rose-400/20 user-valid:border-emerald-500 user-invalid:border-red-500 user-invalid:focus:border-red-400 user-invalid:focus:ring-red-500/20">
+                <p class="mt-2 hidden text-sm font-medium text-red-400 peer-user-invalid:block">Enter a valid email address.</p>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;input type="email" required autocomplete="email" class="peer
+  border-slate-700 focus:border-rose-400 focus:ring-rose-400/20
+  user-valid:border-emerald-500 user-invalid:border-red-500
+  user-invalid:focus:ring-red-500/20"&gt;
+&lt;p class="hidden peer-user-invalid:block"&gt;Enter a valid email.&lt;/p&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400"><code>required</code>, <code>minlength</code>, <code>maxlength</code>, <code>min</code>, <code>max</code>, <code>step</code>, and <code>pattern</code> express constraints. Client validation improves feedback; the server must still validate every request.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. An error needs four synchronized parts</h2>
+            <p class="mb-4">Visual color alone is insufficient. Keep one field contract: visible label, invalid state, connected message, and correction guidance.</p>
+            <div class="max-w-lg rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <label for="error-username" class="block text-sm font-semibold text-white">Username</label>
+                <input id="error-username" value="ab" aria-invalid="true" aria-describedby="username-hint username-error" class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-white outline-none transition focus:ring-3 aria-invalid:border-red-500 aria-invalid:focus:border-red-400 aria-invalid:focus:ring-red-500/20">
+                <p id="username-hint" class="mt-2 text-sm text-slate-400">Use 3–20 letters, numbers, or underscores.</p>
+                <p id="username-error" class="mt-1 text-sm font-semibold text-red-400">Add at least one more character.</p>
+            </div>
+            <pre class="mt-5 bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;label for="username"&gt;Username&lt;/label&gt;
+&lt;input id="username" aria-invalid="true"
+  aria-describedby="username-hint username-error"
+  class="aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/20"&gt;
+&lt;p id="username-hint"&gt;Use 3–20 characters.&lt;/p&gt;
+&lt;p id="username-error"&gt;Add at least one more character.&lt;/p&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Set <code>aria-invalid="true"</code> only after validation finds an error. Remove it—or set it to <code>false</code>—when corrected. <code>aria-describedby</code> reliably combines persistent guidance and errors; <code>aria-errormessage</code> is another focused option when your support targets allow it.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Group related choices semantically</h2>
+            <p class="mb-4">A visual heading does not name a radio or checkbox group. Use <code>fieldset</code> and <code>legend</code>; associate group guidance with the fieldset when useful.</p>
+            <fieldset aria-describedby="plan-hint" class="rounded-xl border border-slate-800 p-5">
+                <legend class="px-2 font-bold text-white">Billing plan</legend>
+                <p id="plan-hint" class="mb-4 text-sm text-slate-400">Choose one plan. You can change it later.</p>
+                <div class="grid sm:grid-cols-3 gap-3">
+                    <label class="has-checked:border-rose-500 has-checked:bg-rose-500/10 has-focus-visible:ring-2 has-focus-visible:ring-rose-400 rounded-lg border border-slate-700 p-4 transition">
+                        <input type="radio" name="plan-demo" value="starter" class="accent-rose-500" checked> <span class="ml-2 font-semibold text-white">Starter</span>
+                    </label>
+                    <label class="has-checked:border-rose-500 has-checked:bg-rose-500/10 has-focus-visible:ring-2 has-focus-visible:ring-rose-400 rounded-lg border border-slate-700 p-4 transition">
+                        <input type="radio" name="plan-demo" value="team" class="accent-rose-500"> <span class="ml-2 font-semibold text-white">Team</span>
+                    </label>
+                    <label class="has-checked:border-rose-500 has-checked:bg-rose-500/10 has-focus-visible:ring-2 has-focus-visible:ring-rose-400 rounded-lg border border-slate-700 p-4 transition">
+                        <input type="radio" name="plan-demo" value="scale" class="accent-rose-500"> <span class="ml-2 font-semibold text-white">Scale</span>
+                    </label>
+                </div>
+            </fieldset>
+            <p class="mt-3 text-sm text-slate-400"><code>has-checked:</code> styles the whole option from native state. <code>has-focus-visible:</code> keeps keyboard focus visible around the visual card without replacing the radio's semantics.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Focus is navigation, not decoration</h2>
+            <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5"><h3 class="font-bold text-emerald-300">Do</h3><ul class="mt-2 list-disc list-inside space-y-1 text-slate-300"><li>Use <code>focus-visible:</code> for keyboard indicators</li><li>Keep strong contrast and sufficient area</li><li>Use <code>focus-within:</code> on field groups</li><li>Move focus only after a meaningful event</li></ul></div>
+                <div class="rounded-xl border border-red-500/30 bg-red-500/10 p-5"><h3 class="font-bold text-red-300">Avoid</h3><ul class="mt-2 list-disc list-inside space-y-1 text-slate-300"><li><code>outline-none</code> without a replacement</li><li>Changing focus merely because a field is invalid</li><li>Positive <code>tabindex</code> values</li><li>Disabled buttons that hide what is missing</li></ul></div>
+            </div>
+            <pre class="mt-5 bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">class="outline-none transition
+  focus-visible:border-rose-400
+  focus-visible:ring-3 focus-visible:ring-rose-400/20"</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Working custom-validation form</h2>
+            <p class="mb-4">This demo uses native constraints as the source of truth, renders custom messages, focuses a linked error summary on submit, and clears each error while the user corrects it.</p>
+            <form id="profile-form" novalidate class="rounded-2xl border border-slate-800 bg-slate-900 p-6" aria-labelledby="profile-form-title">
+                <h3 id="profile-form-title" class="text-xl font-bold text-white">Create a team profile</h3>
+                <div id="profile-errors" tabindex="-1" hidden class="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-4 outline-none focus-visible:ring-2 focus-visible:ring-red-400">
+                    <h4 class="font-bold text-red-300">Check the highlighted fields</h4>
+                    <ul class="mt-2 list-disc list-inside text-sm text-red-200"></ul>
+                </div>
+                <div class="mt-5 grid sm:grid-cols-2 gap-5">
+                    <div>
+                        <label for="profile-name" class="block text-sm font-semibold text-white">Team name</label>
+                        <input id="profile-name" name="teamName" required minlength="3" aria-describedby="profile-name-hint profile-name-error" class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-white outline-none transition focus:border-rose-400 focus:ring-3 focus:ring-rose-400/20 aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/20">
+                        <p id="profile-name-hint" class="mt-2 text-sm text-slate-400">At least three characters.</p>
+                        <p id="profile-name-error" hidden class="mt-1 text-sm font-semibold text-red-400"></p>
+                    </div>
+                    <div>
+                        <label for="profile-email" class="block text-sm font-semibold text-white">Owner email</label>
+                        <input id="profile-email" name="email" type="email" required autocomplete="email" aria-describedby="profile-email-hint profile-email-error" class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-white outline-none transition focus:border-rose-400 focus:ring-3 focus:ring-rose-400/20 aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/20">
+                        <p id="profile-email-hint" class="mt-2 text-sm text-slate-400">Use the address that owns this workspace.</p>
+                        <p id="profile-email-error" hidden class="mt-1 text-sm font-semibold text-red-400"></p>
+                    </div>
+                </div>
+                <div class="mt-5">
+                    <label for="profile-seats" class="block text-sm font-semibold text-white">Seats</label>
+                    <input id="profile-seats" name="seats" type="number" required min="2" max="50" value="1" aria-describedby="profile-seats-hint profile-seats-error" class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-white outline-none transition focus:border-rose-400 focus:ring-3 focus:ring-rose-400/20 aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/20 sm:max-w-48">
+                    <p id="profile-seats-hint" class="mt-2 text-sm text-slate-400">Choose between 2 and 50 seats.</p>
+                    <p id="profile-seats-error" hidden class="mt-1 text-sm font-semibold text-red-400"></p>
+                </div>
+                <div class="mt-6 flex flex-wrap items-center gap-4">
+                    <button type="submit" class="rounded-lg bg-rose-500 px-5 py-2.5 font-bold text-white transition hover:bg-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400">Create profile</button>
+                    <p id="profile-status" role="status" class="text-sm font-semibold text-emerald-400"></p>
+                </div>
+            </form>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. Use the Constraint Validation API carefully</h2>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">field.validity.valueMissing   // required value absent
+field.validity.typeMismatch  // wrong email or URL syntax
+field.validity.tooShort      // below minlength
+field.validity.rangeUnderflow
+field.validationMessage      // browser-localized explanation
+
+field.setCustomValidity("Workspace name is already taken.")
+field.setCustomValidity("") // always clear a resolved custom error
+
+form.checkValidity()         // returns a boolean; fires invalid events
+form.reportValidity()        // also asks the browser to present errors</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Use <code>setCustomValidity()</code> for constraints HTML cannot express, such as matching confirmation fields. A non-empty custom message keeps the control invalid until explicitly cleared.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">8. Server errors belong to the same contract</h2>
+            <ol class="space-y-3 text-slate-300">
+                <li><strong class="text-rose-400">1.</strong> Validate again on the server; client rules are bypassable.</li>
+                <li><strong class="text-rose-400">2.</strong> Preserve safe submitted values so users do not repeat work.</li>
+                <li><strong class="text-rose-400">3.</strong> Map field errors back to visible messages and <code>aria-invalid</code>.</li>
+                <li><strong class="text-rose-400">4.</strong> Put cross-field or request errors in a focused summary near the form heading.</li>
+                <li><strong class="text-rose-400">5.</strong> Make summary items links to their fields on long forms.</li>
+            </ol>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Do not disable submit until every field looks valid.</strong> Users need an operable submit action to discover what remains wrong, and application state may be incomplete or stale.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">9. Async submission needs explicit state</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">State</th><th class="p-3">Contract</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Submitting</td><td class="p-3">Prevent duplicates, set <code>aria-busy</code>, preserve button name</td></tr><tr><td class="p-3">Success</td><td class="p-3">Announce concise status; move focus only if the workflow changes context</td></tr><tr><td class="p-3">Field failure</td><td class="p-3">Render connected messages and focus the summary or first invalid field</td></tr><tr><td class="p-3">Network failure</td><td class="p-3">Keep values, explain recovery, and provide retry</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">10. Test the entire form journey</h2>
+            <ul class="grid sm:grid-cols-2 gap-3 text-sm text-slate-300">
+                <li class="rounded-lg border border-slate-800 p-4">Submit empty, malformed, boundary, and valid values.</li>
+                <li class="rounded-lg border border-slate-800 p-4">Complete everything using only keyboard and zoom.</li>
+                <li class="rounded-lg border border-slate-800 p-4">Confirm labels, hints, errors, and required state are announced.</li>
+                <li class="rounded-lg border border-slate-800 p-4">Test server rejection, slow requests, retries, and preserved input.</li>
+                <li class="rounded-lg border border-slate-800 p-4">Check autofill, password managers, and mobile input keyboards.</li>
+                <li class="rounded-lg border border-slate-800 p-4">Verify color is never the only error or success signal.</li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-rose-500/10 border border-rose-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-rose-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Build an accessible account-registration form with email, password, password confirmation, and terms acceptance:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Use native types, <code>required</code>, and autocomplete tokens.</li>
+                    <li>Require at least eight password characters and matching confirmation.</li>
+                    <li>Show connected error messages only after submission or correction begins.</li>
+                    <li>Set and clear <code>aria-invalid</code> with each field's state.</li>
+                    <li>Focus the first invalid control and announce success with <code>role="status"</code>.</li>
+                </ol>
+                <details class="mt-6 border border-rose-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-rose-300 group-open:border-b group-open:border-rose-500/30">View complete solution</summary>
+                    <div class="p-4 space-y-3">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;form id="register" novalidate class="space-y-5 rounded-xl border border-slate-800 p-6"&gt;
+  &lt;div&gt;
+  &lt;label for="register-email" class="block font-semibold text-white"&gt;Email&lt;/label&gt;
+  &lt;input id="register-email" name="email" type="email" required
+    autocomplete="email" aria-describedby="register-email-error"
+    class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5
+      outline-none focus:border-rose-400 focus:ring-3 focus:ring-rose-400/20
+      aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/20"&gt;
+  &lt;p id="register-email-error" hidden class="mt-2 text-sm text-red-400"&gt;&lt;/p&gt;
+  &lt;/div&gt;
+
+  &lt;div&gt;
+  &lt;label for="password" class="block font-semibold text-white"&gt;Password&lt;/label&gt;
+  &lt;input id="password" name="password" type="password" required
+    minlength="8" autocomplete="new-password"
+    aria-describedby="password-error"
+    class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5
+      outline-none focus:border-rose-400 focus:ring-3 focus:ring-rose-400/20
+      aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/20"&gt;
+  &lt;p id="password-error" hidden class="mt-2 text-sm text-red-400"&gt;&lt;/p&gt;
+  &lt;/div&gt;
+
+  &lt;div&gt;
+  &lt;label for="confirm-password" class="block font-semibold text-white"&gt;Confirm password&lt;/label&gt;
+  &lt;input id="confirm-password" name="confirmPassword" type="password"
+    required autocomplete="new-password"
+    aria-describedby="confirm-password-error"
+    class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5
+      outline-none focus:border-rose-400 focus:ring-3 focus:ring-rose-400/20
+      aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/20"&gt;
+  &lt;p id="confirm-password-error" hidden class="mt-2 text-sm text-red-400"&gt;&lt;/p&gt;
+  &lt;/div&gt;
+
+  &lt;div&gt;
+  &lt;label class="flex items-center gap-2 text-white"&gt;
+    &lt;input id="terms" name="terms" type="checkbox" required
+      aria-describedby="terms-error" class="accent-rose-500"&gt; I accept the terms
+  &lt;/label&gt;
+  &lt;p id="terms-error" hidden class="mt-2 text-sm text-red-400"&gt;&lt;/p&gt;
+  &lt;/div&gt;
+
+  &lt;button type="submit" class="rounded-lg bg-rose-500 px-5 py-2.5 font-bold text-white
+    hover:bg-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2
+    focus-visible:outline-rose-400"&gt;Create account&lt;/button&gt;
+  &lt;p id="register-status" role="status" class="text-emerald-400"&gt;&lt;/p&gt;
+&lt;/form&gt;</code></pre>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">const form = document.querySelector('#register')
+const password = form.elements.password
+const confirmation = form.elements.confirmPassword
+const fields = [...form.elements].filter(field =&gt; field.willValidate)
+
+function validatePasswords() {
+  confirmation.setCustomValidity(
+    confirmation.value &amp;&amp; confirmation.value !== password.value
+      ? 'Passwords must match.'
+      : ''
+  )
+}
+
+function renderField(field) {
+  const error = document.querySelector(`#${field.id}-error`)
+  const invalid = !field.validity.valid
+  field.toggleAttribute('aria-invalid', invalid)
+  error.hidden = !invalid
+  error.textContent = invalid ? field.validationMessage : ''
+}
+
+form.addEventListener('submit', event =&gt; {
+  event.preventDefault()
+  validatePasswords()
+  fields.forEach(renderField)
+  const firstInvalid = fields.find(field =&gt; !field.validity.valid)
+  if (firstInvalid) return firstInvalid.focus()
+  document.querySelector('#register-status').textContent = 'Account ready.'
+})
+
+fields.forEach(field =&gt; field.addEventListener('input', () =&gt; {
+  validatePasswords()
+  if (field.hasAttribute('aria-invalid')) renderField(field)
+  if (field === password &amp;&amp; confirmation.hasAttribute('aria-invalid')) {
+    renderField(confirmation)
+  }
+}))</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Native controls and constraints are the progressive-enhancement baseline.</li>
+                <li><code>user-invalid:</code> avoids premature error styling for browser-managed validation.</li>
+                <li>Errors need visible text, semantic state, field association, and correction guidance.</li>
+                <li><code>fieldset</code>/<code>legend</code> names related choices; <code>has-*</code> styles their containers.</li>
+                <li>Custom and server validation must update the same accessible field contract.</li>
+                <li>On failed submission, preserve values and move focus intentionally to the error path.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-31.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 31</a>
+            <a href="./lesson-33.html" class="inline-flex items-center gap-2 bg-rose-500 hover:bg-rose-400 text-white font-bold px-6 py-3 rounded-xl transition">Lesson 33 →</a>
+        </div>
+    </main>
+
+    <script>
+        const profileForm = document.querySelector('#profile-form')
+        const profileFields = [...profileForm.elements].filter(field => field.willValidate)
+        const profileSummary = document.querySelector('#profile-errors')
+        const profileSummaryList = profileSummary.querySelector('ul')
+        const profileStatus = document.querySelector('#profile-status')
+
+        const profileMessages = {
+            'profile-name': field => field.validity.valueMissing ? 'Enter a team name.' : 'Use at least three characters.',
+            'profile-email': field => field.validity.valueMissing ? 'Enter the owner email.' : 'Enter a valid email address.',
+            'profile-seats': field => field.validity.valueMissing ? 'Enter the number of seats.' : 'Choose between 2 and 50 seats.',
+        }
+
+        function renderProfileField(field) {
+            const error = document.querySelector(`#${field.id}-error`)
+            const invalid = !field.validity.valid
+            field.toggleAttribute('aria-invalid', invalid)
+            error.hidden = !invalid
+            error.textContent = invalid ? profileMessages[field.id](field) : ''
+        }
+
+        function updateProfileSummary() {
+            const invalidFields = profileFields.filter(field => !field.validity.valid)
+            profileSummaryList.replaceChildren(...invalidFields.map(field => {
+                const item = document.createElement('li')
+                const link = document.createElement('a')
+                link.href = `#${field.id}`
+                link.className = 'underline decoration-red-400/60 underline-offset-2 hover:text-white'
+                link.textContent = profileMessages[field.id](field)
+                item.append(link)
+                return item
+            }))
+            profileSummary.hidden = invalidFields.length === 0
+            return invalidFields
+        }
+
+        profileForm.addEventListener('submit', event => {
+            event.preventDefault()
+            profileStatus.textContent = ''
+            profileFields.forEach(renderProfileField)
+            const invalidFields = updateProfileSummary()
+            if (invalidFields.length) {
+                profileSummary.focus()
+                return
+            }
+            profileStatus.textContent = 'Team profile is ready to create.'
+        })
+
+        profileFields.forEach(field => field.addEventListener('input', () => {
+            if (!field.hasAttribute('aria-invalid')) return
+            renderProfileField(field)
+            updateProfileSummary()
+        }))
+    </script>
+</body>
+</html>

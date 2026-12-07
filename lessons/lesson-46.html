@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 46 · Design Systems & Shared Packages</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-orange-400">Lesson 46 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-orange-400">Level 9 · Production Engineering</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Design-System Organization &amp; Shared Packages</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Turn tokens, utilities, and React components into explicit package contracts. You will assign ownership, choose a CSS delivery model, expose stable entry points, register package sources, prevent duplicate framework output, and verify the installed artifact—not only the monorepo source tree.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. A design system is a set of contracts</h2>
+            <p class="mb-4">A shared folder becomes a system only when consumers know what is public, who owns each decision, and how changes are released. Separate packages by responsibility rather than by file extension.</p>
+            <div class="grid gap-4 md:grid-cols-3">
+                <article class="rounded-xl border border-orange-500/30 bg-orange-500/10 p-5"><p class="text-xs font-bold uppercase tracking-widest text-orange-300">Tokens</p><h3 class="mt-1 font-bold text-white"><code>@acme/theme</code></h3><p class="mt-2 text-sm text-slate-300">Owns semantic color, type, spacing, radius, shadow, and motion names.</p></article>
+                <article class="rounded-xl border border-sky-500/30 bg-sky-500/10 p-5"><p class="text-xs font-bold uppercase tracking-widest text-sky-300">Components</p><h3 class="mt-1 font-bold text-white"><code>@acme/ui</code></h3><p class="mt-2 text-sm text-slate-300">Owns accessible behavior, markup, supported variants, and complete utility strings.</p></article>
+                <article class="rounded-xl border border-violet-500/30 bg-violet-500/10 p-5"><p class="text-xs font-bold uppercase tracking-widest text-violet-300">Application</p><h3 class="mt-1 font-bold text-white"><code>apps/storefront</code></h3><p class="mt-2 text-sm text-slate-300">Owns the Tailwind build, source scope, global styles, routes, and product composition.</p></article>
+            </div>
+            <div class="mt-4 rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><strong class="text-white">Keep application policy out of the UI package.</strong><span class="text-slate-400"> Authentication, routing, data fetching, page spacing, and feature flags belong to products unless every consumer truly shares that contract.</span></div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. Organize tokens from raw values to product meaning</h2>
+            <p class="mb-4">Components should depend on stable semantic names, not a palette coordinate that leaks today’s visual choice. Keep primitives available to theme authors and expose semantic values to component authors.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">/* packages/theme/src/theme.css */
+@theme {
+  /* Primitive palette: describes a value. */
+  --color-brand-500: oklch(0.68 0.17 47);
+  --color-slate-950: oklch(0.13 0.04 259);
+
+  /* Semantic contract: describes a role. */
+  --color-action: var(--color-brand-500);
+  --color-on-action: white;
+  --color-surface: var(--color-slate-950);
+  --color-border-subtle: oklch(0.37 0.04 257);
+
+  --radius-control: 0.5rem;
+  --shadow-elevated: 0 18px 45px -24px rgb(0 0 0 / 0.7);
+}</code></pre>
+            <p class="mt-4 text-sm uppercase tracking-widest text-slate-500 font-bold">Live result 👇 Components consume roles, not palette coordinates</p>
+            <div class="mt-3 flex flex-wrap items-center gap-4 rounded-xl border border-slate-800 bg-slate-900 p-6">
+                <button type="button" class="rounded-lg bg-orange-500 px-4 py-2 font-bold text-white shadow-lg shadow-orange-950/30">Primary action</button>
+                <div class="rounded-xl border border-slate-700 bg-slate-950 p-4 shadow-lg"><p class="font-bold text-white">Elevated surface</p><p class="text-sm text-slate-400">The public role can change value without changing this component API.</p></div>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">Avoid a token for every isolated pixel. Promote a value when it represents a repeated decision that the system intends to govern.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. Let the application own one Tailwind build</h2>
+            <p class="mb-4">For an internal monorepo, the simplest default is source-distributed UI: the package ships JavaScript containing literal classes, and each application generates the CSS it actually uses. This avoids shipping a second preflight or a large precompiled utility bundle.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">repo/
+├── apps/
+│   └── storefront/src/app.css       ← owns @import "tailwindcss"
+└── packages/
+    ├── theme/src/theme.css          ← owns shared @theme values
+    └── ui/src/
+        ├── button.tsx               ← owns component classes
+        └── index.ts                 ← public JavaScript API
+
+/* apps/storefront/src/app.css */
+@import "tailwindcss" source(".");
+@import "@acme/theme/theme.css";
+@source "../../../packages/ui/src";</code></pre>
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4"><strong class="text-emerald-300">One application build</strong><p class="mt-1 text-sm">One preflight, one theme composition point, and demand-driven utility output.</p></li>
+                <li class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4"><strong class="text-emerald-300">Literal package classes</strong><p class="mt-1 text-sm">The registered package source becomes part of the same detection pipeline.</p></li>
+            </ul>
+            <p class="mt-3 text-sm text-slate-400"><code>@source</code> paths resolve relative to the stylesheet. In an installed external package, register its published directory under <code>node_modules</code>, because dependencies are ignored automatically.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Choose one CSS delivery model deliberately</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full min-w-3xl text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Model</th><th class="p-3">Best fit</th><th class="p-3">Consumer responsibility</th><th class="p-3">Main tradeoff</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Source-distributed utilities</td><td class="p-3">Controlled apps and monorepos</td><td class="p-3">Import theme and scan UI source</td><td class="p-3">Consumer must run a compatible Tailwind build</td></tr><tr><td class="p-3">Precompiled component CSS</td><td class="p-3">External or framework-agnostic consumers</td><td class="p-3">Import the published stylesheet</td><td class="p-3">Less demand-driven; cascade and duplication need care</td></tr><tr><td class="p-3">Headless components</td><td class="p-3">Consumers that own all visuals</td><td class="p-3">Supply complete presentation</td><td class="p-3">Fewer visual guarantees and more consumer work</td></tr></tbody>
+                </table>
+            </div>
+            <div class="mt-4 rounded-lg border border-orange-500/30 bg-orange-500/10 p-4 text-sm text-orange-100"><strong>Do not mix models accidentally.</strong> If the app scans component classes and also imports CSS compiled from those same classes, it pays for duplicate rules and creates a harder cascade. Document exactly one setup path for each supported entry point.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Publish explicit JavaScript and CSS entry points</h2>
+            <p class="mb-4">Package exports are part of the public API. Export the component barrel, theme CSS, and optional integration stylesheet intentionally; do not rely on consumers reaching into private source paths.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">// packages/ui/package.json
+{
+  "name": "@acme/ui",
+  "version": "1.4.0",
+  "type": "module",
+  "files": ["dist"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tailwind.css": "./dist/tailwind.css"
+  },
+  "sideEffects": ["**/*.css"],
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "tailwindcss": "^4.0.0"
+  }
+}</code></pre>
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white"><code>exports</code></strong><p class="mt-1 text-sm text-slate-400">Prevents accidental dependence on private files and gives each format a stable import path.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white"><code>files</code></strong><p class="mt-1 text-sm text-slate-400">Ensures the published artifact contains runtime JS, declarations, and CSS integration files.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white"><code>sideEffects</code></strong><p class="mt-1 text-sm text-slate-400">Protects CSS imports from being incorrectly removed by package bundlers.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Peer dependencies</strong><p class="mt-1 text-sm text-slate-400">State the host versions the package integrates with instead of bundling duplicate framework runtimes.</p></li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. Keep registration close to the package contract</h2>
+            <p class="mb-4">A package can expose a tiny CSS integration entry that tells Tailwind where its published class-bearing files live. The app imports it after Tailwind and the shared theme.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">/* packages/ui/dist/tailwind.css */
+@source "./";
+
+/* apps/storefront/src/app.css */
+@import "tailwindcss" source(".");
+@import "@acme/theme/theme.css";
+@import "@acme/ui/tailwind.css";
+
+/* Component usage */
+import { Button } from "@acme/ui"</code></pre>
+            <p class="mt-3 text-sm text-slate-400">This hides package-manager layout from the app, but it only works if the published files still contain complete class strings. Confirm the built JavaScript has not transformed, erased, or dynamically assembled them.</p>
+            <div class="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm"><strong class="text-red-300">CSS files are not scanned as template sources.</strong><span class="text-slate-300"> The integration entry registers the package’s JavaScript or templates; it is not a place to paste fake class lists as a substitute for correct component source.</span></div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">7. Use <code>@reference</code> for isolated style contexts</h2>
+            <p class="mb-4">CSS modules and Vue or Svelte component style blocks compile separately from the main stylesheet. Reference the application stylesheet when they need its theme variables, custom utilities, or variants for <code>@apply</code>—without emitting the main stylesheet again.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">/* apps/storefront/src/product-card.module.css */
+@reference "./app.css";
+
+.title {
+  @apply text-lg font-bold text-orange-300;
+}
+
+/* @reference makes configuration available to this build context.
+   It does not duplicate app.css in the output. */</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Prefer ordinary utility classes in component markup when possible. Reach for scoped CSS when a selector, third-party DOM structure, or complex authored rule is genuinely clearer.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">8. Version the contracts consumers actually use</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800"><table class="w-full text-left text-sm"><thead class="bg-slate-900 text-white"><tr><th class="p-3">Change</th><th class="p-3">Typical release</th><th class="p-3">Why</th></tr></thead><tbody class="divide-y divide-slate-800"><tr><td class="p-3">Fix internal classes without changing behavior</td><td class="p-3">Patch</td><td class="p-3">Public contract remains compatible</td></tr><tr><td class="p-3">Add an optional component variant or token</td><td class="p-3">Minor</td><td class="p-3">New capability; old consumers continue to work</td></tr><tr><td class="p-3">Remove or rename a token, prop, export, or CSS entry</td><td class="p-3">Major</td><td class="p-3">Consumer source or output can break</td></tr><tr><td class="p-3">Change a semantic token’s visual value</td><td class="p-3">Review by impact</td><td class="p-3">Technically compatible can still be a significant visual change</td></tr></tbody></table></div>
+            <p class="mt-3 text-sm text-slate-400">Publish migration notes for renamed semantic roles. A deprecation period is safer than forcing every application to update tokens, components, and screenshots in one release.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">9. Test the package as a consumer sees it</h2>
+            <ol class="grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">1. Contract tests</strong><p class="mt-1 text-sm text-slate-400">Verify component semantics, keyboard behavior, variants, exports, and typed APIs.</p></li>
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">2. Visual tests</strong><p class="mt-1 text-sm text-slate-400">Render states across themes, viewports, forced colors, and reduced motion.</p></li>
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">3. Pack smoke test</strong><p class="mt-1 text-sm text-slate-400">Create the package tarball, install it in a fixture app, and build production CSS.</p></li>
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">4. Output assertions</strong><p class="mt-1 text-sm text-slate-400">Confirm a package-only utility exists, CSS entry points resolve, and framework output is not duplicated.</p></li>
+            </ol>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">npm pack --workspace @acme/ui
+npm install ./acme-ui-1.4.0.tgz --prefix ./fixtures/consumer
+npm run build --prefix ./fixtures/consumer</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Workspace imports can hide missing <code>files</code>, broken export maps, undeclared peers, and source paths that fail after publication. The tarball is the product.</p>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-orange-500/40 bg-orange-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-orange-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Design a source-distributed workspace package:</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>Create a shared theme entry with semantic action and surface tokens.</li>
+                    <li>Expose typed components and a Tailwind source-registration stylesheet through package exports.</li>
+                    <li>Keep the application responsible for importing Tailwind exactly once.</li>
+                    <li>Use complete literal utility strings in the shared button.</li>
+                    <li>Describe the packed-consumer build check that proves package-only classes are generated.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-orange-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-orange-300 group-open:border-b group-open:border-orange-500/30">View solution</summary>
+                    <div class="space-y-4 p-4">
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">/* packages/theme/src/theme.css */
+@theme {
+  --color-action: oklch(0.7 0.18 48);
+  --color-on-action: white;
+  --color-surface-raised: oklch(0.21 0.04 265);
+  --radius-control: 0.5rem;
+}
+
+/* packages/ui/dist/tailwind.css */
+@source "./";</code></pre>
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">// packages/ui/src/button.tsx
+import type { ButtonHTMLAttributes } from "react"
+
+type ButtonProps = ButtonHTMLAttributes&lt;HTMLButtonElement&gt; &amp; {
+  intent?: "primary" | "quiet"
+}
+
+const intentClasses = {
+  primary: "bg-action text-on-action hover:opacity-90",
+  quiet: "bg-surface-raised text-white hover:bg-slate-700",
+} as const
+
+export function Button({ intent = "primary", type = "button", ...props }: ButtonProps) {
+  return (
+    &lt;button
+      {...props}
+      type={type}
+      className={`rounded-control px-4 py-2 font-bold ${intentClasses[intent]}`}
+    /&gt;
+  )
+}</code></pre>
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">// packages/ui/package.json (relevant fields)
+{
+  "files": ["dist"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./tailwind.css": "./dist/tailwind.css"
+  },
+  "sideEffects": ["**/*.css"]
+}
+
+/* apps/storefront/src/app.css */
+@import "tailwindcss" source(".");
+@import "@acme/theme/theme.css";
+@import "@acme/ui/tailwind.css";</code></pre>
+                        <p class="text-sm text-slate-400">Pack and install both workspace packages into a minimal fixture, render the quiet button, run the production Tailwind build, and assert the output contains the escaped <code>.bg-surface-raised</code> selector. This proves exports, published files, source registration, theme import, and class detection work together outside the workspace.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>Theme, UI, and application packages need distinct ownership boundaries.</li>
+                <li>Components consume stable semantic tokens instead of hard-coded palette coordinates.</li>
+                <li>Source-distributed packages let each application generate one demand-driven Tailwind bundle.</li>
+                <li>Choose source, precompiled CSS, or headless delivery deliberately and document one setup path.</li>
+                <li>Export JavaScript, types, theme CSS, and source registration through stable package entry points.</li>
+                <li><code>@reference</code> shares build context with isolated styles without duplicating output.</li>
+                <li>Version token and component contracts, then test the packed artifact in a real consumer build.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-45.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 45</a>
+            <a href="./lesson-47.html" class="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-bold text-white transition hover:bg-orange-400">Lesson 47 →</a>
+        </div>
+    </main>
+</body>
+</html>

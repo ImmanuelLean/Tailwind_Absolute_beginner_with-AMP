@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 1 — Your first tween with gsap.to()</title>
+  <link rel="stylesheet" href="../dist/output.css">
+  <style>body{background:#022c22;color:#ecfdf5;font:16px/1.65 system-ui}main,nav{max-width:900px;margin:auto;padding:1.25rem}section{background:#064e3b;margin:1rem 0;padding:1.4rem;border:1px solid #10b981;border-radius:1rem}h1,h2{color:#6ee7b7}code,pre{background:#052e2b;border-radius:.4rem}code{padding:.12rem .3rem}pre{padding:1rem;overflow:auto}.track{overflow:hidden;background:#021f1a;padding:1rem;border-radius:2rem}.comet{width:3rem;height:3rem;border-radius:50%;background:#fbbf24;box-shadow:0 0 20px #fbbf24}.controls{display:flex;gap:1rem;flex-wrap:wrap;align-items:end}label{display:grid}button,a{color:#fff;background:#047857;padding:.55rem .85rem;border-radius:.5rem}table{width:100%;border-collapse:collapse}th,td{padding:.5rem;border-bottom:1px solid #059669;text-align:left}</style>
+</head>
+<body><nav aria-label="Course navigation"><a href="index.html">Course / Previous</a> <span aria-current="page">Lesson 1</span> <a href="lesson-02.html">Next →</a></nav>
+<main>
+  <header><p>GSAP foundations</p><h1>1. Tell a value where to go with <code>gsap.to()</code></h1><p>No animation experience is assumed. We will move one “comet,” slowly enough to understand every piece.</p></header>
+  <section><h2>Objectives</h2><ul><li>Describe frames and interpolation.</li><li>identify a target, vars object, property, and configuration key.</li><li>store, stop, and replay a tween reference.</li></ul></section>
+  <section><h2>First principles: many still pictures</h2><p>A browser redraws the screen in <strong>frames</strong>, often near 60 per second, but never guaranteed. Animation is not an object teleporting: GSAP supplies a new value before each frame. <strong>Interpolation</strong> means calculating values between a start and end—for example 0, 2, 4…100. A <strong>tween</strong> is the controller that performs that interpolation over time.</p><p><code>gsap.to(target, vars)</code> reads the target’s current state and moves <em>to</em> values in <code>vars</code>. The target can be an element or selector. The vars object is the JavaScript object between braces.</p>
+  <table><thead><tr><th>Piece</th><th>Meaning</th></tr></thead><tbody><tr><td><code>comet</code></td><td>Target: what changes.</td></tr><tr><td><code>x: 240</code></td><td>Property and destination. GSAP treats numeric x as pixels.</td></tr><tr><td><code>duration: 1</code></td><td>Special config in seconds; it is not CSS.</td></tr><tr><td><code>ease</code></td><td>Special config controlling rate of change.</td></tr></tbody></table><p>CSS-like values may carry units: <code>width: "50%"</code>, <code>rotation: "1rad"</code>. Do not mix incompatible units without understanding their reference box.</p></section>
+  <section><h2>Live comet launch</h2><div class="track"><div id="comet" class="comet" aria-label="Animated comet"></div></div><div class="controls"><label>Distance <output id="distance-out" for="distance"></output><input id="distance" type="range" min="20" max="700" value="300"></label><label>Duration <output id="duration-out" for="duration"></output><input id="duration" type="range" min="0.2" max="4" step="0.1" value="1.5"></label><button id="replay" type="button">Return and launch</button></div><p><strong>Experiment:</strong> keep distance fixed and compare 0.3s with 3s. Then double distance at the same duration. Duration is time, so more distance in the same time means greater speed.</p></section>
+  <section><h2>The code running above</h2><pre><code>let tween;
+function run() {
+  tween?.kill();                 // stop an old controller
+  gsap.set(comet, { x: 0 });     // deterministic starting point
+  tween = gsap.to(comet, {
+    x: Number(distance.value),   // animated property
+    duration: Number(duration.value), // special config
+    ease: "power1.inOut"
+  });
+}</code></pre><p>The returned tween reference is stored in <code>tween</code>. That reference exposes controls such as <code>kill()</code>, <code>pause()</code>, and <code>restart()</code>.</p></section>
+  <section><h2>Guided exercise: progress meter</h2><p>Given <code>const fill = document.querySelector(".fill")</code>, animate its width to 75% over 1.2 seconds with no easing. First identify target, property, and configs.</p><details><summary>Solution and reasoning</summary><pre><code>const fillTween = gsap.to(fill, {
+  width: "75%",      // property; % needs an explicit unit
+  duration: 1.2,     // configuration, measured in seconds
+  ease: "none"       // constant interpolation rate
+});</code></pre><p><code>fill</code> is the target. Width belongs to CSS; duration and ease instruct the tween. Keeping the reference allows later <code>fillTween.restart()</code>.</p></details></section>
+  <section><h2>Common mistakes</h2><ul><li>Writing <code>duration: "1000ms"</code>; GSAP duration is seconds.</li><li>Calling <code>gsap.to()</code> repeatedly without killing/overwriting old tweens.</li><li>Forgetting quotes around selectors or unit-bearing strings.</li></ul><h2>Pro practice</h2><p>Prefer transform <code>x</code> for movement, name tween references by purpose, and establish reset state before replay. Respect reduced motion; this demo uses zero duration when requested.</p><h2>Recap</h2><p>A tween interpolates target properties frame by frame. The vars object mixes destinations with special configuration, and the returned reference controls its lifetime.</p></section>
+</main><script type="module" src="../src/gsap-lessons/lesson-01.js"></script></body></html>

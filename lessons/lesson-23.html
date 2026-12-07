@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 23 · @theme Namespaces</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Lesson 23 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-emerald-400 font-semibold">Level 6 · Tailwind v4 Architecture</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Complete <code>@theme</code> Namespaces & Design Tokens</h1>
+        <p class="text-lg text-slate-400 mb-10">Understand how CSS variables become Tailwind APIs, then design tokens that create a coherent vocabulary instead of a pile of one-off values.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Theme variables are build instructions</h2>
+            <p class="mb-4">A variable inside <code class="text-emerald-400">@theme</code> is more than a normal CSS custom property. Its namespace tells Tailwind which utilities or variants to generate.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@import "tailwindcss";
+
+@theme {
+  --color-architecture: #6ee7b7;
+  --radius-panel: 0.875rem;
+}
+
+/* Tailwind now understands classes such as: */
+bg-architecture  text-architecture  border-architecture  rounded-panel</code></pre>
+            <div class="mt-4 grid sm:grid-cols-2 gap-3">
+                <div class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4"><code class="text-emerald-300">@theme</code><p class="mt-1 text-sm text-slate-400">Public design token that should participate in Tailwind's utility API.</p></div>
+                <div class="rounded-lg border border-slate-800 bg-slate-900 p-4"><code class="text-slate-300">:root</code><p class="mt-1 text-sm text-slate-400">Ordinary CSS variable that should not generate Tailwind utilities.</p></div>
+            </div>
+            <p class="mt-3 text-sm text-slate-400"><code>@theme</code> must be top-level; do not nest it inside a selector or media query.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. The complete namespace map</h2>
+            <p class="mb-4">These are the official Tailwind theme namespaces. The token name after each prefix becomes the class or variant suffix.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full min-w-[42rem] text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Namespace</th><th class="p-3">Generated API</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr><td class="p-3"><code>--color-*</code></td><td class="p-3">Color utilities: <code>bg-*</code>, <code>text-*</code>, <code>border-*</code>, and many more</td></tr>
+                        <tr><td class="p-3"><code>--font-*</code></td><td class="p-3">Font families such as <code>font-display</code></td></tr>
+                        <tr><td class="p-3"><code>--text-*</code></td><td class="p-3">Font sizes such as <code>text-caption</code></td></tr>
+                        <tr><td class="p-3"><code>--font-weight-*</code></td><td class="p-3">Weights such as <code>font-book</code></td></tr>
+                        <tr><td class="p-3"><code>--tracking-*</code></td><td class="p-3">Letter spacing such as <code>tracking-ui</code></td></tr>
+                        <tr><td class="p-3"><code>--leading-*</code></td><td class="p-3">Line height such as <code>leading-copy</code></td></tr>
+                        <tr><td class="p-3"><code>--tab-size-*</code></td><td class="p-3">Tab width such as <code>tab-code</code></td></tr>
+                        <tr><td class="p-3"><code>--breakpoint-*</code></td><td class="p-3">Viewport variants such as <code>3xl:*</code></td></tr>
+                        <tr><td class="p-3"><code>--container-*</code></td><td class="p-3">Container variants such as <code>@sm:*</code> and sizes such as <code>max-w-content</code></td></tr>
+                        <tr><td class="p-3"><code>--spacing-*</code></td><td class="p-3">Spacing and sizing such as <code>p-gutter</code>, <code>w-gutter</code>, and <code>gap-gutter</code></td></tr>
+                        <tr><td class="p-3"><code>--radius-*</code></td><td class="p-3">Border radii such as <code>rounded-panel</code></td></tr>
+                        <tr><td class="p-3"><code>--shadow-*</code></td><td class="p-3">Box shadows such as <code>shadow-panel</code></td></tr>
+                        <tr><td class="p-3"><code>--inset-shadow-*</code></td><td class="p-3">Inset shadows such as <code>inset-shadow-control</code></td></tr>
+                        <tr><td class="p-3"><code>--drop-shadow-*</code></td><td class="p-3">Filter shadows such as <code>drop-shadow-glow</code></td></tr>
+                        <tr><td class="p-3"><code>--blur-*</code></td><td class="p-3">Blur filters such as <code>blur-frosted</code></td></tr>
+                        <tr><td class="p-3"><code>--perspective-*</code></td><td class="p-3">Perspective such as <code>perspective-stage</code></td></tr>
+                        <tr><td class="p-3"><code>--zoom-*</code></td><td class="p-3">Zoom utilities such as <code>zoom-readable</code></td></tr>
+                        <tr><td class="p-3"><code>--aspect-*</code></td><td class="p-3">Aspect ratios such as <code>aspect-photo</code></td></tr>
+                        <tr><td class="p-3"><code>--ease-*</code></td><td class="p-3">Timing functions such as <code>ease-productive</code></td></tr>
+                        <tr><td class="p-3"><code>--animate-*</code></td><td class="p-3">Animations such as <code>animate-nudge</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. One token can power many utilities</h2>
+            <p class="mb-4">Namespaces describe design concepts, not individual CSS properties. A color token joins every color-aware utility that can use it.</p>
+            <div class="rounded-panel border-2 border-architecture bg-architecture/10 p-gutter shadow-panel mb-4">
+                <p class="text-caption font-bold tracking-ui text-architecture">ARCHITECTURE TOKEN</p>
+                <h3 class="text-xl font-bold text-white">One color, one shared meaning</h3>
+                <p class="mt-2 text-sm text-slate-400">The border, label, and background tint all resolve from <code>--color-architecture</code>.</p>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@theme {
+  --color-architecture: #6ee7b7;
+}
+
+&lt;div class="border-architecture bg-architecture/10 text-architecture"&gt;
+  ...
+&lt;/div&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">This broad mapping keeps color intent consistent across backgrounds, borders, text, rings, fills, strokes, shadows, and other color APIs.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Spacing has a base scale and named tokens</h2>
+            <p class="mb-4">The special <code class="text-emerald-400">--spacing</code> variable drives numeric utilities such as <code>p-4</code> through multiplication. Named <code>--spacing-*</code> tokens add semantic values such as <code>p-gutter</code>.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@theme {
+  --spacing: 0.25rem;          /* p-4 = calc(0.25rem × 4) */
+  --spacing-gutter: 1.125rem;  /* p-gutter, gap-gutter, w-gutter... */
+}</code></pre>
+            <div class="mt-4 flex items-center gap-gutter rounded-panel border border-slate-800 bg-slate-900 p-gutter"><span class="h-gutter w-gutter rounded bg-architecture"></span><span>Shared named spacing across padding, gap, width, and height.</span></div>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Use semantic spacing selectively.</strong> Keep the numeric scale for ordinary rhythm. Name values such as <code>gutter</code> only when they represent a repeated design decision.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Typography tokens can carry companion values</h2>
+            <p class="mb-4">A text-size token can bundle its default line height, letter spacing, and font weight using companion variables. A font-family token can also define feature and variation settings.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@theme {
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.25rem;
+  --text-caption--letter-spacing: 0.04em;
+  --text-caption--font-weight: 600;
+
+  --font-display: "Inter", sans-serif;
+  --font-display--font-feature-settings: "cv02", "cv03";
+}</code></pre>
+            <p class="text-caption text-slate-300">This sentence uses <code>text-caption</code>, including the token's companion line height, tracking, and weight.</p>
+            <p class="mt-3 text-sm text-slate-400">Bundle values only when they are truly part of the same typography role; otherwise keep independent <code>leading-*</code> and <code>tracking-*</code> choices.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Some namespaces create variants</h2>
+            <p class="mb-4"><code class="text-emerald-400">--breakpoint-*</code> creates viewport variants. <code class="text-emerald-400">--container-*</code> does double duty: it creates container-query variants and named size utilities.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@theme {
+  --breakpoint-3xl: 120rem;
+  --container-content: 52rem;
+}
+
+&lt;main class="max-w-content 3xl:max-w-none"&gt;...&lt;/main&gt;
+
+&lt;div class="@container"&gt;
+  &lt;article class="@content:grid-cols-2"&gt;...&lt;/article&gt;
+&lt;/div&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Keep breakpoint values in one unit family—Tailwind's defaults use <code>rem</code>—so generated variants sort predictably.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. Motion tokens connect easing and animation</h2>
+            <p class="mb-4">An easing token generates an <code>ease-*</code> utility. An animation token generates <code>animate-*</code>; place its required keyframes inside the same <code>@theme</code> block.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@theme {
+  --ease-productive: cubic-bezier(0.2, 0, 0, 1);
+  --animate-nudge: nudge 600ms var(--ease-productive) infinite alternate;
+
+  @keyframes nudge {
+    to { transform: translateX(0.5rem); }
+  }
+}</code></pre>
+            <button class="rounded-panel bg-architecture px-5 py-2.5 font-bold text-slate-950 transition-transform ease-productive hover:animate-nudge motion-reduce:hover:animate-none">Hover for tokenized motion →</button>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">8. Name decisions, not components</h2>
+            <div class="grid sm:grid-cols-2 gap-3">
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4"><strong class="text-rose-300">Avoid</strong><pre class="mt-2 overflow-x-auto text-xs"><code>--color-login-button
+--spacing-dashboard-card
+--shadow-settings-modal</code></pre><p class="mt-2 text-sm text-slate-400">These encode one component and do not form a reusable scale.</p></div>
+                <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4"><strong class="text-emerald-300">Prefer</strong><pre class="mt-2 overflow-x-auto text-xs"><code>--color-action
+--spacing-gutter
+--shadow-overlay</code></pre><p class="mt-2 text-sm text-slate-400">These describe reusable design roles with clear intent.</p></div>
+            </div>
+            <p class="mt-4 text-sm text-slate-400">A good theme is intentionally constrained. Add a token when multiple interfaces should share a decision—not merely to avoid typing an arbitrary value once.</p>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-emerald-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Create a tokenized article card with:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>A semantic accent color used by text, border, and background utilities.</li>
+                    <li>A named card radius and shadow.</li>
+                    <li>A named content gutter.</li>
+                    <li>A <code>4 / 3</code> media aspect-ratio token.</li>
+                    <li>A custom easing token used by its hover transition.</li>
+                </ol>
+                <details class="mt-6 border border-emerald-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-emerald-300 group-open:border-b group-open:border-emerald-500/30">View solution</summary>
+                    <div class="p-4 space-y-3">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@theme {
+  --color-editorial: #a7f3d0;
+  --radius-card: 1rem;
+  --shadow-card: 0 18px 45px -24px rgb(0 0 0 / 0.65);
+  --spacing-card: 1.25rem;
+  --aspect-article: 4 / 3;
+  --ease-card: cubic-bezier(0.2, 0, 0, 1);
+}</code></pre>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="overflow-hidden rounded-card border border-editorial/30
+  bg-editorial/5 shadow-card transition-transform duration-300 ease-card
+  hover:-translate-y-1"&gt;
+  &lt;div class="aspect-article bg-editorial/20"&gt;&lt;/div&gt;
+  &lt;div class="p-card"&gt;
+    &lt;p class="text-sm font-bold text-editorial"&gt;DESIGN SYSTEMS&lt;/p&gt;
+    &lt;h2 class="mt-1 text-xl font-bold text-white"&gt;Tokens create vocabulary&lt;/h2&gt;
+    &lt;p class="mt-2 text-slate-400"&gt;One decision, reused consistently.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/article&gt;</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li><code>@theme</code> variables are build-time Tailwind configuration and runtime CSS variables.</li>
+                <li>The namespace determines which utility or variant APIs a token joins.</li>
+                <li>Colors and spacing can power many utility families from one token.</li>
+                <li>Typography supports companion variables for role-level defaults.</li>
+                <li>Breakpoints and containers generate variants as well as values.</li>
+                <li>Strong token names capture reusable design decisions, not individual components.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-22.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 22</a>
+            <a href="./lesson-24.html" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: Theme Distribution →</a>
+        </div>
+    </main>
+</body>
+</html>

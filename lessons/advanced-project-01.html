@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Advanced Project 1 · Accessible Application Shell</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-lime-400">Advanced Project 1 of 4</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-lime-400">Advanced Projects · Integration Challenge</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Accessible Application Shell</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Build the dependable frame around a product: skip navigation, responsive route navigation, a mobile modal drawer, persistent theme control, useful landmarks, visible focus, resilient content sizing, and state that remains understandable to keyboard and assistive-technology users.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">🔎 What you’ll build</h2>
+            <div id="ap1-shell" class="dark relative isolate overflow-hidden rounded-2xl border border-slate-700 bg-slate-100 text-slate-950 shadow-2xl dark:bg-slate-950 dark:text-slate-100">
+                <a href="#ap1-demo-main" class="absolute start-4 top-3 z-30 -translate-y-20 rounded-lg bg-lime-300 px-4 py-2 font-bold text-slate-950 transition focus:translate-y-0 motion-reduce:transition-none">Skip to dashboard content</a>
+
+                <div class="grid min-h-[650px] lg:grid-cols-[14rem_minmax(0,1fr)]">
+                    <aside class="hidden border-e border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 lg:flex lg:flex-col" aria-label="Desktop navigation preview">
+                        <a href="#ap1-demo-main" class="flex items-center gap-3 rounded-lg px-2 py-2 font-extrabold text-slate-950 dark:text-white"><span class="grid size-9 place-items-center rounded-lg bg-lime-400 text-slate-950">N</span> Northstar</a>
+                        <nav class="mt-7" aria-label="Primary preview navigation">
+                            <ul class="space-y-1 text-sm">
+                                <li><a href="#ap1-demo-main" aria-current="page" class="flex min-h-11 items-center gap-3 rounded-lg bg-lime-300 px-3 font-semibold text-slate-950">▦ <span>Overview</span></a></li>
+                                <li><a href="#ap1-activity" class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-500 dark:text-slate-300 dark:hover:bg-slate-800">◎ <span>Activity</span></a></li>
+                                <li><a href="#ap1-team" class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-500 dark:text-slate-300 dark:hover:bg-slate-800">♙ <span>Team</span></a></li>
+                                <li><a href="#ap1-settings" class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-500 dark:text-slate-300 dark:hover:bg-slate-800">⚙ <span>Settings</span></a></li>
+                            </ul>
+                        </nav>
+                        <div class="mt-auto rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700"><p class="font-semibold">Workspace plan</p><p class="mt-1 text-slate-500 dark:text-slate-400">12 of 20 seats used</p><div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"><div class="h-full w-3/5 rounded-full bg-lime-500"></div></div></div>
+                    </aside>
+
+                    <div class="min-w-0">
+                        <header class="sticky top-0 z-10 flex min-h-16 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 sm:px-6">
+                            <button id="ap1-menu-button" type="button" class="grid size-11 place-items-center rounded-lg border border-slate-300 text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-500 dark:border-slate-700 lg:hidden" aria-haspopup="dialog" aria-controls="ap1-mobile-menu" aria-expanded="false"><span aria-hidden="true">☰</span><span class="sr-only">Open navigation</span></button>
+                            <form role="search" class="min-w-0 flex-1 sm:max-w-sm">
+                                <label for="ap1-search" class="sr-only">Search workspace</label>
+                                <input id="ap1-search" type="search" placeholder="Search workspace" class="min-h-11 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-500 dark:border-slate-700 dark:bg-slate-950 dark:placeholder:text-slate-400">
+                            </form>
+                            <button id="ap1-theme-button" type="button" class="grid size-11 place-items-center rounded-lg border border-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-500 dark:border-slate-700" aria-pressed="true"><span aria-hidden="true">◐</span><span class="sr-only">Use dark theme</span></button>
+                            <button type="button" class="grid size-11 place-items-center rounded-full bg-violet-500 font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-500" aria-label="Open account menu for Emmanuel">EL</button>
+                        </header>
+
+                        <div id="ap1-demo-main" tabindex="-1" class="scroll-mt-20 p-4 focus:outline-none sm:p-6 lg:p-8">
+                            <div class="flex flex-wrap items-start justify-between gap-4">
+                                <div><p class="text-sm font-semibold text-lime-700 dark:text-lime-300">Monday, 18 July</p><h2 class="mt-1 text-3xl font-extrabold tracking-tight">Good morning, Emmanuel</h2><p class="mt-2 text-slate-600 dark:text-slate-400">Here’s what needs your attention today.</p></div>
+                                <button type="button" class="min-h-11 rounded-lg bg-slate-950 px-4 font-semibold text-white transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-500 motion-reduce:transition-none dark:bg-lime-400 dark:text-slate-950 dark:hover:bg-lime-300">Create project</button>
+                            </div>
+
+                            <section class="mt-8" aria-labelledby="ap1-summary-title">
+                                <h3 id="ap1-summary-title" class="text-lg font-bold">Workspace summary</h3>
+                                <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                                    <article class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><p class="text-sm text-slate-600 dark:text-slate-400">Open projects</p><p class="mt-2 text-3xl font-extrabold">18</p><p class="mt-2 text-sm font-medium text-emerald-700 dark:text-emerald-300"><span aria-hidden="true">↑</span> 3 since last week</p></article>
+                                    <article class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><p class="text-sm text-slate-600 dark:text-slate-400">Tasks due today</p><p class="mt-2 text-3xl font-extrabold">7</p><p class="mt-2 text-sm text-slate-600 dark:text-slate-400">2 marked high priority</p></article>
+                                    <article class="rounded-xl border border-slate-200 bg-white p-5 sm:col-span-2 dark:border-slate-800 dark:bg-slate-900 xl:col-span-1"><p class="text-sm text-slate-600 dark:text-slate-400">Team capacity</p><p class="mt-2 text-3xl font-extrabold">74%</p><div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" role="img" aria-label="Team capacity is 74 percent"><div class="h-full w-3/4 rounded-full bg-violet-500"></div></div></article>
+                                </div>
+                            </section>
+
+                            <section id="ap1-activity" class="mt-8 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" aria-labelledby="ap1-activity-title">
+                                <div class="flex items-center justify-between gap-4 border-b border-slate-200 p-5 dark:border-slate-800"><h3 id="ap1-activity-title" class="font-bold">Recent activity</h3><a href="#ap1-activity" class="rounded font-semibold text-violet-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-500 dark:text-violet-300">View all</a></div>
+                                <ul class="divide-y divide-slate-200 dark:divide-slate-800"><li class="flex gap-3 p-5"><span class="grid size-10 flex-none place-items-center rounded-full bg-emerald-100 font-bold text-emerald-800">AL</span><p class="min-w-0 text-sm"><strong>Ada Lovelace</strong> completed <a href="#ap1-activity" class="font-semibold text-violet-700 underline dark:text-violet-300">Keyboard audit</a><br><span class="text-slate-500 dark:text-slate-400">12 minutes ago</span></p></li><li class="flex gap-3 p-5"><span class="grid size-10 flex-none place-items-center rounded-full bg-sky-100 font-bold text-sky-800">GH</span><p class="min-w-0 text-sm"><strong>Grace Hopper</strong> commented on the release plan<br><span class="text-slate-500 dark:text-slate-400">48 minutes ago</span></p></li></ul>
+                            </section>
+                            <span id="ap1-team" class="sr-only">Team destination</span><span id="ap1-settings" class="sr-only">Settings destination</span>
+                        </div>
+                    </div>
+                </div>
+
+                <dialog id="ap1-mobile-menu" class="m-0 h-full max-h-none w-[min(20rem,calc(100%-3rem))] max-w-none bg-white p-0 text-slate-950 shadow-2xl backdrop:bg-slate-950/75 dark:bg-slate-900 dark:text-white lg:hidden" aria-labelledby="ap1-mobile-menu-title">
+                    <div class="flex min-h-full flex-col p-4">
+                        <div class="flex items-center justify-between gap-3"><h2 id="ap1-mobile-menu-title" class="flex items-center gap-3 font-extrabold"><span class="grid size-9 place-items-center rounded-lg bg-lime-400 text-slate-950">N</span> Northstar</h2><button id="ap1-menu-close" type="button" class="grid size-11 place-items-center rounded-lg border border-slate-300 text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-500 dark:border-slate-700"><span aria-hidden="true">×</span><span class="sr-only">Close navigation</span></button></div>
+                        <nav class="mt-7" aria-label="Mobile primary navigation"><ul class="space-y-1"><li><a href="#ap1-demo-main" aria-current="page" class="flex min-h-11 items-center rounded-lg bg-lime-300 px-3 font-semibold text-slate-950">Overview</a></li><li><a href="#ap1-activity" class="flex min-h-11 items-center rounded-lg px-3 hover:bg-slate-100 dark:hover:bg-slate-800">Activity</a></li><li><a href="#ap1-team" class="flex min-h-11 items-center rounded-lg px-3 hover:bg-slate-100 dark:hover:bg-slate-800">Team</a></li><li><a href="#ap1-settings" class="flex min-h-11 items-center rounded-lg px-3 hover:bg-slate-100 dark:hover:bg-slate-800">Settings</a></li></ul></nav>
+                    </div>
+                </dialog>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">Project brief</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+                <article class="rounded-xl border border-lime-500/30 bg-lime-500/10 p-5"><h3 class="font-bold text-lime-300">Required shell behavior</h3><ul class="mt-3 list-inside list-disc space-y-1 text-sm text-slate-300"><li>One primary heading and useful page/region hierarchy</li><li>Skip link that moves focus to main content</li><li>Desktop sidebar and modal mobile navigation</li><li>Visible current route with <code>aria-current="page"</code></li><li>Labeled search, theme, account, open, and close controls</li><li>Responsive content with no page-level overflow at 320px</li></ul></article>
+                <article class="rounded-xl border border-violet-500/30 bg-violet-500/10 p-5"><h3 class="font-bold text-violet-300">Interaction contract</h3><ul class="mt-3 list-inside list-disc space-y-1 text-sm text-slate-300"><li>Opening the drawer moves focus into it</li><li><kbd>Escape</kbd> closes it and focus returns to the trigger</li><li>Selecting a mobile route closes the drawer</li><li>Theme choice updates <code>aria-pressed</code> and persists</li><li>All controls have visible keyboard focus and generous targets</li><li>Motion is nonessential and honors reduced-motion preferences</li></ul></article>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">Architecture decisions</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800"><table class="w-full min-w-3xl text-left text-sm"><thead class="bg-slate-900 text-white"><tr><th class="p-3">Decision</th><th class="p-3">Reason</th><th class="p-3">Failure avoided</th></tr></thead><tbody class="divide-y divide-slate-800"><tr><td class="p-3">Native <code>&lt;dialog&gt;</code> for mobile</td><td class="p-3">Top layer, modal semantics, focus containment, and Escape behavior</td><td class="p-3">A visual drawer that leaks focus into hidden content</td></tr><tr><td class="p-3">Separate desktop/mobile navigation views</td><td class="p-3">Each viewport gets appropriate layout and interaction semantics</td><td class="p-3">Moving one fragile node between containers</td></tr><tr><td class="p-3">One route data model in an app</td><td class="p-3">Render both views from the same labels, URLs, and current state</td><td class="p-3">Duplicated navigation drifting over time</td></tr><tr><td class="p-3">Semantic theme tokens</td><td class="p-3">Components consume canvas, surface, text, border, and accent roles</td><td class="p-3">Dark-mode classes scattered through every implementation detail</td></tr><tr><td class="p-3">Intrinsic content sizing</td><td class="p-3"><code>min-w-0</code>, wrapping, and responsive grids survive long content</td><td class="p-3">Sidebar/content overflow and clipped translations</td></tr></tbody></table></div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-4 text-2xl font-bold text-white">Acceptance checklist</h2>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Semantics</strong><p class="mt-1 text-sm text-slate-400">Landmarks, heading order, names, current page, and meaningful status text.</p></div><div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Keyboard</strong><p class="mt-1 text-sm text-slate-400">Logical order, skip target, modal lifecycle, Escape, focus return, and visible focus.</p></div><div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Responsive</strong><p class="mt-1 text-sm text-slate-400">320px, 400% zoom, long labels, 200% text, short landscape, and RTL review.</p></div><div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Preferences</strong><p class="mt-1 text-sm text-slate-400">Light/dark, reduced motion, forced colors, contrast, and persisted first paint.</p></div><div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Automation</strong><p class="mt-1 text-sm text-slate-400">Accessible names, current route, drawer lifecycle, no overflow, and axe scans.</p></div><div class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Production</strong><p class="mt-1 text-sm text-slate-400">Minified build, critical selectors, compressed budget, public asset, and rollback.</p></div></div>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-lime-500/40 bg-lime-500/10 p-6">
+                <h2 class="mb-3 text-2xl font-bold text-lime-300">🎯 Build it yourself</h2>
+                <p class="text-slate-300">Implement the shell without copying the solution first. Use real routes or stable hash destinations, render complete class candidates, and test the mobile interaction with only a keyboard before opening the solution.</p>
+                <details class="group mt-6 rounded-lg border border-lime-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-lime-300 group-open:border-b group-open:border-lime-500/30">View complete implementation and tests</summary>
+                    <div class="space-y-5 p-4">
+                        <div><h3 class="mb-2 font-bold text-white">Standalone shell structure</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;body class="bg-theme-canvas text-theme-text"&gt;
+  &lt;a href="#main" class="sr-only focus:not-sr-only focus:fixed
+    focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg
+    focus:bg-theme-accent focus:px-4 focus:py-2 focus:text-theme-on-accent"&gt;
+    Skip to main content
+  &lt;/a&gt;
+
+  &lt;div class="grid min-h-dvh lg:grid-cols-[16rem_minmax(0,1fr)]"&gt;
+    &lt;aside class="hidden border-e border-theme-border lg:flex lg:flex-col"&gt;
+      &lt;a href="/" class="p-4 font-extrabold"&gt;Northstar&lt;/a&gt;
+      &lt;nav aria-label="Primary" class="p-3"&gt;
+        &lt;a href="/overview" aria-current="page" class="..."&gt;Overview&lt;/a&gt;
+        &lt;a href="/activity" class="..."&gt;Activity&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/aside&gt;
+
+    &lt;div class="min-w-0"&gt;
+      &lt;header class="sticky top-0 z-20 flex min-h-16 items-center gap-3
+        border-b border-theme-border bg-theme-surface px-4"&gt;
+        &lt;button id="menu-open" type="button" aria-haspopup="dialog"
+          aria-controls="mobile-menu" aria-expanded="false" class="size-11 lg:hidden"&gt;
+          &lt;span aria-hidden="true"&gt;☰&lt;/span&gt;&lt;span class="sr-only"&gt;Open navigation&lt;/span&gt;
+        &lt;/button&gt;
+        &lt;form role="search" class="min-w-0 flex-1"&gt;
+          &lt;label for="search" class="sr-only"&gt;Search workspace&lt;/label&gt;
+          &lt;input id="search" type="search" class="min-h-11 w-full ..." /&gt;
+        &lt;/form&gt;
+        &lt;button id="theme" type="button" aria-pressed="false" class="size-11"&gt;
+          &lt;span aria-hidden="true"&gt;◐&lt;/span&gt;&lt;span class="sr-only"&gt;Use dark theme&lt;/span&gt;
+        &lt;/button&gt;
+      &lt;/header&gt;
+
+      &lt;main id="main" tabindex="-1" class="min-w-0 scroll-mt-20 p-4 focus:outline-none lg:p-8"&gt;
+        &lt;h1 class="text-3xl font-extrabold"&gt;Overview&lt;/h1&gt;
+        &lt;section aria-labelledby="summary-title" class="mt-8"&gt;
+          &lt;h2 id="summary-title" class="text-lg font-bold"&gt;Workspace summary&lt;/h2&gt;
+          &lt;div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3"&gt;...&lt;/div&gt;
+        &lt;/section&gt;
+      &lt;/main&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;dialog id="mobile-menu" aria-labelledby="mobile-menu-title"
+    class="m-0 h-full max-h-none w-[min(20rem,calc(100%-3rem))]
+           backdrop:bg-slate-950/75 lg:hidden"&gt;
+    &lt;h2 id="mobile-menu-title"&gt;Northstar navigation&lt;/h2&gt;
+    &lt;button id="menu-close" type="button"&gt;
+      &lt;span aria-hidden="true"&gt;×&lt;/span&gt;&lt;span class="sr-only"&gt;Close navigation&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;nav aria-label="Mobile primary"&gt;...same route data...&lt;/nav&gt;
+  &lt;/dialog&gt;
+&lt;/body&gt;</code></pre></div>
+
+                        <div><h3 class="mb-2 font-bold text-white">Interaction controller</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">const dialog = document.querySelector("#mobile-menu")
+const openButton = document.querySelector("#menu-open")
+const closeButton = document.querySelector("#menu-close")
+const themeButton = document.querySelector("#theme")
+
+function openMenu() {
+  dialog.showModal()
+  openButton.setAttribute("aria-expanded", "true")
+  closeButton.focus()
+}
+
+function closeMenu() {
+  dialog.close()
+}
+
+openButton.addEventListener("click", openMenu)
+closeButton.addEventListener("click", closeMenu)
+dialog.querySelectorAll("a").forEach((link) =&gt;
+  link.addEventListener("click", closeMenu)
+)
+dialog.addEventListener("close", () =&gt; {
+  openButton.setAttribute("aria-expanded", "false")
+  openButton.focus()
+})
+
+const stored = localStorage.getItem("theme")
+const initialDark = stored
+  ? stored === "dark"
+  : matchMedia("(prefers-color-scheme: dark)").matches
+document.documentElement.classList.toggle("dark", initialDark)
+themeButton.setAttribute("aria-pressed", String(initialDark))
+
+themeButton.addEventListener("click", () =&gt; {
+  const dark = document.documentElement.classList.toggle("dark")
+  themeButton.setAttribute("aria-pressed", String(dark))
+  localStorage.setItem("theme", dark ? "dark" : "light")
+})</code></pre></div>
+
+                        <div><h3 class="mb-2 font-bold text-white">Focused Playwright checks</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">import { test, expect } from "@playwright/test"
+import AxeBuilder from "@axe-core/playwright"
+
+test("shell navigation is keyboard-safe", async ({ page }) =&gt; {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.goto("/overview")
+
+  const trigger = page.getByRole("button", { name: "Open navigation" })
+  await trigger.click()
+  await expect(page.getByRole("dialog")).toBeVisible()
+  await expect(page.getByRole("button", { name: "Close navigation" })).toBeFocused()
+  await expect(trigger).toHaveAttribute("aria-expanded", "true")
+
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("dialog")).not.toBeVisible()
+  await expect(trigger).toBeFocused()
+  await expect(trigger).toHaveAttribute("aria-expanded", "false")
+
+  const overflow = await page.evaluate(() =&gt;
+    document.documentElement.scrollWidth &gt; document.documentElement.clientWidth
+  )
+  expect(overflow).toBe(false)
+
+  const results = await new AxeBuilder({ page }).analyze()
+  expect(results.violations).toEqual([])
+})
+
+test("overview exposes current route", async ({ page }) =&gt; {
+  await page.goto("/overview")
+  await expect(page.getByRole("link", { name: "Overview" }).first())
+    .toHaveAttribute("aria-current", "page")
+})</code></pre></div>
+                        <p class="text-sm text-slate-400"><strong class="text-white">Manual completion:</strong> verify first-paint theme behavior, skip-link focus, complete keyboard order, 320px reflow, 400% zoom, 200% text, long translations, RTL, reduced motion, forced colors, touch targets, and a supported screen-reader/browser task flow.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12 rounded-2xl border border-lime-500/40 bg-gradient-to-br from-lime-500/15 to-violet-500/10 p-8 text-center">
+            <h2 class="text-3xl font-extrabold text-white">Project complete when evidence agrees</h2>
+            <p class="mx-auto mt-3 max-w-2xl text-slate-300">A polished screenshot is not the finish line. Complete the project when semantics, keyboard behavior, responsive stress, user preferences, automation, and production output all support the same conclusion.</p>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-50.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 50</a>
+            <a href="./advanced-project-02.html" class="inline-flex items-center gap-2 rounded-xl bg-lime-400 px-6 py-3 font-bold text-slate-950 transition hover:bg-lime-300">Advanced Project 2 →</a>
+        </div>
+    </main>
+
+    <script>
+        const shell = document.querySelector('#ap1-shell')
+        const dialog = document.querySelector('#ap1-mobile-menu')
+        const menuButton = document.querySelector('#ap1-menu-button')
+        const closeButton = document.querySelector('#ap1-menu-close')
+        const themeButton = document.querySelector('#ap1-theme-button')
+
+        function closeMenu() {
+            if (dialog.open) dialog.close()
+        }
+
+        menuButton.addEventListener('click', () => {
+            dialog.showModal()
+            menuButton.setAttribute('aria-expanded', 'true')
+            closeButton.focus()
+        })
+
+        closeButton.addEventListener('click', closeMenu)
+        dialog.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu))
+        dialog.addEventListener('close', () => {
+            menuButton.setAttribute('aria-expanded', 'false')
+            menuButton.focus()
+        })
+
+        themeButton.addEventListener('click', () => {
+            const dark = shell.classList.toggle('dark')
+            themeButton.setAttribute('aria-pressed', String(dark))
+            themeButton.querySelector('.sr-only').textContent = dark ? 'Use light theme' : 'Use dark theme'
+        })
+    </script>
+</body>
+</html>

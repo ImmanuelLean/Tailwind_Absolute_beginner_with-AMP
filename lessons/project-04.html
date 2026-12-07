@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Project 4 · Responsive Portfolio</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-4xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Project 4 of 4</span>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-6 py-12">
+        <p class="text-amber-400 font-semibold">Phase 4 · Professional Project · Capstone</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Responsive Portfolio</h1>
+        <p class="text-lg text-slate-400 mb-10">Your capstone — a personal site you can actually deploy and put on your CV. Hero, about, projects grid, and contact.</p>
+
+        <h2 class="text-2xl font-bold text-white mb-4">🔎 What you'll build (live demo)</h2>
+        <div class="rounded-2xl overflow-hidden border border-slate-800 shadow-2xl mb-12 bg-white text-slate-900">
+
+            <!-- hero -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-700 text-white px-6 py-16 text-center">
+                <div class="w-24 h-24 mx-auto rounded-full bg-teal-500 grid place-items-center text-3xl font-extrabold mb-4">EL</div>
+                <h3 class="text-3xl sm:text-4xl font-extrabold">Emmanuel Lean</h3>
+                <p class="mt-2 text-teal-300 font-medium">Frontend Developer · Tailwind CSS</p>
+                <p class="mt-4 text-slate-300 max-w-lg mx-auto">I build fast, clean, responsive interfaces for the web.</p>
+                <div class="mt-6 flex justify-center gap-3">
+                    <a href="#" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-5 py-2.5 rounded-lg transition">View work</a>
+                    <a href="#" class="border border-slate-500 hover:border-white font-semibold px-5 py-2.5 rounded-lg transition">Contact</a>
+                </div>
+            </div>
+
+            <!-- about -->
+            <div class="px-6 py-12 max-w-2xl mx-auto text-center">
+                <h4 class="text-xl font-bold mb-3">About me</h4>
+                <p class="text-slate-600">Junior developer passionate about UI. I recently completed a full Tailwind CSS v4 course and I'm building real projects to grow into a professional frontend engineer.</p>
+            </div>
+
+            <!-- projects -->
+            <div class="px-6 pb-12">
+                <h4 class="text-xl font-bold mb-6 text-center">Projects</h4>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg transition">
+                        <div class="h-28 bg-gradient-to-br from-teal-400 to-sky-500"></div>
+                        <div class="p-4">
+                            <h5 class="font-bold">SaaS Landing</h5>
+                            <p class="text-sm text-slate-600 mb-3">Marketing page with hero + pricing.</p>
+                            <div class="flex gap-2 text-xs"><span class="bg-slate-100 px-2 py-0.5 rounded-full">HTML</span><span class="bg-slate-100 px-2 py-0.5 rounded-full">Tailwind</span></div>
+                        </div>
+                    </div>
+                    <div class="rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg transition">
+                        <div class="h-28 bg-gradient-to-br from-purple-400 to-pink-500"></div>
+                        <div class="p-4">
+                            <h5 class="font-bold">Dashboard</h5>
+                            <p class="text-sm text-slate-600 mb-3">Admin UI with sidebar + charts.</p>
+                            <div class="flex gap-2 text-xs"><span class="bg-slate-100 px-2 py-0.5 rounded-full">UI</span><span class="bg-slate-100 px-2 py-0.5 rounded-full">Grid</span></div>
+                        </div>
+                    </div>
+                    <div class="rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg transition">
+                        <div class="h-28 bg-gradient-to-br from-amber-400 to-orange-500"></div>
+                        <div class="p-4">
+                            <h5 class="font-bold">Pricing Page</h5>
+                            <p class="text-sm text-slate-600 mb-3">Three-tier plans with toggle.</p>
+                            <div class="flex gap-2 text-xs"><span class="bg-slate-100 px-2 py-0.5 rounded-full">Cards</span><span class="bg-slate-100 px-2 py-0.5 rounded-full">Responsive</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- contact -->
+            <div class="bg-slate-50 px-6 py-12">
+                <div class="max-w-md mx-auto">
+                    <h4 class="text-xl font-bold mb-4 text-center">Get in touch</h4>
+                    <form class="space-y-3">
+                        <input type="text" placeholder="Your name" class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <input type="email" placeholder="Your email" class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <textarea placeholder="Message" rows="3" class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                        <button type="button" class="w-full bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold py-2.5 rounded-lg transition">Send message</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="px-6 py-6 text-center text-sm text-slate-500 border-t border-slate-200">© 2026 Emmanuel Lean.</div>
+        </div>
+
+        <h2 class="text-2xl font-bold text-white mb-4">🛠 How it's built</h2>
+
+        <section class="mb-8">
+            <h3 class="text-lg font-bold text-white mb-2">Hero with avatar circle</h3>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="bg-gradient-to-br from-slate-900 to-slate-700 text-white text-center py-16"&gt;
+  &lt;div class="w-24 h-24 mx-auto rounded-full bg-teal-500 grid place-items-center text-3xl font-extrabold"&gt;EL&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-8">
+            <h3 class="text-lg font-bold text-white mb-2">Projects grid (1 → 2 → 3 columns)</h3>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"&gt;...&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h3 class="text-lg font-bold text-white mb-2">Contact form</h3>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;input class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:outline-none"&gt;</code></pre>
+        </section>
+
+        <div class="bg-amber-500/10 border border-amber-500/40 rounded-xl p-6 mb-12">
+            <h2 class="text-2xl font-bold text-amber-300 mb-4">🎯 Your Turn (make it yours)</h2>
+            <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                <li>Replace the placeholder text with your real name, role, and bio.</li>
+                <li>Add your actual projects (from this course!) to the grid.</li>
+                <li>Add a dark-mode toggle (Lesson 11).</li>
+                <li>Deploy it free on GitHub Pages, Netlify, or Vercel — then share the link.</li>
+            </ol>
+            <details class="mt-6 border border-amber-500/40 rounded-lg bg-slate-950/40 group">
+                <summary class="cursor-pointer p-4 font-semibold text-amber-300 group-open:border-b group-open:border-amber-500/30">View solution</summary>
+                <div class="p-4 space-y-5">
+                    <h3 class="font-bold text-amber-200">1. Personal hero and bio</h3>
+                    <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;header class="bg-slate-900 dark:bg-black text-white px-6 py-16 text-center"&gt;
+  &lt;h1 class="text-4xl font-extrabold"&gt;Alex Morgan&lt;/h1&gt;
+  &lt;p class="mt-2 text-teal-300"&gt;Frontend Developer · Accessible UI&lt;/p&gt;
+  &lt;p class="mt-5 max-w-xl mx-auto text-slate-300"&gt;I build fast, inclusive web experiences with semantic HTML, modern JavaScript, and Tailwind CSS.&lt;/p&gt;
+&lt;/header&gt;</code></pre>
+                    <h3 class="font-bold text-amber-200">2. Real course projects grid</h3>
+                    <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;section id="projects" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"&gt;
+  &lt;article class="border dark:border-slate-700 rounded-xl p-5"&gt;&lt;h2 class="font-bold"&gt;Nimbus Landing Page&lt;/h2&gt;&lt;p class="text-slate-600 dark:text-slate-300"&gt;Responsive SaaS marketing site.&lt;/p&gt;&lt;a href="./project-01.html" class="text-teal-500"&gt;View project →&lt;/a&gt;&lt;/article&gt;
+  &lt;article class="border dark:border-slate-700 rounded-xl p-5"&gt;&lt;h2 class="font-bold"&gt;Acme Dashboard&lt;/h2&gt;&lt;p class="text-slate-600 dark:text-slate-300"&gt;Admin stats, chart, and tables.&lt;/p&gt;&lt;a href="./project-02.html" class="text-teal-500"&gt;View project →&lt;/a&gt;&lt;/article&gt;
+  &lt;article class="border dark:border-slate-700 rounded-xl p-5"&gt;&lt;h2 class="font-bold"&gt;Pricing UI&lt;/h2&gt;&lt;p class="text-slate-600 dark:text-slate-300"&gt;Interactive monthly and annual plans.&lt;/p&gt;&lt;a href="./project-03.html" class="text-teal-500"&gt;View project →&lt;/a&gt;&lt;/article&gt;
+&lt;/section&gt;</code></pre>
+                    <h3 class="font-bold text-amber-200">3. Dark-mode toggle</h3>
+                    <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;!-- Add @custom-variant dark (&amp;:where(.dark, .dark *)); to src/input.css --&gt;
+&lt;body class="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"&gt;
+  &lt;button id="theme-toggle" class="fixed top-4 right-4 bg-teal-500 text-slate-950 px-4 py-2 rounded-lg" aria-label="Toggle dark mode"&gt;◐ Theme&lt;/button&gt;
+  &lt;script&gt;
+    document.querySelector('#theme-toggle').addEventListener('click', () =&gt; {
+      document.documentElement.classList.toggle('dark');
+    });
+  &lt;/script&gt;
+&lt;/body&gt;</code></pre>
+                    <h3 class="font-bold text-amber-200">4. Deploy with GitHub Pages</h3>
+                    <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">npm run build
+git init
+git add .
+git commit -m "Publish portfolio"
+git branch -M main
+git remote add origin https://github.com/YOUR-USER/portfolio.git
+git push -u origin main
+
+# In GitHub: Settings → Pages → Deploy from branch → main / root.
+# Share: https://YOUR-USER.github.io/portfolio/</code></pre>
+                </div>
+            </details>
+        </div>
+
+        <div class="bg-gradient-to-br from-teal-500/20 to-purple-500/20 border border-teal-500/40 rounded-2xl p-8 text-center mb-12">
+            <h2 class="text-3xl font-extrabold text-white mb-2">🎉 Foundation complete!</h2>
+            <p class="text-slate-300">You can now build responsive interfaces with Tailwind CSS v4. Continue into the advanced course to master complex variants, v4 architecture, component systems, modern layouts, and production engineering.</p>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./project-03.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./lesson-17.html" class="inline-flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Begin Advanced Course →</a>
+        </div>
+    </main>
+</body>
+</html>

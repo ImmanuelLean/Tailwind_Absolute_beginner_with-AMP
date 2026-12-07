@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 44 · Safe Dynamic Class APIs</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-orange-400">Lesson 44 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-orange-400">Level 9 · Production Engineering</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Preventing Unsafe Dynamic Class Construction</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Make runtime styling predictable without asking Tailwind to execute your application. You will classify dynamic values, map finite choices to complete utilities, carry continuous data through CSS variables, validate external input, use source registration narrowly, and debug classes that disappear in production.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. Tailwind scans text; it does not run your code</h2>
+            <p class="mb-4">Tailwind extracts tokens that look like class names from source files and generates CSS for recognized complete candidates. It does not evaluate template literals, concatenate strings, call functions, or infer every value of a TypeScript union.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <article class="rounded-xl border border-red-500/30 bg-red-500/10 p-5"><h3 class="font-bold text-red-300">Invisible to the scanner</h3><pre class="mt-3 overflow-x-auto text-sm text-slate-300"><code>const color = "orange"
+className={`bg-${color}-500`}</code></pre><p class="mt-3 text-sm">The source contains fragments, not <code>bg-orange-500</code>.</p></article>
+                <article class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5"><h3 class="font-bold text-emerald-300">Visible complete candidates</h3><pre class="mt-3 overflow-x-auto text-sm text-slate-300"><code>const tones = {
+  warning: "bg-orange-500",
+  success: "bg-emerald-500",
+}</code></pre><p class="mt-3 text-sm">Both possible utilities exist literally in source.</p></article>
+            </div>
+            <div class="mt-4 rounded-lg border border-orange-500/30 bg-orange-500/10 p-4 text-sm text-orange-100"><strong>Development can mislead you.</strong> A dynamically assembled utility may appear to work because another file caused that CSS to exist. A clean production build exposes the missing source token.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. First classify the value</h2>
+            <p class="mb-4">The correct technique depends on whether the runtime value is a finite product choice, a continuous measurement, or untrusted external data.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full min-w-3xl text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Value shape</th><th class="p-3">Examples</th><th class="p-3">Safe representation</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Finite choice</td><td class="p-3">tone, size, density, placement</td><td class="p-3">Typed map of complete class strings</td></tr><tr><td class="p-3">Boolean or state</td><td class="p-3">selected, disabled, loading</td><td class="p-3">Complete conditional classes or attribute variants</td></tr><tr><td class="p-3">Continuous value</td><td class="p-3">progress, coordinates, API color</td><td class="p-3">Validated inline style or CSS custom property</td></tr><tr><td class="p-3">External enum</td><td class="p-3">CMS status, database plan</td><td class="p-3">Parse into an internal finite union, then map</td></tr><tr><td class="p-3">Build-time generated source</td><td class="p-3">Classes in an ignored package or generated file</td><td class="p-3">Register the source or narrowly safelist known utilities</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. Finite choices belong in complete maps</h2>
+            <p class="mb-4">Map product language to full visual recipes. Derive the prop type from the map so TypeScript and the styling source of truth cannot drift apart.</p>
+            <div class="flex flex-wrap gap-3 rounded-xl border border-slate-800 bg-slate-900 p-6">
+                <span class="rounded-full bg-sky-500/15 px-3 py-1 text-sm font-bold text-sky-300 ring-1 ring-sky-500/30">Information</span>
+                <span class="rounded-full bg-emerald-500/15 px-3 py-1 text-sm font-bold text-emerald-300 ring-1 ring-emerald-500/30">Successful</span>
+                <span class="rounded-full bg-orange-500/15 px-3 py-1 text-sm font-bold text-orange-300 ring-1 ring-orange-500/30">Warning</span>
+                <span class="rounded-full bg-red-500/15 px-3 py-1 text-sm font-bold text-red-300 ring-1 ring-red-500/30">Failed</span>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">const statusClasses = {
+  info: "bg-sky-500/15 text-sky-300 ring-sky-500/30",
+  success: "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30",
+  warning: "bg-orange-500/15 text-orange-300 ring-orange-500/30",
+  danger: "bg-red-500/15 text-red-300 ring-red-500/30",
+} as const
+
+type Status = keyof typeof statusClasses
+
+function StatusBadge({ status }: { status: Status }) {
+  return (
+    &lt;span className={`rounded-full px-3 py-1 text-sm font-bold ring-1
+                      ${statusClasses[status]}`}&gt;
+      {status}
+    &lt;/span&gt;
+  )
+}</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Prefer semantic keys such as <code>danger</code> over visual keys such as <code>red</code>. The design can change without rewriting every caller's product intent.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Conditions must select complete alternatives</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+                <article class="rounded-xl border border-red-500/30 bg-red-500/10 p-5"><h3 class="font-bold text-red-300">Do not interpolate a fragment</h3><pre class="mt-3 overflow-x-auto text-sm"><code>className={`text-${invalid ? "red" : "slate"}-500`}</code></pre></article>
+                <article class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5"><h3 class="font-bold text-emerald-300">Select complete strings</h3><pre class="mt-3 overflow-x-auto text-sm"><code>className={invalid
+  ? "text-red-500"
+  : "text-slate-500"}</code></pre></article>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;input
+  aria-invalid={invalid || undefined}
+  className="rounded-lg border bg-slate-950 px-3 py-2
+             border-slate-700 aria-invalid:border-red-500
+             aria-invalid:ring-2 aria-invalid:ring-red-500/30" /&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">When the condition already has a semantic attribute, one stable class string plus an attribute variant can be clearer than a JavaScript branch.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Continuous values belong in CSS variables</h2>
+            <p class="mb-4">A progress value can be any number from 0 to 100. Do not attempt to generate one hundred width classes. Validate the number, set a custom property, and reference that stable property name from a utility.</p>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-6">
+                <div class="flex items-center justify-between text-sm"><span class="font-semibold text-white">Production readiness</span><span class="text-orange-300">72%</span></div>
+                <div class="mt-3 h-3 overflow-hidden rounded-full bg-slate-800"><div class="h-full w-(--demo-progress) rounded-full bg-orange-500" style="--demo-progress: 72%"></div></div>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">import type { CSSProperties } from "react"
+
+const bounded = Math.min(100, Math.max(0, value))
+const style = {
+  "--progress": `${bounded}%`,
+} as CSSProperties
+
+return (
+  &lt;div className="h-2 rounded-full bg-slate-800"&gt;
+    &lt;div style={style}
+      className="h-full w-(--progress) rounded-full bg-orange-500" /&gt;
+  &lt;/div&gt;
+)</code></pre>
+            <p class="mt-3 text-sm text-slate-400">The dynamic value travels through React's style serialization while the utility remains static. The same pattern works for positions, dimensions, and trusted design values exposed through stable custom-property names.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. External data must become an internal value</h2>
+            <p class="mb-4">API, CMS, URL, and database strings are not component props merely because TypeScript asserted a type. Parse at the boundary and choose an explicit fallback.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">const statuses = ["info", "success", "warning", "danger"] as const
+type Status = (typeof statuses)[number]
+
+function parseStatus(value: unknown): Status {
+  return typeof value === "string" &amp;&amp;
+    statuses.includes(value as Status)
+      ? (value as Status)
+      : "info"
+}
+
+const status = parseStatus(apiResponse.status)
+return &lt;StatusBadge status={status} /&gt;</code></pre>
+            <div class="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm"><strong class="text-red-300">Never treat untrusted strings as class lists.</strong><p class="mt-1 text-slate-300">Even if expected utilities were generated, arbitrary classes could hide controls, cover the viewport, reorder content, or spoof trusted UI. Translate data into a narrow internal API instead.</p></div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">7. Source registration solves build-time visibility—not runtime construction</h2>
+            <p class="mb-4">If complete classes live in a package Tailwind does not scan, register that source. If no source file can contain a small known set, <code>@source inline()</code> can safelist exact candidates or a controlled brace expansion.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">@import "tailwindcss";
+
+/* Scan a shared component package that automatic detection ignores. */
+@source "../packages/ui/src";
+
+/* Generate a small, reviewed set with hover variants. */
+@source inline("{hover:,}bg-{orange,emerald}-{400,500}");
+
+/* Exclude a known unwanted candidate. */
+@source not inline("bg-emerald-400");</code></pre>
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Prefer real source files.</strong><p class="mt-1 text-sm text-slate-400">They keep class ownership beside the component that uses it.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Keep inline sets narrow.</strong><p class="mt-1 text-sm text-slate-400">Broad color × shade × variant expansions can silently inflate CSS.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Do not safelist around bad APIs.</strong><p class="mt-1 text-sm text-slate-400">A prop that assembles fragments remains hard to review and validate.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Document ownership.</strong><p class="mt-1 text-sm text-slate-400">Explain why generated classes have no ordinary source location.</p></li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">8. Debug the production pipeline in order</h2>
+            <ol class="grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">1. Inspect the exact DOM class.</strong><p class="mt-1 text-sm text-slate-400">Confirm application logic produced the candidate you expected.</p></li>
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">2. Search source for the complete token.</strong><p class="mt-1 text-sm text-slate-400">Fragments and generated strings are the common failure.</p></li>
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">3. Check source detection.</strong><p class="mt-1 text-sm text-slate-400">Ignored packages, generated paths, and file types may need registration.</p></li>
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">4. Inspect compiled CSS.</strong><p class="mt-1 text-sm text-slate-400">Separate missing generation from cascade or specificity problems.</p></li>
+            </ol>
+            <p class="mt-3 text-sm text-slate-400">Always reproduce with a clean production build. Hot-reload history and previously generated utilities can hide detection defects.</p>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-orange-500/40 bg-orange-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-orange-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Build a safe API-driven metric bar:</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>Accept an unknown API status and parse it into <code>healthy</code>, <code>warning</code>, or <code>critical</code>.</li>
+                    <li>Map each status to complete background and text utilities.</li>
+                    <li>Clamp a numeric percentage and pass it through a CSS custom property.</li>
+                    <li>Expose meter semantics with an accessible label and current value.</li>
+                    <li>Never accept a class name or raw color token from the API.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-orange-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-orange-300 group-open:border-b group-open:border-orange-500/30">View solution</summary>
+                    <div class="p-4">
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">import type { CSSProperties } from "react"
+
+const toneClasses = {
+  healthy: { bar: "bg-emerald-500", text: "text-emerald-300" },
+  warning: { bar: "bg-orange-500", text: "text-orange-300" },
+  critical: { bar: "bg-red-500", text: "text-red-300" },
+} as const
+
+type Tone = keyof typeof toneClasses
+
+function parseTone(value: unknown): Tone {
+  return typeof value === "string" &amp;&amp; value in toneClasses
+    ? (value as Tone)
+    : "warning"
+}
+
+type MetricBarProps = {
+  label: string
+  value: number
+  apiStatus: unknown
+}
+
+export function MetricBar({ label, value, apiStatus }: MetricBarProps) {
+  const tone = parseTone(apiStatus)
+  const bounded = Number.isFinite(value)
+    ? Math.min(100, Math.max(0, value))
+    : 0
+  const style = { "--metric-value": `${bounded}%` } as CSSProperties
+
+  return (
+    &lt;div&gt;
+      &lt;div className="flex justify-between gap-4 text-sm"&gt;
+        &lt;span className="font-semibold text-white"&gt;{label}&lt;/span&gt;
+        &lt;span className={toneClasses[tone].text}&gt;{bounded}%&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div role="meter" aria-label={label} aria-valuemin={0}
+        aria-valuemax={100} aria-valuenow={bounded}
+        className="mt-2 h-3 overflow-hidden rounded-full bg-slate-800"&gt;
+        &lt;div style={style}
+          className={`h-full w-(--metric-value) rounded-full
+                      ${toneClasses[tone].bar}`} /&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  )
+}</code></pre>
+                        <p class="mt-3 text-sm text-slate-400">Every utility is statically visible, the percentage remains truly dynamic, invalid values receive explicit fallbacks, and external data never becomes executable presentation vocabulary.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>Tailwind detects complete source tokens without evaluating application code.</li>
+                <li>Finite choices use complete class maps; semantic attributes can express boolean state.</li>
+                <li>Continuous values use validated styles or stable CSS custom properties.</li>
+                <li>External strings must be parsed into narrow internal values, never trusted as class lists.</li>
+                <li>Source registration and narrow safelists solve build visibility, not unsafe component design.</li>
+                <li>Debug from DOM output to source token to source detection to compiled CSS.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-43.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 43</a>
+            <a href="./lesson-45.html" class="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-bold text-white transition hover:bg-orange-400">Lesson 45 →</a>
+        </div>
+    </main>
+</body>
+</html>

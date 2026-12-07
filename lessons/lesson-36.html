@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 36 · Purposeful Motion Systems</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-rose-400">Lesson 36 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-5xl px-6 py-12">
+        <p class="font-semibold text-rose-400">Level 7 · Professional Component Systems</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Animations, Transitions, Custom Keyframes & Reduced Motion</h1>
+        <p class="mb-10 mt-4 text-lg text-slate-400">Build motion that explains change instead of decorating it. You will choose the right motion primitive, create reusable CSS-first animation tokens, respect lifecycle constraints, and provide meaningful reduced-motion alternatives.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. Motion must have a job</h2>
+            <p class="mb-4">A useful motion system makes state changes easier to follow. Start with the user need, then choose the smallest effect that communicates it.</p>
+            <div class="grid gap-3 sm:grid-cols-3">
+                <article class="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4"><h3 class="font-bold text-rose-300">Feedback</h3><p class="mt-1 text-sm text-slate-400">Confirm an action was received: pressed, saved, loading.</p></article>
+                <article class="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4"><h3 class="font-bold text-rose-300">Continuity</h3><p class="mt-1 text-sm text-slate-400">Show where content entered from or moved to.</p></article>
+                <article class="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4"><h3 class="font-bold text-rose-300">Attention</h3><p class="mt-1 text-sm text-slate-400">Direct focus to a new result without competing forever.</p></article>
+            </div>
+            <div class="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-amber-200"><strong>Avoid motion debt:</strong> never make users wait for decoration, animate every element, or use looping movement where a static state communicates the same information.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. Transitions connect two known states</h2>
+            <p class="mb-4">A transition interpolates when a CSS property changes. Define the property deliberately, then duration, easing, and optional delay. Tailwind's bare <code>transition</code> covers a curated set; narrower utilities make intent clearer.</p>
+            <div class="grid gap-5 md:grid-cols-2">
+                <button type="button" class="rounded-xl border border-slate-700 bg-slate-900 p-6 text-left shadow-lg transition-[border-color,background-color,transform,box-shadow] duration-200 ease-productive hover:-translate-y-1 hover:border-rose-400 hover:bg-slate-800 hover:shadow-rose-950/40 focus-visible:-translate-y-1 focus-visible:border-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400 motion-reduce:transform-none motion-reduce:transition-none">
+                    <strong class="text-white">Hover or focus this card</strong>
+                    <span class="mt-2 block text-sm text-slate-400">Only the properties that communicate elevation transition.</span>
+                </button>
+                <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">transition-[border-color,background-color,
+  transform,box-shadow]
+duration-200
+ease-productive
+hover:-translate-y-1
+motion-reduce:transform-none
+motion-reduce:transition-none</code></pre>
+            </div>
+            <div class="mt-5 overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Decision</th><th class="p-3">Good default</th><th class="p-3">Watch for</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Property</td><td class="p-3"><code>transition-colors</code>, <code>transition-opacity</code>, <code>transition-transform</code></td><td class="p-3"><code>transition-all</code> animating accidental changes</td></tr><tr><td class="p-3">Duration</td><td class="p-3">100–250ms for direct feedback</td><td class="p-3">Slow controls that feel unresponsive</td></tr><tr><td class="p-3">Easing</td><td class="p-3">Consistent product tokens</td><td class="p-3">Different curves on every component</td></tr><tr><td class="p-3">Delay</td><td class="p-3">Rare and intentional</td><td class="p-3">Delayed feedback after user input</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. Prefer compositor-friendly properties</h2>
+            <p class="mb-4"><code>transform</code> and <code>opacity</code> usually avoid layout recalculation and are strong defaults for movement and fades. Animating dimensions or position can repeatedly trigger layout and move surrounding content.</p>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5"><h3 class="font-bold text-emerald-300">Usually safer</h3><p class="mt-2 text-sm text-slate-300"><code>translate</code>, <code>scale</code>, <code>rotate</code>, and <code>opacity</code></p></div>
+                <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-5"><h3 class="font-bold text-amber-200">Measure carefully</h3><p class="mt-2 text-sm text-slate-300"><code>width</code>, <code>height</code>, positional offsets, large filters, and large shadows</p></div>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">Performance depends on the complete page and device. Profile real interactions; do not add <code>will-change</code> permanently as a superstition.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Use built-in animations for conventional signals</h2>
+            <p class="mb-4">Tailwind includes <code>animate-spin</code>, <code>animate-ping</code>, <code>animate-pulse</code>, and <code>animate-bounce</code>. Apply continuous effects only while their state is active, and gate unnecessary movement with <code>motion-safe:</code>.</p>
+            <div class="flex flex-wrap gap-4 rounded-xl border border-slate-800 bg-slate-900 p-6">
+                <div class="flex items-center gap-3 rounded-lg bg-slate-800 px-4 py-3"><span aria-hidden="true" class="size-5 rounded-full border-2 border-rose-300 border-r-transparent motion-safe:animate-spin"></span><span class="text-sm">Processing</span></div>
+                <div class="flex items-center gap-3 rounded-lg bg-slate-800 px-4 py-3"><span class="relative flex size-3"><span class="absolute inline-flex size-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping"></span><span class="relative inline-flex size-3 rounded-full bg-emerald-400"></span></span><span class="text-sm">Online</span></div>
+                <div class="rounded-lg bg-slate-800 px-4 py-3 text-sm motion-safe:animate-pulse">Loading preview…</div>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;span class="motion-safe:animate-spin" aria-hidden="true"&gt;&lt;/span&gt;
+&lt;span class="sr-only"&gt;Processing&lt;/span&gt;
+
+&lt;span class="motion-safe:animate-ping" aria-hidden="true"&gt;&lt;/span&gt;
+&lt;span&gt;Online&lt;/span&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Animation is never the only status channel. Keep visible text, native state, or an accessible live announcement.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Custom animations are CSS-first theme tokens</h2>
+            <p class="mb-4">In Tailwind v4, a <code>--animate-*</code> variable creates the matching utility. Nest its keyframes inside <code>@theme</code> so Tailwind emits them when the animation is used.</p>
+            <div class="grid gap-5 md:grid-cols-2">
+                <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">@theme {
+  --ease-productive: cubic-bezier(0.2, 0, 0, 1);
+  --animate-rise-in:
+    rise-in 420ms var(--ease-productive) both;
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(.75rem) scale(.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}</code></pre>
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                    <div id="animation-card" class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-5 motion-safe:animate-rise-in">
+                        <p class="text-xs font-bold uppercase tracking-widest text-rose-400">Deployment</p>
+                        <h3 class="mt-1 font-bold text-white">Version 4.8 is live</h3>
+                        <p class="mt-2 text-sm text-slate-400">A short entrance preserves context without blocking interaction.</p>
+                    </div>
+                    <button id="replay-animation" type="button" class="mt-4 rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400">Replay entrance</button>
+                    <p id="motion-preference" class="mt-3 text-xs text-slate-500"></p>
+                </div>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">Use <code>animate-[custom_value]</code> for a true one-off, or <code>animate-(--runtime-animation)</code> when a component supplies an animation custom property. Promote repeated values into named theme tokens.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. Understand enter and exit lifecycles</h2>
+            <p class="mb-4">CSS cannot transition an element after it is removed or while it has <code>display: none</code>. Enter and exit behavior therefore depends on component lifecycle, not classes alone.</p>
+            <ol class="grid gap-3 md:grid-cols-3">
+                <li class="rounded-xl border border-slate-800 p-4"><strong class="text-rose-300">1. Enter</strong><p class="mt-1 text-sm text-slate-400">Insert a starting state, then transition to the open state.</p></li>
+                <li class="rounded-xl border border-slate-800 p-4"><strong class="text-rose-300">2. Exit</strong><p class="mt-1 text-sm text-slate-400">Apply the closed state while the element still exists.</p></li>
+                <li class="rounded-xl border border-slate-800 p-4"><strong class="text-rose-300">3. Remove</strong><p class="mt-1 text-sm text-slate-400">Remove it after <code>transitionend</code>, with a resilient fallback.</p></li>
+            </ol>
+            <div class="mt-4 rounded-lg border border-cyan-500/30 bg-cyan-500/10 p-4 text-cyan-100">Tailwind v4's <code>starting:</code> variant targets <code>@starting-style</code>. Combined with top-layer state such as <code>open:</code> and <code>transition-discrete</code>, it can simplify modern popover/dialog entrances. Check your required browser support and still design explicit exit lifecycles.</div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;div popover
+  class="transition-discrete transition duration-200
+         starting:open:opacity-0 starting:open:scale-95
+         open:opacity-100 open:scale-100
+         motion-reduce:transition-none"&gt;
+  Updated successfully
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">7. Reduced motion means provide an alternative</h2>
+            <p class="mb-4"><code>motion-safe:</code> applies when the user has not requested reduced motion. <code>motion-reduce:</code> applies when they have. Remove spatial travel, parallax, zoom, and continuous movement; preserve immediate feedback with static state changes or a brief opacity change where appropriate.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Default experience</th><th class="p-3">Reduced-motion alternative</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Panel slides across the viewport</td><td class="p-3">Panel appears immediately or fades briefly</td></tr><tr><td class="p-3">Spinner rotates continuously</td><td class="p-3">Static progress icon plus “Loading” text</td></tr><tr><td class="p-3">Card scales and lifts</td><td class="p-3">Border or background color changes</td></tr><tr><td class="p-3">Auto-playing decorative animation</td><td class="p-3">Static representative frame</td></tr></tbody>
+                </table>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">class="transition-colors
+       motion-safe:transition-transform
+       motion-safe:hover:-translate-y-1
+       motion-reduce:transform-none"
+
+class="motion-safe:animate-rise-in
+       motion-reduce:animate-none"</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Test the operating-system preference, keyboard interactions, interrupted animations, rapid repeated actions, low-powered devices, and the final state when motion is disabled.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">8. A production motion checklist</h2>
+            <ul class="grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 p-4">✓ The effect communicates feedback, continuity, or attention.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ Interactive feedback begins without an unnecessary delay.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ Transition properties are explicit and durations are consistent.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ Continuous animation stops when its state ends.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ Enter and exit lifecycles preserve a correct final state.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ Reduced motion removes displacement without removing meaning.</li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-rose-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Build a reusable “saved” notification entrance:</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>Create a semantic <code>--animate-notice-in</code> token and nested keyframes.</li>
+                    <li>Animate only opacity and transform, finishing at the normal resting state.</li>
+                    <li>Use the animation only when motion is safe.</li>
+                    <li>Keep the success icon and text visible when motion is reduced.</li>
+                    <li>Replay it from a button without relying on animation for the status meaning.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-rose-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-rose-300 group-open:border-b group-open:border-rose-500/30">View solution</summary>
+                    <div class="space-y-3 p-4">
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">@theme {
+  --animate-notice-in: notice-in 240ms var(--ease-productive) both;
+
+  @keyframes notice-in {
+    from {
+      opacity: 0;
+      transform: translateY(.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}</code></pre>
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;button id="show-notice" type="button"&gt;Save changes&lt;/button&gt;
+&lt;div id="saved-notice" role="status"
+  class="motion-safe:animate-notice-in motion-reduce:animate-none"&gt;
+  &lt;span aria-hidden="true"&gt;✓&lt;/span&gt; Changes saved
+&lt;/div&gt;
+
+&lt;script&gt;
+  const button = document.querySelector('#show-notice')
+  const notice = document.querySelector('#saved-notice')
+
+  button.addEventListener('click', () =&gt; {
+    notice.classList.remove('motion-safe:animate-notice-in')
+    void notice.offsetWidth
+    notice.classList.add('motion-safe:animate-notice-in')
+  })
+&lt;/script&gt;</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>Transitions connect known states; keyframes describe a timeline.</li>
+                <li>Explicit properties, short durations, and shared easing tokens keep motion predictable.</li>
+                <li>Transform and opacity are strong defaults, but real performance must be measured.</li>
+                <li>Tailwind v4 creates custom animation utilities from <code>--animate-*</code> theme variables.</li>
+                <li>Enter and exit behavior must coordinate CSS with the component lifecycle.</li>
+                <li><code>motion-safe:</code> and <code>motion-reduce:</code> preserve meaning while respecting user preferences.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-35.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 35</a>
+            <a href="./lesson-37.html" class="inline-flex items-center gap-2 rounded-xl bg-rose-500 px-6 py-3 font-bold text-white transition hover:bg-rose-400">Lesson 37 →</a>
+        </div>
+    </main>
+
+    <script>
+        const animationCard = document.querySelector('#animation-card')
+        const replayButton = document.querySelector('#replay-animation')
+        const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
+        const preferenceOutput = document.querySelector('#motion-preference')
+
+        function updateMotionPreference() {
+            preferenceOutput.textContent = motionPreference.matches
+                ? 'Reduced motion is active: the card appears without spatial animation.'
+                : 'Standard motion is active: replay the short entrance.'
+        }
+
+        replayButton.addEventListener('click', () => {
+            animationCard.classList.remove('motion-safe:animate-rise-in')
+            void animationCard.offsetWidth
+            animationCard.classList.add('motion-safe:animate-rise-in')
+        })
+        motionPreference.addEventListener('change', updateMotionPreference)
+        updateMotionPreference()
+    </script>
+</body>
+</html>

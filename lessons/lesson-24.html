@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 24 · Static, Inline & Shared Themes</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Lesson 24 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-emerald-400 font-semibold">Level 6 · Tailwind v4 Architecture</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Static, Inline & Shared Theme Variables</h1>
+        <p class="text-lg text-slate-400 mb-10">Control which tokens reach the compiled CSS, how token references resolve at runtime, and how one design system serves multiple applications.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Three options solve three different problems</h2>
+            <div class="grid sm:grid-cols-3 gap-3">
+                <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4"><code class="font-bold text-emerald-300">static</code><p class="mt-2 text-sm text-slate-400">Always emit every variable in the block.</p></div>
+                <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4"><code class="font-bold text-emerald-300">inline</code><p class="mt-2 text-sm text-slate-400">Inline a token's value into generated utility declarations.</p></div>
+                <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4"><code class="font-bold text-emerald-300">shared CSS</code><p class="mt-2 text-sm text-slate-400">Import the same theme contract into many builds.</p></div>
+            </div>
+            <p class="mt-4 text-sm text-slate-400">They are complementary. A shared theme file may itself contain normal, static, or inline theme blocks.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Default theme output is demand-driven</h2>
+            <p class="mb-4">Tailwind normally emits only the theme variables needed by detected utilities. This keeps application CSS smaller.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@theme {
+  --color-brand: #34d399;
+  --color-unused-experiment: #fb7185;
+}
+
+&lt;button class="bg-brand"&gt;Save&lt;/button&gt;
+
+/* --color-brand is needed by bg-brand.
+   The unused experiment does not need to be emitted. */</code></pre>
+            <div class="mt-4 bg-slate-900 border border-slate-800 rounded-lg p-4 text-sm text-slate-300"><strong class="text-white">Default choice:</strong> use ordinary <code>@theme</code> for application tokens consumed through Tailwind classes.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. <code>@theme static</code> guarantees emission</h2>
+            <p class="mb-4">Use the <code class="text-emerald-400">static</code> option when consumers need a CSS variable at runtime even if no detected utility references it.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">@theme static {
+  --color-exported-status: #34d399;
+}
+
+/* A chart, Web Component, or custom CSS can consume it directly. */
+.chart-success {
+  stroke: var(--color-exported-status);
+}</code></pre>
+            <div class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <span class="h-4 w-4 rounded-full" style="background-color: var(--color-exported-status)"></span>
+                <span>This dot reads <code>--color-exported-status</code> directly, not through a color utility.</span>
+            </div>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Tradeoff:</strong> static blocks can increase output because every variable is retained. Use them at explicit package or runtime boundaries—not automatically for the entire theme.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Why variable-to-variable references can surprise you</h2>
+            <p class="mb-4">Without <code>inline</code>, a generated utility usually references the theme variable. If that theme variable references another variable, CSS resolution and inheritance can occur at an unexpected scope.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@theme {
+  --color-runtime-accent: var(--app-accent);
+}
+
+/* Conceptually generated */
+.bg-runtime-accent {
+  background-color: var(--color-runtime-accent);
+}</code></pre>
+            <p class="mt-3 text-sm text-slate-400">This extra indirection is fine for fixed theme values. It is risky when the referenced variable is intentionally redefined in nested runtime scopes.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. <code>@theme inline</code> preserves runtime scope</h2>
+            <p class="mb-4">The <code class="text-emerald-400">inline</code> option places the configured value directly in the utility. The runtime variable resolves where the utility is used.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@theme inline {
+  --color-runtime-accent: var(--app-accent);
+  --color-runtime-surface: var(--app-surface);
+}
+
+/* Conceptually generated */
+.bg-runtime-accent {
+  background-color: var(--app-accent);
+}</code></pre>
+            <p class="mt-4 text-sm uppercase tracking-widest text-slate-500 font-bold">Live result 👇 Same utilities, different runtime scopes</p>
+            <div class="grid sm:grid-cols-2 gap-3 mt-3">
+                <article class="rounded-xl border border-runtime-accent bg-runtime-surface p-5"><p class="text-sm font-bold text-runtime-accent">DEFAULT BRAND</p><h3 class="font-bold text-white">Emerald runtime values</h3></article>
+                <article data-brand="violet" class="rounded-xl border border-runtime-accent bg-runtime-surface p-5"><p class="text-sm font-bold text-runtime-accent">VIOLET BRAND</p><h3 class="font-bold text-white">Scoped runtime values</h3></article>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">Both cards use identical Tailwind classes. The second card changes only the ordinary <code>--app-*</code> variables within its attribute scope.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Build a semantic runtime bridge</h2>
+            <p class="mb-4">A scalable theme has two layers: application-controlled runtime values and stable Tailwind-facing semantic names.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">:root {
+  --app-accent: #34d399;
+  --app-surface: #0f172a;
+}
+
+[data-brand="violet"] {
+  --app-accent: #a78bfa;
+  --app-surface: #2e1065;
+}
+
+@theme inline {
+  --color-runtime-accent: var(--app-accent);
+  --color-runtime-surface: var(--app-surface);
+}</code></pre>
+            <div class="mt-4 bg-slate-900 border border-slate-800 rounded-lg p-4 text-sm text-slate-300"><strong class="text-white">Why two layers?</strong> Components depend on stable classes like <code>bg-runtime-surface</code>. Brand selectors own the values, so switching themes does not rewrite component markup.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. Share themes as ordinary CSS</h2>
+            <p class="mb-4">Because Tailwind v4 configuration is CSS, a design-system theme can live in its own file or package and be imported by every application.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">/* src/shared-theme.css */
+@theme {
+  --color-course-accent: #34d399;
+  --color-course-surface: #0f172a;
+  --radius-course-card: 1rem;
+  --shadow-course-card: 0 18px 45px -24px rgb(0 0 0 / 0.65);
+}
+
+/* src/input.css */
+@import "tailwindcss";
+@import "./shared-theme.css";</code></pre>
+            <article class="rounded-course-card border border-course-accent/40 bg-course-surface p-5 shadow-course-card"><p class="text-sm font-bold text-course-accent">SHARED THEME FILE</p><h3 class="font-bold text-white">Imported tokens generate local utilities</h3><p class="mt-1 text-sm text-slate-400">The consuming build still scans its own source and emits the utilities it uses.</p></article>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">8. Package architecture for multiple apps</h2>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">packages/
+  brand-theme/
+    theme.css          ← @theme contract
+apps/
+  storefront/
+    app.css            ← imports tailwindcss + theme package
+  admin/
+    app.css            ← imports tailwindcss + theme package</code></pre>
+            <ul class="mt-4 space-y-2 text-sm text-slate-300">
+                <li><strong class="text-white">Theme package owns:</strong> shared token names, values, and compatibility.</li>
+                <li><strong class="text-white">Application owns:</strong> its source detection, local utilities, and optional overrides.</li>
+                <li><strong class="text-white">Components consume:</strong> stable utility names rather than raw brand values.</li>
+            </ul>
+            <p class="mt-3 text-sm text-slate-400">Import a published CSS package exactly like a local theme: <code>@import "@acme/brand/theme.css";</code>.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">9. Choose the smallest correct mode</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Requirement</th><th class="p-3">Choice</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Utility consumes a fixed token</td><td class="p-3">Normal <code>@theme</code></td></tr><tr><td class="p-3">External runtime code needs every token variable</td><td class="p-3"><code>@theme static</code></td></tr><tr><td class="p-3">Token aliases a variable overridden in nested scopes</td><td class="p-3"><code>@theme inline</code></td></tr><tr><td class="p-3">Several builds need one token contract</td><td class="p-3">Imported shared theme CSS</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-emerald-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Design a reusable multi-brand status card system that:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Defines shared radius and shadow tokens in a separate theme file.</li>
+                    <li>Maps semantic status utilities to runtime variables using <code>@theme inline</code>.</li>
+                    <li>Overrides runtime values inside a <code>data-brand="ocean"</code> scope.</li>
+                    <li>Guarantees one chart color is emitted with <code>@theme static</code>.</li>
+                    <li>Uses identical card classes for both brands.</li>
+                </ol>
+                <details class="mt-6 border border-emerald-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-emerald-300 group-open:border-b group-open:border-emerald-500/30">View solution</summary>
+                    <div class="p-4 space-y-3">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">/* shared-theme.css */
+@theme {
+  --radius-status-card: 1rem;
+  --shadow-status-card: 0 16px 40px -22px rgb(0 0 0 / 0.7);
+}</code></pre>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">/* app.css */
+@import "tailwindcss";
+@import "./shared-theme.css";
+
+:root {
+  --status-accent: #34d399;
+  --status-surface: #0f172a;
+}
+
+[data-brand="ocean"] {
+  --status-accent: #38bdf8;
+  --status-surface: #082f49;
+}
+
+@theme inline {
+  --color-status-accent: var(--status-accent);
+  --color-status-surface: var(--status-surface);
+}
+
+@theme static {
+  --color-chart-success: #22c55e;
+}</code></pre>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="rounded-status-card border border-status-accent
+  bg-status-surface p-5 shadow-status-card"&gt;
+  &lt;p class="font-bold text-status-accent"&gt;All systems operational&lt;/p&gt;
+&lt;/article&gt;
+
+&lt;div data-brand="ocean"&gt;
+  &lt;article class="rounded-status-card border border-status-accent
+    bg-status-surface p-5 shadow-status-card"&gt;
+    &lt;p class="font-bold text-status-accent"&gt;All systems operational&lt;/p&gt;
+  &lt;/article&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Normal <code>@theme</code> keeps token emission demand-driven.</li>
+                <li><code>@theme static</code> guarantees variables exist for non-utility consumers.</li>
+                <li><code>@theme inline</code> places referenced values directly in utility declarations.</li>
+                <li>Runtime variables and stable semantic utilities make multi-brand scopes maintainable.</li>
+                <li>Shared theme CSS gives multiple builds one versioned token contract.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-23.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 23</a>
+            <a href="./lesson-25.html" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: Source Detection →</a>
+        </div>
+    </main>
+</body>
+</html>

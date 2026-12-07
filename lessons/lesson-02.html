@@ -1,0 +1,152 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 2 · Spacing, Sizing & Colors</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+
+    <!-- Top nav -->
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-teal-400">Lesson 2 of 16</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+
+        <!-- Title -->
+        <p class="text-teal-400 font-semibold">Phase 1 · Foundations</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Spacing, Sizing & Colors</h1>
+        <p class="text-lg text-slate-400 mb-10">The core visual vocabulary you will use on almost every Tailwind element.</p>
+
+        <!-- Section 1 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. The 4px spacing scale</h2>
+            <p class="mb-4">Tailwind's numeric spacing scale is based on 4px: number × 4px. That means <code class="text-teal-400">p-1</code> is 4px, <code class="text-teal-400">p-4</code> is 16px, and <code class="text-teal-400">p-8</code> is 32px.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="grid sm:grid-cols-3 gap-4 mb-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-lg"><div class="p-1 bg-teal-500 text-slate-950 font-bold rounded">p-1</div></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg"><div class="p-4 bg-teal-500 text-slate-950 font-bold rounded">p-4</div></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg"><div class="p-8 bg-teal-500 text-slate-950 font-bold rounded">p-8</div></div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="p-1 bg-teal-500"&gt;p-1 = 4px&lt;/div&gt;
+&lt;div class="p-4 bg-teal-500"&gt;p-4 = 16px&lt;/div&gt;
+&lt;div class="p-8 bg-teal-500"&gt;p-8 = 32px&lt;/div&gt;</code></pre>
+        </section>
+
+        <!-- Section 2 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Padding utilities</h2>
+            <p class="mb-4">Use <code class="text-teal-400">p</code> for all sides, <code class="text-teal-400">px</code> for left/right, <code class="text-teal-400">py</code> for top/bottom, and <code class="text-teal-400">pt pr pb pl</code> for individual sides.</p>
+            <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                <div class="p-6 bg-slate-900 border border-teal-500/40 rounded-lg">p-6 on every side</div>
+                <div class="px-8 py-2 bg-slate-900 border border-teal-500/40 rounded-lg">px-8 py-2</div>
+                <div class="pt-8 pr-4 pb-2 pl-10 bg-slate-900 border border-teal-500/40 rounded-lg">pt-8 pr-4 pb-2 pl-10</div>
+                <div class="p-2 bg-slate-900 border border-teal-500/40 rounded-lg">p-2 compact</div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="p-6"&gt;all sides&lt;/div&gt;
+&lt;div class="px-8 py-2"&gt;horizontal and vertical&lt;/div&gt;
+&lt;div class="pt-8 pr-4 pb-2 pl-10"&gt;individual sides&lt;/div&gt;</code></pre>
+        </section>
+
+        <!-- Section 3 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Margin</h2>
+            <p class="mb-4">Margins use the same scale. <code class="text-teal-400">mx-auto</code> centers a block with a set width, <code class="text-teal-400">my</code> adds vertical spacing, and negative margins like <code class="text-teal-400">-mt-4</code> pull elements upward.</p>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 mb-4">
+                <div class="w-64 mx-auto bg-teal-500 text-slate-950 font-bold text-center p-3 rounded-lg mb-6">w-64 mx-auto</div>
+                <div class="my-4 bg-sky-500 text-white p-3 rounded-lg">my-4 creates vertical space</div>
+                <div class="-mt-4 ml-6 bg-rose-500 text-white p-3 rounded-lg w-48">-mt-4 pulls up</div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="w-64 mx-auto"&gt;Centered block&lt;/div&gt;
+&lt;div class="my-4"&gt;Vertical margin&lt;/div&gt;
+&lt;div class="-mt-4"&gt;Negative top margin&lt;/div&gt;</code></pre>
+        </section>
+
+        <!-- Section 4 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Space between children</h2>
+            <p class="mb-4"><code class="text-teal-400">space-x-4</code> adds horizontal space between direct children. <code class="text-teal-400">space-y-4</code> does the same vertically.</p>
+            <div class="mb-4 space-y-4">
+                <div class="flex space-x-4"><div class="size-12 bg-teal-500 rounded-lg"></div><div class="size-12 bg-teal-500 rounded-lg"></div><div class="size-12 bg-teal-500 rounded-lg"></div></div>
+                <div class="space-y-4"><div class="h-10 bg-slate-800 rounded-lg p-2">Item one</div><div class="h-10 bg-slate-800 rounded-lg p-2">Item two</div><div class="h-10 bg-slate-800 rounded-lg p-2">Item three</div></div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="flex space-x-4"&gt;...&lt;/div&gt;
+&lt;div class="space-y-4"&gt;...&lt;/div&gt;</code></pre>
+        </section>
+
+        <!-- Section 5 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Width & height</h2>
+            <p class="mb-4">Sizing utilities cover percentages, fixed scale values, viewport minimums, max widths, and v4's convenient <code class="text-teal-400">size-*</code> shortcut for equal width and height.</p>
+            <div class="space-y-3 mb-4">
+                <div class="w-full bg-teal-500 text-slate-950 font-bold p-2 rounded">w-full</div>
+                <div class="w-1/2 bg-sky-500 text-white p-2 rounded">w-1/2</div>
+                <div class="w-64 h-32 bg-indigo-500 text-white p-2 rounded">w-64 h-32</div>
+                <div class="max-w-md bg-slate-800 border border-slate-700 p-3 rounded">max-w-md limits line length</div>
+                <div class="size-20 bg-rose-500 text-white rounded-lg flex items-center justify-center font-bold">size-20</div>
+                <div class="min-h-screen bg-slate-900 border border-slate-800 rounded-lg p-3">min-h-screen is at least the viewport height; this demo shows the class on a nested box.</div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="w-full"&gt;Full width&lt;/div&gt;
+&lt;div class="w-1/2"&gt;Half width&lt;/div&gt;
+&lt;div class="w-64 h-32"&gt;Fixed size&lt;/div&gt;
+&lt;div class="min-h-screen max-w-md"&gt;Viewport minimum and max width&lt;/div&gt;
+&lt;div class="size-20"&gt;Equal width and height&lt;/div&gt;</code></pre>
+        </section>
+
+        <!-- Section 6 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. The color system</h2>
+            <p class="mb-4">Tailwind colors are named palettes × shades from 50 to 950. Use them for backgrounds, text, borders, and opacity modifiers like <code class="text-teal-400">bg-teal-500/50</code>.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 text-xs font-bold text-center">
+                <div class="bg-slate-500 text-white p-3 rounded">slate</div><div class="bg-gray-500 text-white p-3 rounded">gray</div><div class="bg-red-500 text-white p-3 rounded">red</div><div class="bg-orange-500 text-white p-3 rounded">orange</div>
+                <div class="bg-amber-500 text-slate-950 p-3 rounded">amber</div><div class="bg-yellow-500 text-slate-950 p-3 rounded">yellow</div><div class="bg-lime-500 text-slate-950 p-3 rounded">lime</div><div class="bg-green-500 text-white p-3 rounded">green</div>
+                <div class="bg-emerald-500 text-white p-3 rounded">emerald</div><div class="bg-teal-500 text-white p-3 rounded">teal</div><div class="bg-sky-500 text-white p-3 rounded">sky</div><div class="bg-blue-500 text-white p-3 rounded">blue</div>
+                <div class="bg-indigo-500 text-white p-3 rounded">indigo</div><div class="bg-violet-500 text-white p-3 rounded">violet</div><div class="bg-purple-500 text-white p-3 rounded">purple</div><div class="bg-fuchsia-500 text-white p-3 rounded">fuchsia</div>
+                <div class="bg-pink-500 text-white p-3 rounded">pink</div><div class="bg-rose-500 text-white p-3 rounded">rose</div><div class="bg-teal-500/50 text-white border border-teal-300 p-3 rounded">bg-teal-500/50</div><div class="bg-slate-900 text-teal-300 border border-teal-500 p-3 rounded">text + border</div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="bg-teal-500 text-white border border-teal-300"&gt;Color utilities&lt;/div&gt;
+&lt;div class="bg-teal-500/50"&gt;50% opacity background&lt;/div&gt;
+&lt;p class="text-rose-400"&gt;Colored text&lt;/p&gt;</code></pre>
+        </section>
+
+        <!-- Exercise -->
+        <section class="mb-12"><div class="bg-teal-500/10 border border-teal-500/40 rounded-xl p-6">
+            <h2 class="text-2xl font-bold text-teal-300 mb-4">🎯 Your Exercise</h2>
+            <p class="mb-4">Build a centered profile card.</p>
+            <ol class="list-decimal list-inside space-y-1 mb-4 text-slate-300">
+                <li>Use <code class="text-teal-400">max-w-md mx-auto</code> to center it.</li>
+                <li>Add <code class="text-teal-400">bg-slate-900 border border-slate-800 rounded-xl p-8</code>.</li>
+                <li>Create an avatar with <code class="text-teal-400">size-20 bg-teal-500 rounded-full mx-auto</code>.</li>
+                <li>Add a name, role, and button using teal text and background colors.</li>
+            </ol>
+            <p class="text-slate-300">Experiment with <code class="text-teal-400">p-6</code>, <code class="text-teal-400">p-10</code>, and different palette names.</p>
+            <details class="mt-6 border border-teal-500/40 rounded-lg bg-slate-950/40 group">
+                <summary class="cursor-pointer p-4 font-semibold text-teal-300 group-open:border-b group-open:border-teal-500/30">View solution</summary>
+                <div class="p-4"><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="max-w-md mx-auto bg-slate-900 border border-slate-800 rounded-xl p-8 text-center"&gt;
+  &lt;div class="size-20 bg-teal-500 rounded-full mx-auto grid place-items-center text-2xl font-bold text-slate-950"&gt;AL&lt;/div&gt;
+  &lt;h2 class="mt-4 text-xl font-bold text-white"&gt;Ada Lovelace&lt;/h2&gt;
+  &lt;p class="text-teal-400"&gt;Frontend Engineer&lt;/p&gt;
+  &lt;button class="mt-5 bg-teal-500 text-slate-950 font-semibold px-5 py-2 rounded-lg"&gt;View profile&lt;/button&gt;
+&lt;/article&gt;</code></pre></div>
+            </details>
+        </div></section>
+
+        <!-- Recap -->
+        <section class="mb-12"><h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2><ul class="list-disc list-inside space-y-1 text-slate-300">
+            <li>Spacing numbers map to number × 4px.</li><li>Padding and margin can target all, axis, or individual sides.</li><li><code class="text-teal-400">mx-auto</code> centers fixed-width blocks.</li><li>Sizing includes width, height, max width, viewport minimums, and <code class="text-teal-400">size-*</code>.</li><li>Colors combine palette, shade, property, and optional opacity.</li>
+        </ul></section>
+
+        <!-- Next -->
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./lesson-01.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./lesson-03.html" class="inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: Typography →</a>
+        </div>
+
+    </main>
+</body>
+</html>

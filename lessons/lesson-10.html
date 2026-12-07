@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 10 · Buttons & Badges</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-sky-400">Lesson 10 of 16</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-sky-400 font-semibold">Phase 2 · Real Components</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Buttons & Badges</h1>
+        <p class="text-lg text-slate-400 mb-10">Turn a plain button into a reusable component with clear variants, sizes, and interaction states.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. The base button recipe</h2>
+            <p class="mb-4">Start with padding, a rounded shape, strong text, and a background. These utilities create the shared foundation for every variant.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <button class="bg-sky-500 text-slate-950 px-4 py-2 rounded-lg font-semibold mb-4">Save changes</button>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;button class="bg-sky-500 text-slate-950 px-4 py-2 rounded-lg font-semibold"&gt;
+  Save changes
+&lt;/button&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Primary, secondary, outline & ghost</h2>
+            <p class="mb-4">Use visual weight to show priority: primary for the main action, secondary or outline for alternatives, and ghost for low-emphasis actions.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="flex flex-wrap gap-3 mb-4">
+                <button class="bg-sky-500 text-slate-950 px-4 py-2 rounded-lg font-semibold">Primary</button>
+                <button class="bg-slate-700 text-white px-4 py-2 rounded-lg font-semibold">Secondary</button>
+                <button class="border border-sky-500 text-sky-400 px-4 py-2 rounded-lg font-semibold">Outline</button>
+                <button class="text-sky-400 px-4 py-2 rounded-lg font-semibold">Ghost</button>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;button class="bg-sky-500 ..."&gt;Primary&lt;/button&gt;
+&lt;button class="bg-slate-700 ..."&gt;Secondary&lt;/button&gt;
+&lt;button class="border border-sky-500 text-sky-400 ..."&gt;Outline&lt;/button&gt;
+&lt;button class="text-sky-400 ..."&gt;Ghost&lt;/button&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Sizes and interaction states</h2>
+            <p class="mb-4">Change padding and text size for small, base, and large buttons. Add hover, active, focus, disabled, and transition utilities so every state communicates clearly.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="flex flex-wrap items-center gap-3 mb-4">
+                <button class="bg-sky-500 text-slate-950 text-sm px-3 py-1.5 rounded-md font-semibold">Small</button>
+                <button class="bg-sky-500 hover:bg-sky-400 active:scale-95 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-2 focus:ring-offset-slate-950 text-slate-950 px-4 py-2 rounded-lg font-semibold transition">Interactive</button>
+                <button class="bg-sky-500 text-slate-950 text-lg px-6 py-3 rounded-xl font-semibold">Large</button>
+                <button disabled class="bg-sky-500 text-slate-950 px-4 py-2 rounded-lg font-semibold opacity-40 cursor-not-allowed">Disabled</button>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;button class="hover:bg-sky-400 active:scale-95 focus:ring-2
+  disabled:opacity-40 disabled:cursor-not-allowed transition"&gt;...&lt;/button&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Icons, full width, badges & groups</h2>
+            <p class="mb-4"><code class="text-sky-400">inline-flex items-center gap-2</code> aligns an icon with text; <code class="text-sky-400">w-full</code> creates a form action. Badges use compact text and <code class="text-sky-400">rounded-full</code>.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="space-y-4 mb-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <button class="inline-flex items-center gap-2 bg-sky-500 text-slate-950 px-4 py-2 rounded-lg font-semibold"><span aria-hidden="true">＋</span> New item</button>
+                    <span class="rounded-full text-xs px-2.5 py-1 bg-emerald-500/15 text-emerald-400 font-bold">Live</span>
+                    <span class="rounded-full text-xs px-2.5 py-1 bg-amber-500/15 text-amber-400 font-bold">Pending</span>
+                    <span class="rounded-full text-xs px-2.5 py-1 bg-red-500/15 text-red-400 font-bold">Failed</span>
+                </div>
+                <button class="w-full bg-sky-500 text-slate-950 px-4 py-2 rounded-lg font-semibold">Continue</button>
+                <div class="inline-flex"><button class="border border-slate-700 px-3 py-2 rounded-l-lg hover:bg-slate-800">Day</button><button class="border-y border-r border-slate-700 px-3 py-2 rounded-r-lg hover:bg-slate-800">Week</button></div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;button class="inline-flex items-center gap-2 ..."&gt;＋ New item&lt;/button&gt;
+&lt;span class="rounded-full text-xs px-2.5 py-1 ..."&gt;Live&lt;/span&gt;
+&lt;button class="w-full ..."&gt;Continue&lt;/button&gt;</code></pre>
+        </section>
+
+        <section class="mb-12"><div class="bg-sky-500/10 border border-sky-500/40 rounded-xl p-6">
+            <h2 class="text-2xl font-bold text-sky-300 mb-4">🎯 Your Exercise</h2>
+            <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                <li>Build a responsive row containing primary, secondary, outline, and ghost buttons.</li>
+                <li>Add hover, focus, active, and disabled states.</li>
+                <li>Add three colored status badges: success, warning, and error.</li>
+            </ol>
+            <details class="mt-6 border border-sky-500/40 rounded-lg bg-slate-950/40 group"><summary class="cursor-pointer p-4 font-semibold text-sky-300 group-open:border-b group-open:border-sky-500/30">View solution</summary><div class="p-4"><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="flex flex-col sm:flex-row flex-wrap gap-3"&gt;
+  &lt;button class="bg-sky-500 hover:bg-sky-400 active:scale-95 focus:ring-2 focus:ring-sky-300 px-4 py-2 rounded-lg"&gt;Primary&lt;/button&gt;
+  &lt;button class="bg-slate-700 hover:bg-slate-600 active:scale-95 focus:ring-2 focus:ring-slate-400 px-4 py-2 rounded-lg"&gt;Secondary&lt;/button&gt;
+  &lt;button class="border border-sky-500 hover:bg-sky-500/10 active:scale-95 focus:ring-2 focus:ring-sky-300 px-4 py-2 rounded-lg"&gt;Outline&lt;/button&gt;
+  &lt;button class="hover:bg-slate-800 active:scale-95 focus:ring-2 focus:ring-slate-500 disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 rounded-lg" disabled&gt;Ghost&lt;/button&gt;
+&lt;/div&gt;
+&lt;div class="mt-4 flex gap-2"&gt;&lt;span class="bg-green-500/20 text-green-300 px-2 py-1 rounded-full"&gt;Success&lt;/span&gt;&lt;span class="bg-amber-500/20 text-amber-300 px-2 py-1 rounded-full"&gt;Warning&lt;/span&gt;&lt;span class="bg-red-500/20 text-red-300 px-2 py-1 rounded-full"&gt;Error&lt;/span&gt;&lt;/div&gt;</code></pre></div></details>
+        </div></section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Padding, radius, font weight, and color form the base recipe.</li>
+                <li>Variants communicate action priority; sizes fit different contexts.</li>
+                <li>Interactive states and visible focus rings make buttons feel complete.</li>
+                <li>Badges are compact labels, not actions.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./lesson-09.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./lesson-11.html" class="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: Dark Mode →</a>
+        </div>
+    </main>
+</body>
+</html>

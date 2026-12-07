@@ -1,0 +1,7 @@
+/* Reusable design tokens that can be imported by multiple applications. */
+@theme {
+  --color-course-accent: #34d399;
+  --color-course-surface: #0f172a;
+  --radius-course-card: 1rem;
+  --shadow-course-card: 0 18px 45px -24px rgb(0 0 0 / 0.65);
+}

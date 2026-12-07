@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 19 · Groups & Peers</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-cyan-400">Lesson 19 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-cyan-400 font-semibold">Level 5 · Advanced Variants & Selectors</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4"><code>group-*</code>, <code>peer-*</code>, and Named States</h1>
+        <p class="text-lg text-slate-400 mb-10">Style one element from the state of a parent or previous sibling—without writing custom CSS or JavaScript.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. The relationship decides the tool</h2>
+            <p class="mb-4">Both patterns expose another element's state, but they travel through different HTML relationships.</p>
+            <div class="grid sm:grid-cols-2 gap-3">
+                <div class="bg-slate-900 border border-cyan-500/40 rounded-lg p-4"><code class="text-cyan-400 font-bold">group-*</code><p class="text-sm text-slate-400 mt-1">A marked <strong class="text-white">ancestor</strong> controls any descendant.</p></div>
+                <div class="bg-slate-900 border border-cyan-500/40 rounded-lg p-4"><code class="text-cyan-400 font-bold">peer-*</code><p class="text-sm text-slate-400 mt-1">A marked <strong class="text-white">previous sibling</strong> controls later siblings.</p></div>
+            </div>
+            <pre class="mt-4 bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="group"&gt;
+  &lt;span class="group-hover:text-cyan-400"&gt;Descendant&lt;/span&gt;
+&lt;/div&gt;
+
+&lt;input class="peer" type="checkbox"&gt;
+&lt;span class="peer-checked:text-cyan-400"&gt;Later sibling&lt;/span&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Groups handle more than hover</h2>
+            <p class="mb-4">Mark an ancestor with <code class="text-cyan-400">group</code>, then combine it with states such as <code>group-focus-within</code>, <code>group-active</code>, and <code>group-open</code>.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇 Hover the card or focus its link</p>
+            <article class="group rounded-xl border border-slate-800 bg-slate-900 p-5 transition hover:border-cyan-500/60 focus-within:border-cyan-400 focus-within:ring-2 focus-within:ring-cyan-500/20 mb-4">
+                <div class="flex items-start gap-4">
+                    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-slate-800 text-xl transition group-hover:bg-cyan-500 group-hover:text-slate-950 group-focus-within:bg-cyan-500 group-focus-within:text-slate-950">↗</span>
+                    <div><h3 class="font-bold text-white transition group-hover:text-cyan-300 group-focus-within:text-cyan-300">Team activity</h3><p class="text-sm text-slate-400">The ancestor reacts when any descendant receives focus.</p><a href="#group-details" class="mt-2 inline-block text-sm font-semibold text-cyan-400 outline-none">View activity</a></div>
+                </div>
+            </article>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="group focus-within:ring-2"&gt;
+  &lt;h3 class="group-hover:text-cyan-300
+    group-focus-within:text-cyan-300"&gt;Team activity&lt;/h3&gt;
+  &lt;a href="/activity"&gt;View activity&lt;/a&gt;
+&lt;/article&gt;</code></pre>
+        </section>
+
+        <section id="group-details" class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Native state works with groups</h2>
+            <p class="mb-4">A <code>&lt;details&gt;</code> element owns a real <code>open</code> state. Mark it as a group so descendants can respond through <code class="text-cyan-400">group-open:*</code>.</p>
+            <details class="group rounded-xl border border-slate-800 bg-slate-900 mb-4 open:border-cyan-500/50">
+                <summary class="flex cursor-pointer list-none items-center justify-between p-4 font-semibold text-white">What changed this week?<span class="text-cyan-400 transition group-open:rotate-45">+</span></summary>
+                <p class="border-t border-slate-800 p-4 text-sm text-slate-400">Twelve tasks were completed and three new teammates joined.</p>
+            </details>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;details class="group"&gt;
+  &lt;summary&gt;Question &lt;span class="group-open:rotate-45"&gt;+&lt;/span&gt;&lt;/summary&gt;
+  &lt;p&gt;Answer&lt;/p&gt;
+&lt;/details&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Name groups in nested components</h2>
+            <p class="mb-4">A plain <code>group-hover:</code> can become ambiguous when groups are nested. Give each group a name with <code class="text-cyan-400">group/<em>name</em></code>, then target exactly that ancestor with <code class="text-cyan-400">group-hover/<em>name</em>:</code>.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇 Hover the panel, then each row</p>
+            <div class="group/panel rounded-xl border border-slate-800 bg-slate-900 p-4 mb-4">
+                <h3 class="mb-3 font-bold text-white transition group-hover/panel:text-cyan-300">Project members</h3>
+                <div class="space-y-2">
+                    <a href="#" class="group/member flex items-center justify-between rounded-lg bg-slate-800 p-3"><span class="transition group-hover/member:translate-x-1 group-hover/member:text-white">Amina · Designer</span><span class="opacity-0 transition group-hover/member:opacity-100">View →</span></a>
+                    <a href="#" class="group/member flex items-center justify-between rounded-lg bg-slate-800 p-3"><span class="transition group-hover/member:translate-x-1 group-hover/member:text-white">Noah · Developer</span><span class="opacity-0 transition group-hover/member:opacity-100">View →</span></a>
+                </div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="group/panel"&gt;
+  &lt;h3 class="group-hover/panel:text-cyan-300"&gt;Members&lt;/h3&gt;
+  &lt;a class="group/member"&gt;
+    &lt;span class="group-hover/member:translate-x-1"&gt;Amina&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Peers expose form state to siblings</h2>
+            <p class="mb-4">Add <code class="text-cyan-400">peer</code> to a form control. Elements after it can react to states such as <code>peer-checked</code>, <code>peer-focus-visible</code>, <code>peer-required</code>, and <code>peer-invalid</code>.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇 Toggle the checkbox</p>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5 mb-4">
+                <input id="weekly-summary" type="checkbox" class="peer sr-only">
+                <label for="weekly-summary" class="flex cursor-pointer items-center justify-between rounded-lg border border-slate-700 p-4 transition peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-400 peer-checked:border-cyan-500 peer-checked:bg-cyan-500/10">
+                    <span><strong class="block text-white">Weekly summary</strong><span class="text-sm text-slate-400">Receive one report every Friday.</span></span>
+                    <span class="relative h-6 w-11 rounded-full bg-slate-700 transition peer-checked:bg-cyan-500 after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5"></span>
+                </label>
+                <p class="mt-3 hidden text-sm text-cyan-300 peer-checked:block">Weekly summaries are enabled.</p>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;input id="summary" type="checkbox" class="peer sr-only"&gt;
+&lt;label for="summary" class="peer-focus-visible:ring-2
+  peer-checked:border-cyan-500"&gt;Weekly summary&lt;/label&gt;
+&lt;p class="hidden peer-checked:block"&gt;Enabled&lt;/p&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Name peers when several controls share a scope</h2>
+            <p class="mb-4">Use <code class="text-cyan-400">peer/email</code> and <code class="text-cyan-400">peer-invalid/email:</code> to document which control owns a message. Names are especially valuable in forms with several peer controls.</p>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5 mb-4">
+                <label for="lesson-email" class="mb-2 block text-sm font-semibold text-white">Work email</label>
+                <input id="lesson-email" type="email" required placeholder="you@company.com" class="peer/email w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 outline-none transition focus:border-cyan-400 invalid:border-rose-500/70">
+                <p class="mt-2 hidden text-sm text-rose-400 peer-invalid/email:block">Enter a valid email address.</p>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;input type="email" required class="peer/email"&gt;
+&lt;p class="hidden peer-invalid/email:block"&gt;
+  Enter a valid email address.
+&lt;/p&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. The peer ordering rule</h2>
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200 mb-4"><strong>A peer can style only later siblings.</strong> CSS's subsequent-sibling selector cannot travel backward or select a parent.</div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;!-- ✅ The target comes after the peer --&gt;
+&lt;input class="peer"&gt;
+&lt;p class="peer-invalid:block"&gt;Error&lt;/p&gt;
+
+&lt;!-- ❌ This target appears before the peer --&gt;
+&lt;p class="peer-invalid:block"&gt;Error&lt;/p&gt;
+&lt;input class="peer"&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">If the relationship is “ancestor reacts to descendant,” use <code>has-*</code>, which is covered in Lesson 20.</p>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-cyan-500/10 border border-cyan-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-cyan-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Build an accessible notification preference that:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Uses a visually hidden checkbox named <code>peer/alerts</code>.</li>
+                    <li>Changes the label border and background when checked.</li>
+                    <li>Shows a status message only when checked.</li>
+                    <li>Shows a visible focus ring for keyboard users.</li>
+                    <li>Uses <code>group/option</code> so hovering the whole row changes its icon.</li>
+                </ol>
+                <details class="mt-6 border border-cyan-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-cyan-300 group-open:border-b group-open:border-cyan-500/30">View solution</summary>
+                    <div class="p-4">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="group/option"&gt;
+  &lt;input id="alerts" type="checkbox" class="peer/alerts sr-only"&gt;
+
+  &lt;label for="alerts" class="flex cursor-pointer items-center gap-3
+    rounded-xl border border-slate-700 bg-slate-900 p-4 transition
+    peer-focus-visible/alerts:ring-2 peer-focus-visible/alerts:ring-cyan-400
+    peer-checked/alerts:border-cyan-500 peer-checked/alerts:bg-cyan-500/10"&gt;
+    &lt;span class="grid h-10 w-10 place-items-center rounded-lg bg-slate-800
+      transition group-hover/option:bg-cyan-500 group-hover/option:text-slate-950"&gt;
+      🔔
+    &lt;/span&gt;
+    &lt;span&gt;
+      &lt;strong class="block text-white"&gt;Security alerts&lt;/strong&gt;
+      &lt;span class="text-sm text-slate-400"&gt;Important account activity.&lt;/span&gt;
+    &lt;/span&gt;
+  &lt;/label&gt;
+
+  &lt;p class="mt-2 hidden text-sm text-cyan-300 peer-checked/alerts:block"&gt;
+    Security alerts are enabled.
+  &lt;/p&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li><code>group-*</code> lets descendants react to an ancestor's state.</li>
+                <li><code>peer-*</code> lets later siblings react to a marked sibling's state.</li>
+                <li>Both patterns support many states—not only hover and checked.</li>
+                <li>Names such as <code>group/menu</code> and <code>peer/email</code> remove ambiguity.</li>
+                <li>Keep native controls accessible even when visually hiding them.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-18.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 18</a>
+            <a href="./lesson-20.html" class="inline-flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: Advanced Selectors →</a>
+        </div>
+    </main>
+</body>
+</html>

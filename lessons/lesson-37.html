@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 37 · Advanced Grid & Dashboards</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-violet-400">Lesson 37 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-violet-400">Level 8 · Advanced Layout & Visual Design</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Advanced Grid, Subgrid, Dense Layouts & Dashboards</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Move beyond equal columns. You will design explicit and implicit tracks, place dashboard regions, align nested content with subgrid, use dense packing responsibly, and preserve a logical source order at every breakpoint.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. Think in tracks, lines, and placement</h2>
+            <p class="mb-4">Grid is a two-dimensional formatting system. The container defines tracks and gaps; direct children occupy cells bounded by numbered lines.</p>
+            <div class="grid gap-3 sm:grid-cols-3">
+                <article class="rounded-xl border border-violet-500/30 bg-violet-500/10 p-4"><h3 class="font-bold text-violet-300">Explicit grid</h3><p class="mt-1 text-sm text-slate-400">Tracks declared by <code>grid-cols-*</code> and <code>grid-rows-*</code>.</p></article>
+                <article class="rounded-xl border border-violet-500/30 bg-violet-500/10 p-4"><h3 class="font-bold text-violet-300">Implicit grid</h3><p class="mt-1 text-sm text-slate-400">Extra tracks created when content has nowhere explicit to go.</p></article>
+                <article class="rounded-xl border border-violet-500/30 bg-violet-500/10 p-4"><h3 class="font-bold text-violet-300">Placement</h3><p class="mt-1 text-sm text-slate-400">Auto-placement or explicit starts, ends, and spans.</p></article>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;div class="grid grid-cols-12 gap-4"&gt;
+  &lt;aside class="col-span-3"&gt;Sidebar&lt;/aside&gt;
+  &lt;main class="col-span-9"&gt;Workspace&lt;/main&gt;
+&lt;/div&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">The familiar twelve-column grid is a coordination tool, not a requirement. Use the fewest tracks that express the layout.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. Size tracks for content, not screenshots</h2>
+            <p class="mb-4">Equal fractions are only one option. Combine intrinsic sizing, flexible tracks, and minimums so content can grow without forcing overflow.</p>
+            <div class="grid gap-5 lg:grid-cols-2">
+                <div class="grid grid-cols-[minmax(0,2fr)_minmax(10rem,1fr)] gap-3 rounded-xl border border-slate-800 bg-slate-900 p-4">
+                    <div class="min-w-0 rounded-lg bg-violet-500/15 p-4"><strong class="text-violet-300">Flexible workspace</strong><p class="mt-1 truncate text-sm text-slate-400">Long content can shrink because the track uses minmax(0, 2fr).</p></div>
+                    <div class="rounded-lg bg-slate-800 p-4"><strong class="text-white">Stable rail</strong><p class="mt-1 text-sm text-slate-400">At least 10rem.</p></div>
+                </div>
+                <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">grid-cols-[minmax(0,2fr)_minmax(10rem,1fr)]
+
+grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]
+
+grid-cols-(--dashboard-tracks)</code></pre>
+            </div>
+            <div class="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-amber-200"><strong>Why <code>minmax(0, 1fr)</code>?</strong> A flexible track otherwise has an automatic content-based minimum. Zero permits it to shrink; the item may still need <code>min-w-0</code> and an intentional overflow strategy.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. Build dashboards mobile-first</h2>
+            <p class="mb-4">Start with a readable single-column source order. Add shared columns when space allows, then let each region span the tracks it needs.</p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-12">
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-4 xl:col-span-3"><p class="text-xs uppercase tracking-widest text-slate-500">Revenue</p><p class="mt-2 text-2xl font-bold text-white">$84,240</p><p class="text-sm text-emerald-400">↑ 12.4%</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-4 xl:col-span-3"><p class="text-xs uppercase tracking-widest text-slate-500">Orders</p><p class="mt-2 text-2xl font-bold text-white">1,284</p><p class="text-sm text-emerald-400">↑ 8.1%</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-4 xl:col-span-3"><p class="text-xs uppercase tracking-widest text-slate-500">Refunds</p><p class="mt-2 text-2xl font-bold text-white">2.4%</p><p class="text-sm text-slate-400">Within target</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-4 xl:col-span-3"><p class="text-xs uppercase tracking-widest text-slate-500">Conversion</p><p class="mt-2 text-2xl font-bold text-white">4.8%</p><p class="text-sm text-rose-400">↓ 0.3%</p></article>
+                <article class="min-h-52 rounded-xl border border-violet-500/30 bg-violet-500/10 p-5 sm:col-span-2 xl:col-span-8"><h3 class="font-bold text-white">Revenue trend</h3><div class="mt-8 flex h-28 items-end gap-2" aria-label="Decorative revenue trend"><span class="h-[35%] flex-1 rounded-t bg-violet-500/40"></span><span class="h-[48%] flex-1 rounded-t bg-violet-500/50"></span><span class="h-[44%] flex-1 rounded-t bg-violet-500/50"></span><span class="h-[67%] flex-1 rounded-t bg-violet-500/60"></span><span class="h-[58%] flex-1 rounded-t bg-violet-500/60"></span><span class="h-[82%] flex-1 rounded-t bg-violet-400"></span></div></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5 sm:col-span-2 xl:col-span-4"><h3 class="font-bold text-white">Channel mix</h3><ul class="mt-4 space-y-3 text-sm"><li class="flex justify-between"><span class="text-slate-400">Organic</span><strong>46%</strong></li><li class="flex justify-between"><span class="text-slate-400">Paid</span><strong>31%</strong></li><li class="flex justify-between"><span class="text-slate-400">Referral</span><strong>23%</strong></li></ul></article>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-12"&gt;
+  &lt;article class="xl:col-span-3"&gt;Metric&lt;/article&gt;
+  &lt;article class="sm:col-span-2 xl:col-span-8"&gt;Chart&lt;/article&gt;
+  &lt;article class="sm:col-span-2 xl:col-span-4"&gt;Breakdown&lt;/article&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Place by line only when the design requires it</h2>
+            <p class="mb-4">Spans compose well with auto-placement. Starts and ends are useful for deliberate overlap or fixed regions, but excessive coordinates make responsive changes brittle.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Intent</th><th class="p-3">Utility</th><th class="p-3">Result</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Span four tracks</td><td class="p-3"><code>col-span-4</code></td><td class="p-3"><code>span 4 / span 4</code></td></tr><tr><td class="p-3">Cover the explicit grid</td><td class="p-3"><code>col-span-full</code></td><td class="p-3">Line 1 to -1</td></tr><tr><td class="p-3">Start at line 3</td><td class="p-3"><code>col-start-3</code></td><td class="p-3">Explicit placement</td></tr><tr><td class="p-3">Custom named lines</td><td class="p-3"><code>col-[content-start/content-end]</code></td><td class="p-3">Arbitrary grid-column value</td></tr></tbody>
+                </table>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">Visual placement does not rewrite DOM order. Keep headings, controls, and content in a logical reading and focus sequence.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Subgrid aligns nested component anatomy</h2>
+            <p class="mb-4">A nested grid normally creates independent tracks. <code>grid-cols-subgrid</code> or <code>grid-rows-subgrid</code> adopts the parent tracks across the lines the child spans.</p>
+            <div class="grid gap-x-4 gap-y-0 md:grid-cols-3">
+                <article class="grid grid-rows-subgrid row-span-3 gap-0 rounded-xl border border-slate-800 bg-slate-900 p-5"><div><p class="text-xs font-bold uppercase tracking-widest text-violet-400">Starter</p><h3 class="mt-1 text-xl font-bold text-white">For experiments</h3></div><p class="my-4 text-sm text-slate-400">Essential tools for prototypes and personal projects.</p><a href="#subgrid-code" class="self-end rounded-lg border border-violet-500/50 px-4 py-2 text-center font-semibold text-violet-300 hover:bg-violet-500/10">Choose Starter</a></article>
+                <article class="grid grid-rows-subgrid row-span-3 gap-0 rounded-xl border border-violet-500 bg-violet-500/10 p-5"><div><p class="text-xs font-bold uppercase tracking-widest text-violet-400">Team</p><h3 class="mt-1 text-xl font-bold text-white">Collaboration without limits</h3></div><p class="my-4 text-sm text-slate-300">Shared workspaces, review flows, permissions, audit history, and priority support.</p><a href="#subgrid-code" class="self-end rounded-lg bg-violet-500 px-4 py-2 text-center font-bold text-white hover:bg-violet-400">Choose Team</a></article>
+                <article class="grid grid-rows-subgrid row-span-3 gap-0 rounded-xl border border-slate-800 bg-slate-900 p-5"><div><p class="text-xs font-bold uppercase tracking-widest text-violet-400">Scale</p><h3 class="mt-1 text-xl font-bold text-white">For organizations</h3></div><p class="my-4 text-sm text-slate-400">Governance, provisioning, custom retention, and dedicated support.</p><a href="#subgrid-code" class="self-end rounded-lg border border-violet-500/50 px-4 py-2 text-center font-semibold text-violet-300 hover:bg-violet-500/10">Contact sales</a></article>
+            </div>
+            <pre id="subgrid-code" class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;div class="grid gap-x-4 gap-y-0 md:grid-cols-3"&gt;
+  &lt;article class="grid row-span-3 grid-rows-subgrid"&gt;
+    &lt;header&gt;Plan and title&lt;/header&gt;
+    &lt;p&gt;Description of any length&lt;/p&gt;
+    &lt;a href="..."&gt;Choose plan&lt;/a&gt;
+  &lt;/article&gt;
+  &lt;!-- More cards use the same three inherited rows. --&gt;
+&lt;/div&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">The cards remain semantic articles. Subgrid aligns their title, description, and action rows without fixed heights or JavaScript measurement.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. Dense packing trades visual order for fewer holes</h2>
+            <p class="mb-4"><code>grid-flow-row-dense</code> lets later items backfill earlier empty cells. This is appropriate for independent visual tiles, but dangerous when sequence carries meaning.</p>
+            <div class="mb-4 flex flex-wrap items-center gap-3">
+                <button id="toggle-density" type="button" aria-pressed="false" class="rounded-lg bg-violet-500 px-4 py-2 font-bold text-white hover:bg-violet-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400">Enable dense packing</button>
+                <p id="density-status" role="status" class="text-sm text-slate-400">Normal row auto-placement is active.</p>
+            </div>
+            <div id="density-grid" class="grid grid-cols-3 gap-3 rounded-xl border border-slate-800 bg-slate-900 p-4 sm:grid-cols-4">
+                <div class="col-span-2 grid min-h-24 place-items-center rounded-lg bg-violet-500/30 font-bold text-violet-200">1 · wide</div>
+                <div class="col-span-2 grid min-h-24 place-items-center rounded-lg bg-cyan-500/20 font-bold text-cyan-200">2 · wide</div>
+                <div class="grid min-h-24 place-items-center rounded-lg bg-emerald-500/20 font-bold text-emerald-200">3</div>
+                <div class="col-span-2 grid min-h-24 place-items-center rounded-lg bg-amber-500/20 font-bold text-amber-200">4 · wide</div>
+                <div class="grid min-h-24 place-items-center rounded-lg bg-rose-500/20 font-bold text-rose-200">5</div>
+            </div>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2"><div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm"><strong class="text-emerald-300">Good fit:</strong> image mosaics, decorative galleries, independent cards with no required sequence.</div><div class="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm"><strong class="text-red-300">Avoid:</strong> forms, steps, ranked results, articles, keyboard workflows, or anything whose order conveys meaning.</div></div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">7. Control implicit tracks and overflow</h2>
+            <p class="mb-4">When auto-placement creates tracks beyond the explicit template, <code>auto-rows-*</code> and <code>auto-cols-*</code> define their size.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;div class="grid grid-cols-3 auto-rows-min gap-4"&gt;...&lt;/div&gt;
+
+&lt;div class="grid grid-flow-col auto-cols-[minmax(16rem,1fr)]
+            overflow-x-auto snap-x snap-mandatory"&gt;
+  &lt;article class="snap-start"&gt;...&lt;/article&gt;
+&lt;/div&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Implicit tracks are useful, but unexpected ones often reveal a placement mistake. Inspect the Grid overlay in browser developer tools before patching symptoms with more coordinates.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">8. Dashboard architecture checklist</h2>
+            <ul class="grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 p-4">✓ DOM order remains meaningful without CSS.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ Mobile starts as a readable single flow.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ Tracks express content constraints, not one screenshot.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ Flexible children use <code>min-w-0</code> where needed.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ Subgrid replaces duplicated heights and alignment hacks.</li>
+                <li class="rounded-lg border border-slate-800 p-4">✓ Dense packing is limited to order-independent content.</li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-violet-500/40 bg-violet-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-violet-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Build a responsive operations dashboard:</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>Use one column by default, two at medium widths, and twelve at extra-large widths.</li>
+                    <li>Place four metric cards across three tracks each on the twelve-column grid.</li>
+                    <li>Give the activity chart eight tracks and the alerts panel four.</li>
+                    <li>Align three alert cards internally with a row subgrid.</li>
+                    <li>Preserve source order and avoid dense packing because alert priority matters.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-violet-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-violet-300 group-open:border-b group-open:border-violet-500/30">View solution</summary>
+                    <div class="p-4">
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;main class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12"&gt;
+  &lt;article class="xl:col-span-3"&gt;Uptime&lt;/article&gt;
+  &lt;article class="xl:col-span-3"&gt;Latency&lt;/article&gt;
+  &lt;article class="xl:col-span-3"&gt;Errors&lt;/article&gt;
+  &lt;article class="xl:col-span-3"&gt;Deploys&lt;/article&gt;
+
+  &lt;section class="md:col-span-2 xl:col-span-8"&gt;
+    Activity chart
+  &lt;/section&gt;
+
+  &lt;section class="grid gap-x-3 gap-y-0 md:col-span-2
+                  md:grid-cols-3 xl:col-span-4 xl:grid-cols-1"&gt;
+    &lt;article class="grid row-span-3 grid-rows-subgrid"&gt;
+      &lt;h3&gt;Database latency&lt;/h3&gt;
+      &lt;p&gt;Investigating elevated response times.&lt;/p&gt;
+      &lt;a href="/incident/1"&gt;View incident&lt;/a&gt;
+    &lt;/article&gt;
+    &lt;!-- Two more alerts in priority/source order. --&gt;
+  &lt;/section&gt;
+&lt;/main&gt;</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>Explicit tracks define the main system; implicit tracks handle overflow placement.</li>
+                <li><code>minmax()</code>, intrinsic sizing, and flexible fractions create resilient layouts.</li>
+                <li>Responsive spans let dashboard regions share one coordination grid.</li>
+                <li>Subgrid aligns nested anatomy to parent tracks without fixed dimensions.</li>
+                <li>Dense packing may visually reorder later items, so reserve it for independent content.</li>
+                <li>Logical DOM order remains the foundation for reading and keyboard navigation.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-36.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 36</a>
+            <a href="./lesson-38.html" class="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-6 py-3 font-bold text-white transition hover:bg-violet-400">Lesson 38 →</a>
+        </div>
+    </main>
+
+    <script>
+        const densityButton = document.querySelector('#toggle-density')
+        const densityGrid = document.querySelector('#density-grid')
+        const densityStatus = document.querySelector('#density-status')
+
+        densityButton.addEventListener('click', () => {
+            const dense = densityButton.getAttribute('aria-pressed') !== 'true'
+            densityButton.setAttribute('aria-pressed', String(dense))
+            densityGrid.classList.toggle('grid-flow-row-dense', dense)
+            densityButton.textContent = dense ? 'Disable dense packing' : 'Enable dense packing'
+            densityStatus.textContent = dense
+                ? 'Dense packing is active; later tiles may fill earlier holes visually.'
+                : 'Normal row auto-placement is active.'
+        })
+    </script>
+</body>
+</html>

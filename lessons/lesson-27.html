@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 27 · Custom Variant Architecture</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Lesson 27 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-emerald-400 font-semibold">Level 6 · Tailwind v4 Architecture</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4"><code>@variant</code>, <code>@custom-variant</code> & Custom States</h1>
+        <p class="text-lg text-slate-400 mb-10">Create a stable state vocabulary for your application, compile semantic variant prefixes into selectors and at-rules, and reuse Tailwind's variant engine inside custom CSS.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Two directives solve opposite problems</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5"><code class="text-emerald-300">@custom-variant</code><p class="mt-2 text-sm text-slate-300">Registers a reusable prefix for utility classes, such as <code>state-busy:opacity-60</code>.</p></div>
+                <div class="rounded-xl border border-sky-500/30 bg-sky-500/10 p-5"><code class="text-sky-300">@variant</code><p class="mt-2 text-sm text-slate-300">Applies an existing variant inside authored CSS, such as a <code>hover</code> rule in <code>.card</code>.</p></div>
+            </div>
+            <pre class="mt-4 bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">Register:  @custom-variant state-busy (&amp;[data-state="busy"]);
+Consume:   &lt;button class="state-busy:opacity-60"&gt;
+
+Consume in CSS:
+.card {
+  @variant hover { border-color: var(--color-emerald-400); }
+}</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Name a repeated selector with shorthand syntax</h2>
+            <p class="mb-4">Use the parenthesized shorthand when one selector can describe the state. The ampersand marks the element carrying the generated utility class.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@custom-variant state-busy (&amp;[data-state="busy"]);
+
+&lt;button data-state="busy"
+  class="state-busy:cursor-wait state-busy:opacity-60"&gt;
+  Saving…
+&lt;/button&gt;</code></pre>
+            <button data-state="busy" class="mt-4 rounded-lg bg-emerald-500 px-5 py-3 font-bold text-slate-950 state-busy:cursor-wait state-busy:opacity-60">Saving…</button>
+            <p class="mt-3 text-sm text-slate-400">The attribute is the state contract; the custom variant is a readable styling vocabulary for that contract.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. The position of <code>&</code> controls the relationship</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Definition</th><th class="p-3">Meaning</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3"><code>(&amp;[data-state="open"])</code></td><td class="p-3">The utility element itself is open</td></tr><tr><td class="p-3"><code>(:where([data-theme="ocean"]) &amp;)</code></td><td class="p-3">The utility element is inside an ocean theme</td></tr><tr><td class="p-3"><code>(&amp;:where([data-theme="ocean"], [data-theme="ocean"] *))</code></td><td class="p-3">The utility element is the theme root or one of its descendants</td></tr></tbody>
+                </table>
+            </div>
+            <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Design the selector before naming it.</strong> A semantic name cannot repair a selector that targets the wrong element or leaks beyond its intended boundary.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Control specificity with <code>:where()</code></h2>
+            <p class="mb-4">Theme and application boundaries often use <code>:where()</code> so their selector contributes zero specificity. Utilities remain easy to override through Tailwind's normal ordering instead of winning because an ancestor selector is unusually strong.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@custom-variant theme-midnight (
+  &amp;:where([data-theme="midnight"], [data-theme="midnight"] *)
+);
+
+&lt;section data-theme="midnight"&gt;
+  &lt;article class="theme-midnight:bg-indigo-950"&gt;...&lt;/article&gt;
+&lt;/section&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Use a block and <code>@slot</code> for nested rules</h2>
+            <p class="mb-4">Shorthand is not enough when a variant combines conditional at-rules and selectors. In block syntax, <code class="text-emerald-400">@slot</code> marks where the selected utility's declarations are inserted.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@custom-variant any-interaction {
+  @media (any-hover: hover) {
+    &amp;:is(:hover, :focus-visible) {
+      @slot;
+    }
+  }
+}</code></pre>
+            <button class="mt-4 rounded-lg border border-slate-700 bg-slate-900 px-5 py-3 font-semibold transition any-interaction:border-emerald-400 any-interaction:bg-emerald-500/10 any-interaction:text-emerald-300">Hover or keyboard-focus me</button>
+            <p class="mt-3 text-sm text-slate-400">This project intentionally gates hover through device capability while keeping a visible keyboard interaction state.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Custom variants compose like built-ins</h2>
+            <p class="mb-4">Once registered, a custom variant can wrap built-in utilities, custom utilities, responsive variants, and other states.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;button data-state="busy" class="
+  state-busy:opacity-60
+  state-busy:content-auto
+  md:state-busy:px-6
+  dark:state-busy:bg-slate-800
+"&gt;Saving…&lt;/button&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Read stacked variants from left to right as nested conditions: at <code>md</code>, when <code>state-busy</code> matches, apply <code>px-6</code>.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. Apply variants inside custom CSS</h2>
+            <p class="mb-4">Use <code class="text-emerald-400">@variant</code> when a genuine custom CSS selector needs Tailwind's existing state or responsive behavior.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">.variant-demo-card {
+  border-color: var(--color-slate-700);
+  background-color: var(--color-slate-900);
+
+  @variant hover, focus-within {
+    border-color: var(--color-emerald-400);
+  }
+
+  @variant theme-midnight {
+    background-color: var(--color-indigo-950);
+  }
+}</code></pre>
+            <div data-theme="midnight" tabindex="0" class="variant-demo-card mt-4 rounded-xl border p-5 outline-none">
+                <strong class="text-white">Live authored CSS</strong>
+                <p class="mt-1 text-sm text-slate-400">Hover the card or focus the input to change its border.</p>
+                <input aria-label="Variant demo" class="mt-3 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 outline-none focus:border-emerald-400" placeholder="Focus inside">
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">8. Stack variants or group alternatives correctly</h2>
+            <p class="mb-4">A colon creates an intersection; a comma applies the same declaration to alternatives.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">.control {
+  /* Both conditions must match. */
+  @variant hover:focus {
+    color: var(--color-emerald-300);
+  }
+
+  /* Either condition may match. */
+  @variant hover, focus {
+    outline-color: var(--color-emerald-400);
+  }
+}</code></pre>
+            <p class="mt-3 text-sm text-slate-400">This mirrors class syntax: <code>hover:focus:text-emerald-300</code> is an intersection, while two separate classes represent alternatives.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">9. Prefer the existing state source</h2>
+            <ul class="space-y-3 text-slate-300">
+                <li><strong class="text-white">Use built-ins</strong> for standard pseudo-classes, media queries, ARIA, and data attributes.</li>
+                <li><strong class="text-white">Use arbitrary variants</strong> for a selector that appears once.</li>
+                <li><strong class="text-white">Use custom variants</strong> for repeated application or design-system conventions.</li>
+                <li><strong class="text-white">Do not invent duplicate state:</strong> if a component already exposes accurate <code>aria-expanded</code>, do not add <code>data-open</code> only to style it.</li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">10. Keep variant APIs predictable</h2>
+            <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4"><strong class="text-emerald-300">Good API</strong><ul class="mt-2 space-y-1 text-slate-300"><li>Semantic, stable name</li><li>Narrow selector boundary</li><li>Controlled specificity</li><li>Real repeated convention</li></ul></div>
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4"><strong class="text-rose-300">Fragile API</strong><ul class="mt-2 space-y-1 text-slate-300"><li>Visual or page-specific name</li><li>Broad ancestor leakage</li><li>Specificity escalation</li><li>Duplicates a built-in variant</li></ul></div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-emerald-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Create a reusable checkout state API that:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Registers <code>checkout-pending:</code> for an element with <code>data-checkout="pending"</code>.</li>
+                    <li>Registers <code>can-interact:</code> for hover or focus-visible, but only on hover-capable devices.</li>
+                    <li>Uses both variants on a checkout button.</li>
+                    <li>Uses <code>@variant checkout-pending</code> inside a custom <code>.checkout-status</code> rule.</li>
+                    <li>Keeps the state attribute semantic and independent from colors.</li>
+                </ol>
+                <details class="mt-6 border border-emerald-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-emerald-300 group-open:border-b group-open:border-emerald-500/30">View solution</summary>
+                    <div class="p-4 space-y-3">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@custom-variant checkout-pending (
+  &amp;[data-checkout="pending"]
+);
+
+@custom-variant can-interact {
+  @media (any-hover: hover) {
+    &amp;:is(:hover, :focus-visible) {
+      @slot;
+    }
+  }
+}
+
+.checkout-status {
+  opacity: 1;
+
+  @variant checkout-pending {
+    opacity: 0.65;
+  }
+}</code></pre>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;button data-checkout="pending" class="checkout-status rounded-lg
+  bg-emerald-500 px-5 py-3 font-bold text-slate-950 transition
+  checkout-pending:cursor-wait
+  checkout-pending:saturate-50
+  can-interact:bg-emerald-400"&gt;
+  Processing payment…
+&lt;/button&gt;</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li><code>@custom-variant</code> registers a reusable utility prefix.</li>
+                <li>The position of <code>&amp;</code> determines the selector relationship.</li>
+                <li><code>:where()</code> keeps boundary specificity low.</li>
+                <li>Block variants use <code>@slot</code> to place utility declarations inside nested rules.</li>
+                <li><code>@variant</code> applies built-in or custom variants within authored CSS.</li>
+                <li>Colons stack required conditions; commas group alternative conditions.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-26.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 26</a>
+            <a href="./lesson-28.html" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Lesson 28 →</a>
+        </div>
+    </main>
+</body>
+</html>

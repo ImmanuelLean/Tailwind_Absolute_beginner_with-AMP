@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 42 · Popovers, Anchors & Modern CSS</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-violet-400">Lesson 42 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-violet-400">Level 8 · Advanced Layout & Visual Design</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Popovers, Anchors, Field Sizing & Modern CSS Patterns</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Let the platform handle top-layer UI, spatial relationships, and content-driven controls. You will combine the HTML Popover API, CSS Anchor Positioning, Tailwind's modern state variants, field sizing, feature queries, and resilient fallbacks without turning CSS features into accessibility claims.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. Native popovers provide top-layer behavior</h2>
+            <p class="mb-4">A button's <code>popovertarget</code> connects it to an element with a matching ID and the <code>popover</code> attribute. The browser moves the panel into the top layer and toggles <code>:popover-open</code>. The default <code>popover="auto"</code> state also supports Escape and light-dismiss behavior.</p>
+            <div class="grid gap-4 md:grid-cols-3">
+                <div class="rounded-xl border border-violet-500/40 bg-violet-500/10 p-4"><strong class="text-violet-300">Top layer</strong><p class="mt-1 text-sm text-slate-300">The panel paints above ordinary stacking contexts; escalating <code>z-index</code> is unnecessary.</p></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><strong class="text-white"><code>popover="auto"</code></strong><p class="mt-1 text-sm text-slate-400">Light dismisses and usually closes other auto popovers.</p></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><strong class="text-white"><code>popover="manual"</code></strong><p class="mt-1 text-sm text-slate-400">Stays open until explicitly hidden; useful for persistent notices.</p></div>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;button type="button" popovertarget="account-panel"&gt;
+  Account
+&lt;/button&gt;
+
+&lt;div id="account-panel" popover="auto"&gt;
+  Account actions
+&lt;/div&gt;</code></pre>
+            <div class="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"><strong>Behavior is not semantics.</strong> <code>popover</code> does not automatically create a menu, tooltip, or dialog role. Choose HTML and keyboard behavior for the content you actually built. A true ARIA menu still needs its specialized arrow-key model.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. Style open state and the top-layer backdrop</h2>
+            <p class="mb-4">Tailwind's <code>open:</code> variant matches <code>:popover-open</code> as well as familiar open elements. The <code>backdrop:</code> variant styles the top-layer pseudo-element behind a popover.</p>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-6">
+                <button type="button" popovertarget="state-demo" class="rounded-lg bg-violet-500 px-4 py-2 font-bold text-white transition hover:bg-violet-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400">Open state demo</button>
+                <div id="state-demo" popover="auto" class="m-auto max-w-sm rounded-xl border border-violet-500/50 bg-slate-900 p-6 text-slate-200 opacity-0 shadow-2xl transition-[opacity,scale,display,overlay] transition-discrete duration-200 open:scale-100 open:opacity-100 starting:open:scale-95 starting:open:opacity-0 backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm">
+                    <h3 class="text-lg font-bold text-white">Native state, utility styling</h3>
+                    <p class="mt-2 text-sm text-slate-400">Press Escape, click outside, or use the close button.</p>
+                    <button type="button" popovertarget="state-demo" popovertargetaction="hide" class="mt-4 rounded-lg border border-slate-700 px-3 py-2 font-semibold hover:border-violet-400">Close</button>
+                </div>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;div popover class="opacity-0 transition-[opacity,scale,display,overlay]
+  transition-discrete open:scale-100 open:opacity-100
+  starting:open:scale-95 starting:open:opacity-0
+  backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm"&gt;
+  ...
+&lt;/div&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400"><code>starting:</code> emits <code>@starting-style</code>, giving newly displayed content a transition starting point. <code>transition-discrete</code> allows discrete properties such as <code>display</code> and <code>overlay</code> to participate. Keep the interface fully usable when these newer animation features are unsupported.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. Anchor positioning expresses the relationship</h2>
+            <p class="mb-4">Top-layer elements no longer sit beside their triggers in normal layout. CSS Anchor Positioning names a source with <code>anchor-name</code>, connects the floating element with <code>position-anchor</code>, and places it with <code>position-area</code>.</p>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-6">
+                <div class="flex justify-end">
+                    <button type="button" popovertarget="account-demo" class="account-trigger rounded-lg bg-violet-500 px-4 py-2 font-bold text-white hover:bg-violet-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400">Account ▾</button>
+                </div>
+                <div id="account-demo" popover="auto" class="account-popover w-64 rounded-xl border border-slate-700 bg-slate-900 p-2 text-slate-200 shadow-2xl backdrop:bg-slate-950/40">
+                    <p class="px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-500">Signed in</p>
+                    <a href="#profile" class="block rounded-lg px-3 py-2 hover:bg-violet-500/20 focus-visible:outline-2 focus-visible:outline-violet-400">Profile settings</a>
+                    <button type="button" class="block w-full rounded-lg px-3 py-2 text-left hover:bg-violet-500/20 focus-visible:outline-2 focus-visible:outline-violet-400">Sign out</button>
+                </div>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">.trigger { anchor-name: --account-trigger; }
+
+.panel {
+  /* Safe fallback when anchors are unavailable */
+  position: fixed;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+}
+
+@supports (anchor-name: --account-trigger) and (position-area: block-end) {
+  .panel {
+    position-anchor: --account-trigger;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline;
+    inset: auto;
+    translate: 0 0.5rem;
+  }
+}</code></pre>
+            <p class="mt-3 text-sm text-slate-400"><code>position-try-fallbacks</code> lets the browser flip placement when the preferred area would overflow. Logical areas adapt better to writing direction than hard-coded left and right coordinates.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Progressive enhancement needs a deliberate baseline</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full min-w-3xl text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Feature</th><th class="p-3">Baseline</th><th class="p-3">Enhancement</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Popover</td><td class="p-3">Content remains reachable through a supported dialog/details pattern</td><td class="p-3">Top layer, Escape, and light dismiss</td></tr><tr><td class="p-3">Anchors</td><td class="p-3">Centered or in-flow panel</td><td class="p-3">Trigger-relative placement and flipping</td></tr><tr><td class="p-3">Field sizing</td><td class="p-3">Useful <code>min-*</code>, <code>max-*</code>, and rows</td><td class="p-3">Control grows with content</td></tr><tr><td class="p-3">Entry transition</td><td class="p-3">Immediate, understandable state change</td><td class="p-3"><code>starting:</code> motion with reduced-motion respect</td></tr></tbody>
+                </table>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;div class="bg-slate-900
+  supports-[backdrop-filter]:bg-slate-900/80
+  supports-[backdrop-filter]:backdrop-blur"&gt;
+  ...
+&lt;/div&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Tailwind's <code>supports-*</code> variant is useful for local enhancements. Use authored <code>@supports</code> rules when several coordinated declarations form one fallback strategy, as in the anchor example.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Field sizing lets controls follow their content</h2>
+            <p class="mb-4"><code>field-sizing-content</code> applies <code>field-sizing: content</code>. Pair it with minimum and maximum constraints so empty and long values remain usable; the constraints are also the fallback when field sizing is unsupported.</p>
+            <div class="grid gap-5 rounded-xl border border-slate-800 bg-slate-900 p-6 md:grid-cols-2">
+                <label class="grid content-start gap-2"><span class="font-semibold text-white">Growing project name</span><input class="field-sizing-content min-w-48 max-w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-400/30" value="Aurora" aria-describedby="name-help"><span id="name-help" class="text-xs text-slate-500">Width follows content within safe limits.</span></label>
+                <label class="grid content-start gap-2"><span class="font-semibold text-white">Growing summary</span><textarea rows="2" class="field-sizing-content min-h-24 max-h-64 resize-y rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-400/30">Type more lines and this field grows.</textarea><span class="text-xs text-slate-500">The maximum height and manual resize preserve user control.</span></label>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;input class="field-sizing-content min-w-48 max-w-full"&gt;
+
+&lt;textarea rows="2"
+  class="field-sizing-content min-h-24 max-h-64 resize-y"&gt;
+&lt;/textarea&gt;
+
+&lt;input class="field-sizing-content md:field-sizing-fixed md:w-80"&gt;</code></pre>
+            <div class="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100">Do not remove labels, validation, character guidance, or server-side limits just because the field grows. Visual capacity is not data validity.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. Small modern primitives can remove brittle scripts</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5"><h3 class="font-bold text-white"><code>text-balance</code> for headings</h3><p class="mt-2 text-balance text-xl font-bold text-violet-300">A balanced heading avoids an awkward final word</p><p class="mt-2 text-sm text-slate-400">Use on short headings, not long body copy.</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5"><h3 class="font-bold text-white"><code>text-pretty</code> for prose</h3><p class="mt-2 text-pretty text-slate-300">Pretty wrapping can reduce typographic orphans in readable paragraphs while allowing the browser to choose line breaks.</p><p class="mt-2 text-sm text-slate-400">Treat wrapping as enhancement; content order remains unchanged.</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5"><h3 class="font-bold text-white"><code>inert:</code> for inactive regions</h3><p class="mt-2 text-sm text-slate-400">The <code>inert</code> HTML attribute removes a subtree from sequential focus and interaction. Tailwind's <code>inert:</code> variant only styles that real state; it does not create it.</p></article>
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5"><h3 class="font-bold text-white"><code>details-content:</code></h3><p class="mt-2 text-sm text-slate-400">Target the disclosure content wrapper for modern details transitions, but retain native <code>&lt;summary&gt;</code> operation when animation support is absent.</p></article>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-violet-500/40 bg-violet-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-violet-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Build a progressively enhanced quick-note popover:</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>Connect a native button and auto popover without JavaScript.</li>
+                    <li>Use a labeled textarea that grows between useful minimum and maximum heights.</li>
+                    <li>Style open, starting, backdrop, focus-visible, and reduced-motion states.</li>
+                    <li>Provide a centered fallback and anchor the panel below its trigger when supported.</li>
+                    <li>Include real Save and Cancel actions; hide only after the save logic succeeds.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-violet-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-violet-300 group-open:border-b group-open:border-violet-500/30">View solution</summary>
+                    <div class="p-4">
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">&lt;button class="note-trigger" popovertarget="quick-note"&gt;
+  New note
+&lt;/button&gt;
+
+&lt;form id="quick-note" popover="auto"
+  class="note-panel rounded-xl bg-slate-900 p-5 opacity-0
+         transition-[opacity,scale,display,overlay] transition-discrete
+         motion-reduce:transition-none open:scale-100 open:opacity-100
+         starting:open:scale-95 starting:open:opacity-0
+         backdrop:bg-slate-950/70"&gt;
+  &lt;label for="note-body"&gt;Note&lt;/label&gt;
+  &lt;textarea id="note-body" name="note" rows="3" required
+    class="field-sizing-content min-h-28 max-h-64 resize-y"&gt;&lt;/textarea&gt;
+  &lt;button type="submit"&gt;Save&lt;/button&gt;
+  &lt;button type="button" popovertarget="quick-note"
+    popovertargetaction="hide"&gt;Cancel&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;style&gt;
+  .note-trigger { anchor-name: --note-trigger; }
+  .note-panel { position: fixed; inset: 50% auto auto 50%; translate: -50% -50%; }
+
+  @supports (anchor-name: --note-trigger) and (position-area: block-end) {
+    .note-panel {
+      position-anchor: --note-trigger;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline;
+      inset: auto;
+      translate: 0 .5rem;
+    }
+  }
+&lt;/style&gt;
+
+&lt;p id="note-status" aria-live="polite"&gt;&lt;/p&gt;
+&lt;script&gt;
+  const form = document.querySelector('#quick-note')
+  const status = document.querySelector('#note-status')
+
+  form.addEventListener('submit', (event) =&gt; {
+    event.preventDefault()
+    localStorage.setItem('quick-note', new FormData(form).get('note'))
+    form.hidePopover()
+    status.textContent = 'Note saved locally.'
+  })
+&lt;/script&gt;</code></pre>
+                        <p class="mt-3 text-sm text-slate-400">A production handler would await the server, keep the popover open on failure, and expose the error beside the field. Native popover behavior removes toggle plumbing, not application logic.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>The Popover API supplies top-layer toggling, Escape, and optional light dismiss—not component semantics.</li>
+                <li><code>open:</code>, <code>starting:</code>, <code>backdrop:</code>, and discrete transitions style native lifecycles.</li>
+                <li>Anchor positioning connects floating UI to a trigger while placement fallbacks respond to available space.</li>
+                <li><code>@supports</code> should enhance a usable centered or in-flow baseline.</li>
+                <li>Field sizing needs minimums, maximums, labels, and ordinary validation.</li>
+                <li>Modern CSS is most valuable when it removes brittle code without weakening accessibility or fallback behavior.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-41.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 41</a>
+            <a href="./lesson-43.html" class="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-6 py-3 font-bold text-white transition hover:bg-violet-400">Lesson 43 →</a>
+        </div>
+    </main>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="eng">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width initial-scale=01" >
+</html>

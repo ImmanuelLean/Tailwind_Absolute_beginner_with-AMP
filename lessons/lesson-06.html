@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 6 · States & Variants</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+
+    <!-- Top nav -->
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-teal-400">Lesson 6 of 16</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+
+        <!-- Title -->
+        <p class="text-teal-400 font-semibold">Phase 1 · Foundations</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">States & Variants</h1>
+        <p class="text-lg text-slate-400 mb-10">Make elements respond to user interaction and document structure.</p>
+        <!-- Section 1 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. hover:</h2>
+            <p class="mb-4">The hover variant applies a utility when the pointer is over an element.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <button class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold px-5 py-3 rounded-xl transition mb-4">Hover me</button>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;button class="bg-teal-500 hover:bg-teal-400"&gt;Hover me&lt;/button&gt;</code></pre>
+        </section>        <!-- Section 2 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. focus: and focus:ring</h2>
+            <p class="mb-4">Focus styles make keyboard and form interactions visible.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <input class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 outline-none focus:border-teal-400 focus:ring-4 focus:ring-teal-500/30 transition mb-4" placeholder="Click or tab into me">
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;input class="focus:border-teal-400 focus:ring-4 focus:ring-teal-500/30"&gt;</code></pre>
+        </section>        <!-- Section 3 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. active: and disabled:</h2>
+            <p class="mb-4">Active styles appear during a press. Disabled styles communicate unavailable actions.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <div class="flex gap-3 mb-4"><button class="bg-sky-500 active:bg-sky-600 active:scale-95 text-white font-bold px-5 py-3 rounded-xl transition">Press me</button><button disabled class="bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold px-5 py-3 rounded-xl">Disabled</button></div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;button class="active:scale-95 disabled:opacity-50"&gt;Save&lt;/button&gt;</code></pre>
+        </section>        <!-- Section 4 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. group and group-hover:</h2>
+            <p class="mb-4">Add group to a parent so hovering the parent can change child elements.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <article class="group bg-slate-900 border border-slate-800 hover:border-teal-500/60 rounded-xl p-6 transition mb-4"><h3 class="text-xl font-bold text-white group-hover:text-teal-400 transition">Hover the card title</h3><p class="text-slate-400">The parent is hovered, but the child title changes.</p></article>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;article class="group"&gt;&lt;h3 class="group-hover:text-teal-400"&gt;Title&lt;/h3&gt;&lt;/article&gt;</code></pre>
+        </section>        <!-- Section 5 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Structural variants</h2>
+            <p class="mb-4">Structural variants style elements based on position, such as odd, even, first, and last.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <ul class="mb-4"><li class="odd:bg-slate-900 even:bg-slate-800 first:rounded-t-lg px-4 py-3">First row</li><li class="odd:bg-slate-900 even:bg-slate-800 px-4 py-3">Second row</li><li class="odd:bg-slate-900 even:bg-slate-800 px-4 py-3">Third row</li><li class="odd:bg-slate-900 even:bg-slate-800 last:rounded-b-lg px-4 py-3">Last row</li></ul>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;li class="odd:bg-slate-900 even:bg-slate-800 first:rounded-t-lg last:rounded-b-lg"&gt;Row&lt;/li&gt;</code></pre>
+        </section>        <!-- Section 6 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Combining with transition</h2>
+            <p class="mb-4">Transitions smooth the change between normal and variant styles. Add duration-300 to slow the animation slightly.</p>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live result 👇</p>
+            <button class="bg-rose-500 hover:bg-rose-400 hover:scale-105 active:scale-95 text-white font-bold px-6 py-3 rounded-xl transition duration-300 mb-4">Smooth transition</button>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;button class="transition duration-300 hover:scale-105"&gt;Smooth&lt;/button&gt;</code></pre>
+        </section>
+        <!-- Exercise -->
+        <section class="mb-12"><div class="bg-teal-500/10 border border-teal-500/40 rounded-xl p-6">
+            <h2 class="text-2xl font-bold text-teal-300 mb-4">🎯 Your Exercise</h2>
+            <p class="mb-4">Build an interactive button with hover, active, transition, and focus:ring. Then build a group card whose title changes color on group-hover.</p>
+            <ol class="list-decimal list-inside space-y-1 mb-4 text-slate-300"><li>Build the base HTML.</li><li>Add the listed Tailwind classes.</li><li>Test the behavior by resizing or interacting as needed.</li></ol>
+            <details class="mt-6 border border-teal-500/40 rounded-lg bg-slate-950/40 group"><summary class="cursor-pointer p-4 font-semibold text-teal-300 group-open:border-b group-open:border-teal-500/30">View solution</summary><div class="p-4"><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;button class="bg-teal-500 hover:bg-teal-400 active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-300 transition px-5 py-2 rounded-lg"&gt;Save changes&lt;/button&gt;
+&lt;article class="group mt-6 bg-slate-900 border border-slate-800 rounded-xl p-6"&gt;
+  &lt;h2 class="text-xl font-bold text-white group-hover:text-teal-400 transition"&gt;Interactive card&lt;/h2&gt;
+  &lt;p class="text-slate-400"&gt;Hover anywhere on this card.&lt;/p&gt;
+&lt;/article&gt;</code></pre></div></details>
+        </div></section>
+
+        <!-- Recap -->
+        <section class="mb-12"><h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2><ul class="list-disc list-inside space-y-1 text-slate-300"><li>Tailwind variants and layout utilities are mobile-first and composable.</li><li>Unprefixed utilities define the default state.</li><li>Prefixed or variant utilities layer changes on top.</li><li>Use live examples and escaped code blocks as your reference.</li></ul></section>
+
+        <!-- Next -->
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./lesson-05.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./lesson-07.html" class="inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: CSS Grid & Cards →</a>
+        </div>
+
+    </main>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 45 · Class Composition & Conflict Management</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-orange-400">Lesson 45 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-orange-400">Level 9 · Production Engineering</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Class Composition &amp; Conflict Management</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Compose conditional classes without hiding product logic, resolve utility conflicts deliberately, and define who may override what. You will separate string building from Tailwind-aware merging, create a typed <code>cn</code> helper, scale variant APIs with CVA, and recognize where automated merging should stop.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. Class-string order is not a cascade policy</h2>
+            <p class="mb-4">Two utilities can target the same CSS property. Putting one later in the HTML class attribute does not give it higher CSS priority: equal-specificity declarations are resolved by their order in the generated stylesheet, not by token order in <code>class</code>.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <article class="rounded-xl border border-red-500/30 bg-red-500/10 p-5"><h3 class="font-bold text-red-300">Ambiguous component output</h3><pre class="mt-3 overflow-x-auto text-sm text-slate-300"><code>&lt;button className="px-4 px-8 ..." /&gt;
+
+// Reversing the tokens does not create
+// a reliable "last one wins" contract.</code></pre></article>
+                <article class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5"><h3 class="font-bold text-emerald-300">Resolve before rendering</h3><pre class="mt-3 overflow-x-auto text-sm text-slate-300"><code>twMerge("px-4", "px-8")
+// → "px-8"
+
+// The DOM receives one horizontal padding.</code></pre></article>
+            </div>
+            <div class="mt-4 rounded-lg border border-orange-500/30 bg-orange-500/10 p-4 text-sm text-orange-100"><strong>First ask whether both utilities are valid together.</strong> If they represent contradictory choices, prevent or resolve the contradiction. If they intentionally compose—such as <code>blur-sm</code> and <code>grayscale</code>—keep both.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. <code>clsx</code> composes values; it does not understand Tailwind</h2>
+            <p class="mb-4"><code>clsx</code> turns strings, arrays, objects, and conditions into one class string while discarding falsey values. It is ideal for readable state logic, but it does not know that two utilities affect the same property.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">import { clsx } from "clsx"
+
+const classes = clsx(
+  "rounded-lg px-4 py-2 font-semibold",
+  active &amp;&amp; "bg-orange-500 text-white",
+  disabled &amp;&amp; "cursor-not-allowed opacity-40",
+  { "ring-2 ring-orange-300": focused },
+  className,
+)</code></pre>
+            <div class="mt-4 overflow-x-auto rounded-xl border border-slate-800"><table class="w-full text-left text-sm"><thead class="bg-slate-900 text-white"><tr><th class="p-3">Input</th><th class="p-3">What <code>clsx</code> does</th></tr></thead><tbody class="divide-y divide-slate-800"><tr><td class="p-3"><code>"px-4"</code></td><td class="p-3">Keeps the string</td></tr><tr><td class="p-3"><code>active &amp;&amp; "bg-orange-500"</code></td><td class="p-3">Keeps it only when truthy</td></tr><tr><td class="p-3"><code>{ "opacity-40": disabled }</code></td><td class="p-3">Keeps keys with truthy values</td></tr><tr><td class="p-3"><code>["flex", compact &amp;&amp; "gap-1"]</code></td><td class="p-3">Flattens nested arrays</td></tr><tr><td class="p-3"><code>"p-2", "p-6"</code></td><td class="p-3">Keeps both; no conflict resolution</td></tr></tbody></table></div>
+            <p class="mt-3 text-sm text-slate-400">Keep all possible utilities as complete source strings. A composition helper does not make dynamically constructed fragments detectable by Tailwind.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. <code>tailwind-merge</code> resolves semantic utility conflicts</h2>
+            <p class="mb-4"><code>tailwind-merge</code> groups utilities that compete for the same CSS concern and keeps the last conflicting choice passed to it. Use the current v3 release for Tailwind CSS v4.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">import { twMerge } from "tailwind-merge"
+
+twMerge("rounded-md bg-orange-500 px-4", "bg-sky-500 px-6")
+// → "rounded-md bg-sky-500 px-6"
+
+twMerge("p-4", "px-8")
+// → "p-4 px-8" (vertical padding still comes from p-4)
+
+twMerge("bg-orange-500 hover:bg-orange-600", "hover:bg-sky-600")
+// → "bg-orange-500 hover:bg-sky-600"</code></pre>
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Modifier-aware</strong><p class="mt-1 text-sm text-slate-400">Base, <code>hover:</code>, <code>md:</code>, and other variant contexts are resolved independently.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Shorthand-aware</strong><p class="mt-1 text-sm text-slate-400">It understands relationships such as <code>p-*</code> versus <code>px-*</code> without deleting unaffected axes.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Order is now intentional</strong><p class="mt-1 text-sm text-slate-400">Later function arguments express the explicit override priority.</p></li>
+                <li class="rounded-lg border border-slate-800 p-4"><strong class="text-white">Not a CSS parser</strong><p class="mt-1 text-sm text-slate-400">Project-specific custom utilities may require configuration or a different policy.</p></li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Combine both jobs in one typed <code>cn</code> helper</h2>
+            <p class="mb-4">Most React codebases expose one small helper: <code>clsx</code> normalizes conditional inputs, then <code>twMerge</code> resolves Tailwind conflicts. Install only when the project actually needs this override behavior.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">npm install clsx tailwind-merge</code></pre>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">// lib/cn.ts
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+
+cn("rounded-lg px-4", compact &amp;&amp; "px-2", className)</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Argument order becomes API policy. With caller <code>className</code> last, callers may override recognized component utilities. Put it earlier only if the component must enforce later invariants—and document that restriction rather than surprising consumers.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Define the override boundary before exposing <code>className</code></h2>
+            <p class="mb-4">A merge helper answers which conflicting utility survives; it cannot decide which customization is appropriate. Component ownership still comes first.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full min-w-3xl text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Need</th><th class="p-3">Preferred API</th><th class="p-3">Reason</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Product intent</td><td class="p-3"><code>tone="danger"</code></td><td class="p-3">Semantic, typed, and centrally designed</td></tr><tr><td class="p-3">Supported component size</td><td class="p-3"><code>size="lg"</code></td><td class="p-3">Preserves coordinated height, padding, icon, and text choices</td></tr><tr><td class="p-3">Parent layout</td><td class="p-3"><code>className="md:col-span-2"</code></td><td class="p-3">The parent owns placement</td></tr><tr><td class="p-3">One-off visual override</td><td class="p-3">Merged <code>className</code>, if supported</td><td class="p-3">Useful escape hatch with explicit caller priority</td></tr><tr><td class="p-3">Behavior or accessibility</td><td class="p-3">Native props and semantic component props</td><td class="p-3">Classes cannot enforce interaction contracts</td></tr></tbody>
+                </table>
+            </div>
+            <div class="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-slate-300"><strong class="text-red-300">Do not use merging to repair an incoherent API.</strong> If every caller replaces the same internal padding, color, or focus style, improve the component’s variants or ownership boundary.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. Use CVA when a real variant matrix appears</h2>
+            <p class="mb-4">Simple maps are often enough. When a reusable component has several variant dimensions, defaults, and combinations that need special treatment, Class Variance Authority (CVA) can centralize the matrix and infer its TypeScript props.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">npm install class-variance-authority
+
+import { cva, type VariantProps } from "class-variance-authority"
+
+const badgeVariants = cva("inline-flex items-center rounded-full font-bold", {
+  variants: {
+    tone: {
+      neutral: "bg-slate-800 text-slate-200",
+      warning: "bg-orange-500/15 text-orange-300",
+    },
+    size: {
+      sm: "px-2 py-0.5 text-xs",
+      md: "px-3 py-1 text-sm",
+    },
+    outlined: {
+      true: "ring-1 ring-current/30",
+      false: null,
+    },
+  },
+  compoundVariants: [
+    { tone: "warning", outlined: true, class: "ring-orange-400/50" },
+  ],
+  defaultVariants: { tone: "neutral", size: "md", outlined: false },
+})
+
+type BadgeVariants = VariantProps&lt;typeof badgeVariants&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">CVA organizes variant selection; it is not automatically a Tailwind conflict resolver. If callers can override styles, pass the generated result and caller classes through <code>cn(badgeVariants(props), className)</code>.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">7. Preserve composition and component invariants</h2>
+            <p class="mb-4">Not every pair touching one broad CSS feature should collapse. Tailwind deliberately composes filters, transforms, gradients, and shadow parts using generated custom properties. A conflict tool should understand those relationships, but your tests must protect what matters.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <article class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5"><h3 class="font-bold text-emerald-300">Valid composition</h3><pre class="mt-3 overflow-x-auto text-sm text-slate-300"><code>cn("blur-sm grayscale")
+cn("translate-x-2 rotate-3")
+cn("from-orange-500 to-pink-500")</code></pre><p class="mt-3 text-sm">Independent utility parts should remain.</p></article>
+                <article class="rounded-xl border border-orange-500/30 bg-orange-500/10 p-5"><h3 class="font-bold text-orange-300">Intentional replacement</h3><pre class="mt-3 overflow-x-auto text-sm text-slate-300"><code>cn("opacity-60", "opacity-100")
+cn("md:grid-cols-2", "md:grid-cols-4")
+cn("hover:bg-orange-500", "hover:bg-sky-500")</code></pre><p class="mt-3 text-sm">Equivalent contexts need one final choice.</p></article>
+            </div>
+            <p class="mt-4 text-sm text-slate-400">Test the helper’s output for critical contracts and test the rendered behavior of components. A snapshot of a long class string alone cannot prove focus, responsive layout, or disabled behavior.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">8. Treat merge configuration as production code</h2>
+            <p class="mb-4">A merge library models Tailwind’s utility grammar at runtime. Keep its major version compatible with your Tailwind version, and review behavior when upgrading either dependency.</p>
+            <ol class="grid gap-3 sm:grid-cols-2">
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">1. Start with defaults.</strong><p class="mt-1 text-sm text-slate-400">Do not customize configuration until a real project utility is misclassified.</p></li>
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">2. Add focused contract tests.</strong><p class="mt-1 text-sm text-slate-400">Record expected results for custom utilities and important component overrides.</p></li>
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">3. Avoid server-config leakage.</strong><p class="mt-1 text-sm text-slate-400">Do not ship a large build-time Tailwind configuration to the browser merely to configure merging.</p></li>
+                <li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">4. Verify dependency upgrades.</strong><p class="mt-1 text-sm text-slate-400">Check custom tokens, arbitrary values, modifiers, and compound component variants.</p></li>
+            </ol>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-orange-500/40 bg-orange-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-orange-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Build a conflict-safe React button API:</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>Create a typed <code>cn</code> helper from <code>clsx</code> and <code>tailwind-merge</code>.</li>
+                    <li>Use CVA for <code>intent</code>, <code>size</code>, and <code>fullWidth</code> variants with sensible defaults.</li>
+                    <li>Add a compound variant for a large danger button.</li>
+                    <li>Preserve native button props and default <code>type</code> to <code>button</code>.</li>
+                    <li>Allow caller classes to override presentation without bypassing native disabled behavior.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-orange-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-orange-300 group-open:border-b group-open:border-orange-500/30">View solution</summary>
+                    <div class="p-4">
+                        <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">import type { ButtonHTMLAttributes } from "react"
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+import { cva, type VariantProps } from "class-variance-authority"
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+
+const buttonVariants = cva(
+  "inline-flex items-center justify-center rounded-lg font-bold transition " +
+    "focus-visible:outline-2 focus-visible:outline-offset-2 " +
+    "disabled:cursor-not-allowed disabled:opacity-40",
+  {
+    variants: {
+      intent: {
+        primary: "bg-orange-500 text-white hover:bg-orange-400 focus-visible:outline-orange-400",
+        secondary: "bg-slate-800 text-white hover:bg-slate-700 focus-visible:outline-slate-400",
+        danger: "bg-red-600 text-white hover:bg-red-500 focus-visible:outline-red-400",
+      },
+      size: {
+        sm: "min-h-9 px-3 py-1.5 text-sm",
+        lg: "min-h-11 px-5 py-2.5 text-base",
+      },
+      fullWidth: {
+        true: "w-full",
+        false: null,
+      },
+    },
+    compoundVariants: [
+      { intent: "danger", size: "lg", class: "shadow-lg shadow-red-950/40" },
+    ],
+    defaultVariants: { intent: "primary", size: "sm", fullWidth: false },
+  },
+)
+
+type ButtonProps = ButtonHTMLAttributes&lt;HTMLButtonElement&gt; &amp;
+  VariantProps&lt;typeof buttonVariants&gt;
+
+export function Button({
+  intent,
+  size,
+  fullWidth,
+  className,
+  type = "button",
+  ...props
+}: ButtonProps) {
+  return (
+    &lt;button
+      {...props}
+      type={type}
+      className={cn(buttonVariants({ intent, size, fullWidth }), className)}
+    /&gt;
+  )
+}</code></pre>
+                        <p class="mt-3 text-sm text-slate-400">CVA owns supported design choices, <code>cn</code> gives caller classes explicit final priority, and native props preserve the button contract. Because <code>disabled</code> remains a real DOM attribute, visual overrides cannot make a disabled button interactive.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>HTML class-token order does not decide equal-specificity CSS conflicts.</li>
+                <li><code>clsx</code> normalizes conditional inputs; it does not understand Tailwind conflicts.</li>
+                <li><code>tailwind-merge</code> resolves recognized conflicts with explicit last-input priority.</li>
+                <li>A typed <code>cn</code> helper combines both jobs without changing Tailwind source-detection rules.</li>
+                <li>Semantic props express supported product choices; <code>className</code> is a documented escape hatch.</li>
+                <li>Use CVA for genuine variant matrices, not every two-option component.</li>
+                <li>Protect custom merge behavior and dependency upgrades with focused contract tests.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-44.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 44</a>
+            <a href="./lesson-46.html" class="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-bold text-white transition hover:bg-orange-400">Lesson 46 →</a>
+        </div>
+    </main>
+</body>
+</html>

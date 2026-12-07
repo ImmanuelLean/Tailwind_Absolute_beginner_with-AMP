@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 30 · Reusable Component Recipes</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-4xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-rose-400">Lesson 30 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-6 py-12">
+        <p class="text-rose-400 font-semibold">Level 7 · Professional Component Systems</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Buttons, Inputs, Cards, Alerts & Reusable Recipes</h1>
+        <p class="text-lg text-slate-400 mb-10">Move from styling isolated elements to designing component contracts: stable anatomy, finite visual choices, complete interaction states, accessible semantics, and APIs that remain understandable as a product grows.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. A recipe is more than a class list</h2>
+            <p class="mb-4">A professional component recipe coordinates five concerns. Reuse the component when structure and behavior repeat; do not extract merely because a class attribute looks long.</p>
+            <div class="grid sm:grid-cols-5 gap-3 text-center text-sm">
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3"><strong class="text-rose-300">Anatomy</strong><p class="mt-1 text-slate-400">DOM and slots</p></div>
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3"><strong class="text-rose-300">Variants</strong><p class="mt-1 text-slate-400">Finite choices</p></div>
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3"><strong class="text-rose-300">States</strong><p class="mt-1 text-slate-400">Interaction</p></div>
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3"><strong class="text-rose-300">Semantics</strong><p class="mt-1 text-slate-400">Meaning and ARIA</p></div>
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3"><strong class="text-rose-300">Escape hatch</strong><p class="mt-1 text-slate-400">Local extension</p></div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Separate invariant styles from choices</h2>
+            <p class="mb-4">Start with a base recipe that every instance needs. Add independent variant axes for intent and size rather than copying whole class strings for every combination.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">const buttonBase =
+  "inline-flex items-center justify-center gap-2 font-semibold transition " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 " +
+  "disabled:pointer-events-none disabled:opacity-50"
+
+const buttonIntent = {
+  primary: "bg-rose-500 text-white hover:bg-rose-400 focus-visible:outline-rose-400",
+  secondary: "border border-slate-700 bg-slate-900 text-white hover:bg-slate-800 focus-visible:outline-slate-400",
+  danger: "bg-red-600 text-white hover:bg-red-500 focus-visible:outline-red-500",
+}
+
+const buttonSize = {
+  sm: "h-8 rounded-md px-3 text-sm",
+  md: "h-10 rounded-lg px-4 text-sm",
+  lg: "h-12 rounded-xl px-6 text-base",
+}</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Every class is a complete static string, so Tailwind can detect all supported combinations without executing the component.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Button recipes need every interaction state</h2>
+            <p class="mb-4">A button recipe is incomplete if it only looks good at rest. Define hover, keyboard focus, active feedback, disabled behavior, and loading semantics.</p>
+            <div class="flex flex-wrap items-center gap-3 mb-4">
+                <button type="button" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-rose-500 px-4 text-sm font-semibold text-white transition hover:bg-rose-400 active:bg-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400">Save changes</button>
+                <button type="button" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 text-sm font-semibold text-white transition hover:bg-slate-800 active:bg-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">Cancel</button>
+                <button type="button" disabled class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-rose-500 px-4 text-sm font-semibold text-white disabled:pointer-events-none disabled:opacity-50">Disabled</button>
+                <button type="button" disabled aria-busy="true" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-rose-500 px-4 text-sm font-semibold text-white disabled:pointer-events-none disabled:opacity-70"><span class="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span>Saving</button>
+            </div>
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200"><strong>Loading is behavior, not decoration.</strong> Prevent duplicate submission, expose <code>aria-busy="true"</code>, preserve a useful accessible name, and announce completion elsewhere when necessary.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Match semantics before appearance</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">User action</th><th class="p-3">Element</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Runs an action in the current page</td><td class="p-3"><code>&lt;button type="button"&gt;</code></td></tr><tr><td class="p-3">Submits a form</td><td class="p-3"><code>&lt;button type="submit"&gt;</code></td></tr><tr><td class="p-3">Navigates to another resource</td><td class="p-3"><code>&lt;a href="…"&gt;</code></td></tr><tr><td class="p-3">Unavailable action</td><td class="p-3">Native <code>disabled</code> where supported</td></tr></tbody>
+                </table>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">Shared visual recipes may render as different elements, but styling must not erase native keyboard and accessibility behavior.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Inputs are field systems, not standalone boxes</h2>
+            <p class="mb-4">The reusable unit coordinates label, control, optional hint, validation message, IDs, and state. The label must remain visible and programmatically associated.</p>
+            <div class="grid sm:grid-cols-2 gap-5 mb-4">
+                <div>
+                    <label for="recipe-email" class="block text-sm font-semibold text-white">Work email</label>
+                    <input id="recipe-email" type="email" aria-describedby="recipe-email-hint" class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-white placeholder:text-slate-500 outline-none transition focus:border-rose-400 focus:ring-3 focus:ring-rose-400/20" placeholder="you@company.com">
+                    <p id="recipe-email-hint" class="mt-2 text-sm text-slate-400">We only use this for account notices.</p>
+                </div>
+                <div>
+                    <label for="recipe-username" class="block text-sm font-semibold text-white">Username</label>
+                    <input id="recipe-username" aria-invalid="true" aria-describedby="recipe-username-error" value="a" class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-white outline-none transition focus:ring-3 aria-invalid:border-red-500 aria-invalid:focus:border-red-400 aria-invalid:focus:ring-red-500/20">
+                    <p id="recipe-username-error" class="mt-2 text-sm font-medium text-red-400">Use at least three characters.</p>
+                </div>
+            </div>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;label for="username"&gt;Username&lt;/label&gt;
+&lt;input id="username" aria-invalid="true" aria-describedby="username-error"
+  class="border-slate-700 focus:border-rose-400 focus:ring-rose-400/20
+    aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/20"&gt;
+&lt;p id="username-error"&gt;Use at least three characters.&lt;/p&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Keep the input API semantic</h2>
+            <p class="mb-4">Prefer props that describe the field contract instead of its color classes.</p>
+            <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4"><strong class="text-rose-300">Semantic API</strong><pre class="mt-2 overflow-x-auto"><code>&lt;TextField
+  label="Username"
+  hint="Public profile name"
+  error={errors.username}
+  required
+/&gt;</code></pre></div>
+                <div class="rounded-lg border border-red-500/30 bg-red-500/10 p-4"><strong class="text-red-300">Presentation leakage</strong><pre class="mt-2 overflow-x-auto"><code>&lt;TextField
+  borderColor="red"
+  hintColor="red"
+  ringClass="ring-red-500"
+/&gt;</code></pre></div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. Cards need stable slots, not endless booleans</h2>
+            <p class="mb-4">A card recipe should define a small anatomy—media, header, body, and footer—while allowing content composition. Avoid a single component with dozens of props for every possible arrangement.</p>
+            <article class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-xl shadow-black/20 sm:grid sm:grid-cols-[12rem_1fr]">
+                <div class="grid min-h-40 place-items-center bg-linear-to-br from-rose-500 to-violet-600 text-5xl" aria-hidden="true">✦</div>
+                <div class="p-5">
+                    <div class="flex items-start justify-between gap-4"><div><p class="text-xs font-bold uppercase tracking-widest text-rose-400">Featured</p><h3 class="mt-1 text-xl font-bold text-white">Composable product card</h3></div><span class="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-300">Active</span></div>
+                    <p class="mt-3 text-sm text-slate-400">The shell owns spacing and surfaces. Slots own meaningful content and actions.</p>
+                    <div class="mt-5 flex flex-wrap gap-3"><a href="#" class="text-sm font-semibold text-rose-400 hover:text-rose-300">View details →</a><button type="button" class="text-sm font-semibold text-slate-300 hover:text-white">Dismiss</button></div>
+                </div>
+            </article>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">8. Do not nest competing interactive targets</h2>
+            <p class="mb-4">Never put a button inside a link or make several unrelated actions share one interactive wrapper. For a clickable card with secondary actions, use a stretched primary link rather than invalid nested controls.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="relative"&gt;
+  &lt;h3&gt;
+    &lt;a href="/projects/42" class="after:absolute after:inset-0"&gt;
+      Project Atlas
+    &lt;/a&gt;
+  &lt;/h3&gt;
+  &lt;p&gt;Card description&lt;/p&gt;
+  &lt;button class="relative" type="button"&gt;Open menu&lt;/button&gt;
+&lt;/article&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">The secondary button's positioned layer sits above the stretched link and remains an independent control.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">9. Alerts combine tone, semantics, and optional actions</h2>
+            <p class="mb-4">Tone changes appearance; live-region semantics depend on urgency. Use <code>role="status"</code> for polite updates and <code>role="alert"</code> only when immediate interruption is justified.</p>
+            <div class="space-y-3">
+                <div role="status" class="flex gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-emerald-200"><span aria-hidden="true">✓</span><div><strong class="text-emerald-300">Deployment complete</strong><p class="mt-1 text-sm">Version 2.4 is now live.</p></div></div>
+                <div role="alert" class="flex gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-red-200"><span aria-hidden="true">!</span><div class="flex-1"><strong class="text-red-300">Payment failed</strong><p class="mt-1 text-sm">Update your billing method to keep the workspace active.</p><button type="button" class="mt-3 text-sm font-bold text-red-200 underline underline-offset-4 hover:text-white">Update billing</button></div></div>
+                <div class="flex gap-3 rounded-xl border border-sky-500/30 bg-sky-500/10 p-4 text-sky-200"><span aria-hidden="true">i</span><div><strong class="text-sky-300">Scheduled maintenance</strong><p class="mt-1 text-sm">Read-only mode begins Saturday at 02:00 UTC.</p></div></div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">10. Map variants to complete class strings</h2>
+            <p class="mb-4">A finite map is both a styling API and a runtime allowlist. It keeps source detection reliable and prevents arbitrary presentation props from spreading through the product.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">const alertTone = {
+  success: "border-emerald-500/30 bg-emerald-500/10 text-emerald-200",
+  danger: "border-red-500/30 bg-red-500/10 text-red-200",
+  info: "border-sky-500/30 bg-sky-500/10 text-sky-200",
+}
+
+function Alert({ tone = "info", urgent = false, children }) {
+  return (
+    &lt;div role={urgent ? "alert" : "status"}
+      className={`rounded-xl border p-4 ${alertTone[tone]}`}&gt;
+      {children}
+    &lt;/div&gt;
+  )
+}</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">11. Expose controlled extension points</h2>
+            <p class="mb-4">A <code>className</code> prop is useful for layout owned by the parent—margin, width, grid placement—but it should not be the primary way consumers repair an incomplete component.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">function Card({ className = "", children }) {
+  return (
+    &lt;article className={`rounded-xl border border-slate-800 bg-slate-900 ${className}`}&gt;
+      {children}
+    &lt;/article&gt;
+  )
+}
+
+&lt;Card className="md:col-span-2"&gt;...&lt;/Card&gt;</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Simple concatenation does not reliably resolve conflicting Tailwind classes. Lesson 45 will cover composition and conflict management; for now, prefer non-conflicting layout extensions.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">12. Test the matrix, not one screenshot</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Dimension</th><th class="p-3">Minimum review</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Content</td><td class="p-3">Short, long, empty, wrapping, icon-only</td></tr><tr><td class="p-3">State</td><td class="p-3">Rest, hover, keyboard focus, active, disabled, loading, invalid</td></tr><tr><td class="p-3">Viewport</td><td class="p-3">Narrow mobile, intermediate, wide layout</td></tr><tr><td class="p-3">Accessibility</td><td class="p-3">Name, role, relationships, contrast, focus visibility</td></tr><tr><td class="p-3">Variants</td><td class="p-3">Every intent × size combination actually supported</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-rose-500/10 border border-rose-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-rose-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Build a reusable deployment status card that:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Uses a stable card shell with header, body, and footer slots.</li>
+                    <li>Maps <code>healthy</code>, <code>pending</code>, and <code>failed</code> to complete static class strings.</li>
+                    <li>Uses <code>role="status"</code> normally and <code>role="alert"</code> for failure.</li>
+                    <li>Renders a retry button only for the failed state.</li>
+                    <li>Includes visible keyboard focus and disabled/loading button states.</li>
+                </ol>
+                <details class="mt-6 border border-rose-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-rose-300 group-open:border-b group-open:border-rose-500/30">View solution</summary>
+                    <div class="p-4 space-y-3">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">const statusRecipe = {
+  healthy: {
+    label: "Healthy",
+    classes: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+  },
+  pending: {
+    label: "Deploying",
+    classes: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+  },
+  failed: {
+    label: "Failed",
+    classes: "border-red-500/30 bg-red-500/10 text-red-300",
+  },
+}
+
+function DeploymentCard({ name, status, loading, onRetry }) {
+  const recipe = statusRecipe[status]
+
+  return (
+    &lt;article className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900"&gt;
+      &lt;header className="flex items-center justify-between gap-4 border-b border-slate-800 p-4"&gt;
+        &lt;h3 className="font-bold text-white"&gt;{name}&lt;/h3&gt;
+        &lt;span role={status === "failed" ? "alert" : "status"}
+          className={`rounded-full border px-2.5 py-1 text-xs font-bold ${recipe.classes}`}&gt;
+          {recipe.label}
+        &lt;/span&gt;
+      &lt;/header&gt;
+
+      &lt;div className="p-4 text-sm text-slate-400"&gt;
+        Production deployment status for the latest commit.
+      &lt;/div&gt;
+
+      {status === "failed" &amp;&amp; (
+        &lt;footer className="border-t border-slate-800 p-4"&gt;
+          &lt;button type="button" onClick={onRetry} disabled={loading}
+            aria-busy={loading}
+            className="rounded-lg bg-rose-500 px-4 py-2 text-sm font-bold text-white
+              hover:bg-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2
+              focus-visible:outline-rose-400 disabled:pointer-events-none disabled:opacity-50"&gt;
+            {loading ? "Retrying…" : "Retry deployment"}
+          &lt;/button&gt;
+        &lt;/footer&gt;
+      )}
+    &lt;/article&gt;
+  )
+}</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Extract components when structure, behavior, or a meaningful visual contract repeats.</li>
+                <li>Separate invariant base styles from finite intent and size axes.</li>
+                <li>Buttons require complete interaction and loading states.</li>
+                <li>Fields coordinate labels, controls, descriptions, errors, IDs, and semantics.</li>
+                <li>Cards use stable slots; alerts pair tone with appropriate live-region urgency.</li>
+                <li>Complete static variant maps provide reliable detection and constrained APIs.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-29.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 29</a>
+            <a href="./lesson-31.html" class="inline-flex items-center gap-2 bg-rose-500 hover:bg-rose-400 text-white font-bold px-6 py-3 rounded-xl transition">Lesson 31 →</a>
+        </div>
+    </main>
+</body>
+</html>

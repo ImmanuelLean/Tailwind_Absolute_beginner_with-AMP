@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 16 · Arbitrary Values</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-purple-400">Lesson 16 of 16</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-purple-400 font-semibold">Phase 3 · Tailwind v4 Superpowers</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Arbitrary Values & Escape Hatches</h1>
+        <p class="text-lg text-slate-400 mb-10">When the design needs an exact value that isn't in your scale, square brackets let you hit it precisely.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Arbitrary values with []</h2>
+            <p class="mb-4">Any utility can take a custom value in square brackets:</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="w-[420px] text-[#1da1f2] top-[117px] rounded-[18px]"&gt;...&lt;/div&gt;</code></pre>
+            <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-3">Live 👇</p>
+            <div class="w-[420px] max-w-full bg-[#1da1f2] text-white font-semibold p-6 rounded-[18px]">
+                w-[420px] · bg-[#1da1f2] · rounded-[18px]
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Arbitrary properties</h2>
+            <p class="mb-4">Need a CSS property Tailwind has no utility for? Put the whole declaration in brackets:</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="[mask-type:luminance] [will-change:transform]"&gt;...&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Arbitrary grid tracks</h2>
+            <p class="mb-4">Underscores become spaces inside brackets:</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="grid grid-cols-[1fr_200px_1fr] gap-3"&gt;...&lt;/div&gt;</code></pre>
+            <div class="grid grid-cols-[1fr_200px_1fr] gap-3 text-center text-slate-950 font-semibold">
+                <div class="bg-teal-400 p-4 rounded-lg">1fr</div>
+                <div class="bg-sky-400 p-4 rounded-lg">200px</div>
+                <div class="bg-purple-400 p-4 rounded-lg">1fr</div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Using CSS variables</h2>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="bg-(--brand) text-(length:--size)"&gt;...&lt;/div&gt;</code></pre>
+            <p>The <code>(--var)</code> shorthand reads a CSS custom property directly.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Escape hatch, not a habit</h2>
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200">
+                Arbitrary values are perfect for one-offs. But if you use <code>text-[#1da1f2]</code> in ten places, promote it to <code>--color-twitter</code> in <code>@theme</code> so it becomes <code>text-twitter</code> and stays consistent.
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Combine with variants</h2>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="top-[10px] md:top-[40px] hover:bg-[#333]"&gt;...&lt;/div&gt;</code></pre>
+            <p>Every variant (responsive, hover, dark) works with arbitrary values too.</p>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-purple-500/10 border border-purple-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-purple-300 mb-4">🎯 Your Exercise</h2>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Build a box that is exactly <code class="text-purple-400">w-[420px]</code>, color <code class="text-purple-400">bg-[#0ea5e9]</code>, radius <code class="text-purple-400">rounded-[18px]</code>.</li>
+                    <li>Then <span class="font-semibold text-white">refactor</span>: move that hex into <code>@theme</code> as <code class="text-purple-400">--color-ocean</code> and swap to <code>bg-ocean</code>.</li>
+                    <li>Notice how the refactor makes the value reusable and named.</li>
+                </ol>
+                <details class="mt-6 border border-purple-500/40 rounded-lg bg-slate-950/40 group"><summary class="cursor-pointer p-4 font-semibold text-purple-300 group-open:border-b group-open:border-purple-500/30">View solution</summary><div class="p-4"><p class="text-sm text-slate-400 mb-3">First, the exact one-off value:</p><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm mb-4"><code class="text-slate-300">&lt;div class="w-[420px] max-w-full bg-[#0ea5e9] rounded-[18px] p-6"&gt;Ocean box&lt;/div&gt;</code></pre><p class="text-sm text-slate-400 mb-3">Then name it in <code>src/input.css</code> and reuse it:</p><pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">@theme {
+  --color-ocean: #0ea5e9;
+}
+
+&lt;div class="w-[420px] max-w-full bg-ocean rounded-[18px] p-6"&gt;Ocean box&lt;/div&gt;</code></pre></div></details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li><code>[value]</code> gives any utility an exact custom value.</li>
+                <li><code>[property:value]</code> sets properties Tailwind has no utility for.</li>
+                <li>Underscores = spaces inside brackets.</li>
+                <li>Reusable value? Promote it to a <code>@theme</code> token.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./lesson-15.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./project-01.html" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: Project — SaaS Landing Page →</a>
+        </div>
+    </main>
+</body>
+</html>

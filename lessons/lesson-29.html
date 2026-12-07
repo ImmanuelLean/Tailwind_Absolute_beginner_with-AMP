@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 29 · Advanced Arbitrary APIs</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Lesson 29 of 50</span>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-6 py-12">
+        <p class="text-emerald-400 font-semibold">Level 6 · Tailwind v4 Architecture</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Arbitrary Properties, Values, Variants & CSS Variables</h1>
+        <p class="text-lg text-slate-400 mb-10">Use Tailwind's escape hatches precisely: solve one-off constraints, connect runtime data to static classes, express selectors you do not own, and know when an experiment should become a token or reusable API.</p>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">1. Start with the highest-level API</h2>
+            <p class="mb-4">Arbitrary syntax is powerful, but it should not be your first move. Choose the narrowest existing abstraction that accurately expresses the design.</p>
+            <div class="space-y-2 text-sm">
+                <div class="flex gap-3 rounded-lg border border-slate-800 p-3"><span class="font-bold text-emerald-400">1</span><span><strong class="text-white">Built-in utility:</strong> use <code>w-72</code> when it already fits.</span></div>
+                <div class="flex gap-3 rounded-lg border border-slate-800 p-3"><span class="font-bold text-emerald-400">2</span><span><strong class="text-white">Theme token:</strong> use <code>w-sidebar</code> for a reusable design decision.</span></div>
+                <div class="flex gap-3 rounded-lg border border-slate-800 p-3"><span class="font-bold text-emerald-400">3</span><span><strong class="text-white">Arbitrary value:</strong> use <code>w-[18.5rem]</code> for a true one-off constraint.</span></div>
+                <div class="flex gap-3 rounded-lg border border-slate-800 p-3"><span class="font-bold text-emerald-400">4</span><span><strong class="text-white">Custom utility:</strong> define an API when a behavior repeats across the project.</span></div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">2. Arbitrary values preserve the utility contract</h2>
+            <p class="mb-4">Square brackets replace only the value portion. The utility still chooses the CSS property, participates in variants, and follows Tailwind's layer ordering.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;article class="
+  max-w-[68ch]
+  rounded-[calc(var(--radius-xl)-1px)]
+  shadow-[0_24px_60px_-30px_rgb(16_185_129/0.45)]
+  md:max-w-[76ch]
+"&gt;...&lt;/article&gt;</code></pre>
+            <div class="mt-4 max-w-[68ch] rounded-[calc(var(--radius-xl)-1px)] border border-emerald-500/30 bg-slate-900 p-5 shadow-[0_24px_60px_-30px_rgb(16_185_129/0.45)] md:max-w-[76ch]">
+                <strong class="text-white">Live one-off composition</strong>
+                <p class="mt-1 text-sm text-slate-400">Exact measure, concentric radius calculation, and a project-specific shadow remain local to this element.</p>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">3. Arbitrary properties supply the whole declaration</h2>
+            <p class="mb-4">When no utility owns the CSS property, write <code>[property:value]</code>. Unlike an inline style, it can be combined with Tailwind variants.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="
+  [scrollbar-gutter:stable]
+  [text-wrap:balance]
+  hover:[text-decoration-thickness:3px]
+  md:[content-visibility:auto]
+"&gt;...&lt;/div&gt;</code></pre>
+            <div class="mt-4 [text-wrap:balance] rounded-xl border border-slate-800 bg-slate-900 p-5 text-center text-xl font-bold text-white">A balanced heading can use a one-off property without creating a global abstraction.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">4. Arbitrary properties can define local variables</h2>
+            <p class="mb-4">A custom property is still a CSS property, so bracket syntax can establish an element-local value and variants can replace it.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;button class="
+  [--accent:var(--color-emerald-400)]
+  border-(--accent) text-(--accent)
+  hover:[--accent:var(--color-violet-400)]
+"&gt;Adaptive accent&lt;/button&gt;</code></pre>
+            <button class="mt-4 rounded-lg border-2 [--accent:var(--color-emerald-400)] border-(--accent) px-5 py-3 font-bold text-(--accent) transition hover:[--accent:var(--color-violet-400)]">Adaptive accent</button>
+            <p class="mt-3 text-sm text-slate-400">The utilities stay static and detectable; only the local variable changes.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">5. Parentheses are CSS-variable shorthand</h2>
+            <p class="mb-4"><code class="text-emerald-400">property-(--name)</code> expands to an arbitrary value containing <code>var(--name)</code>. Use brackets when the expression contains more than the variable itself.</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Shorthand</th><th class="p-3">Equivalent</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3"><code>fill-(--icon-color)</code></td><td class="p-3"><code>fill-[var(--icon-color)]</code></td></tr><tr><td class="p-3"><code>w-(--panel-width)</code></td><td class="p-3"><code>w-[var(--panel-width)]</code></td></tr><tr><td class="p-3"><code>rounded-[calc(var(--radius-xl)-1px)]</code></td><td class="p-3">Brackets are required for the calculation</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">6. Type hints resolve ambiguous namespaces</h2>
+            <p class="mb-4">A namespace such as <code>text-*</code> can mean font size or color. Tailwind often infers literal types, but a custom property hides its eventual value. Prefix it with a CSS data type.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;p style="--label-size: 1.125rem; --label-color: #6ee7b7"
+  class="text-(length:--label-size)"&gt;
+  Size is explicit
+&lt;/p&gt;
+
+&lt;p class="text-(color:--label-color)"&gt;
+  Color is explicit
+&lt;/p&gt;</code></pre>
+            <div style="--label-size: 1.125rem; --label-color: #6ee7b7" class="mt-4 rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <p class="text-(length:--label-size) text-(color:--label-color)">This text resolves both an explicit length and color variable.</p>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">7. Whitespace becomes underscores</h2>
+            <p class="mb-4">Class attributes cannot contain spaces inside one candidate, so underscores represent spaces where CSS expects them.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">grid-cols-[minmax(0,1fr)_18rem]
+shadow-[0_8px_30px_rgb(0_0_0/0.35)]
+before:content-['Read_more']
+
+/* URLs preserve underscores when a space would be invalid. */
+<span>bg-</span>[url('/assets/hero_pattern.svg')]
+
+/* Escape a literal underscore when the meaning is ambiguous. */
+before:content-['hello\_world']</code></pre>
+            <p class="mt-3 text-sm text-slate-400">In JSX, use <code>String.raw</code> when JavaScript would otherwise consume the backslash escape.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">8. Arbitrary variants encode one-off selectors</h2>
+            <p class="mb-4">An arbitrary variant wraps a utility in a selector. The ampersand represents the element carrying the class; underscores represent selector spaces.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;ul class="
+  [&amp;&gt;li]:px-4 [&amp;&gt;li]:py-3
+  [&amp;&gt;li+li]:border-t [&amp;&gt;li+li]:border-slate-800
+  [&amp;&gt;li:nth-child(odd)]:bg-emerald-500/10
+"&gt;...&lt;/ul&gt;
+
+&lt;article class="[&amp;_a]:text-emerald-400 [&amp;_a:hover]:underline"&gt;
+  HTML from a CMS
+&lt;/article&gt;</code></pre>
+            <ul class="mt-4 overflow-hidden rounded-xl border border-slate-800 [&>li]:px-4 [&>li]:py-3 [&>li+li]:border-t [&>li+li]:border-slate-800 [&>li:nth-child(odd)]:bg-emerald-500/10"><li>First generated item</li><li>Second generated item</li><li>Third generated item</li></ul>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">9. Stack arbitrary and built-in conditions</h2>
+            <p class="mb-4">Arbitrary variants compose with responsive, state, relationship, and feature variants just like named variants.</p>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">md:[&amp;&gt;li:nth-child(-n+3)]:grid
+dark:[&amp;_a:hover]:text-emerald-300
+group-hover:[&amp;&gt;svg]:rotate-6
+supports-[display:grid]:[&amp;&gt;section]:grid</code></pre>
+            <p class="mt-3 text-sm text-slate-400">Keep the nesting readable. If teammates must decode the selector repeatedly, give it a semantic custom variant or move the integration selector into layered CSS.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">10. Runtime data needs a static class</h2>
+            <p class="mb-4">Tailwind scans source text and cannot discover a class assembled from runtime fragments. Keep the class literal and route the changing value through a CSS variable.</p>
+            <div class="grid sm:grid-cols-2 gap-3 mb-4">
+                <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4"><strong class="text-rose-300">Not detectable</strong><pre class="mt-3 overflow-x-auto text-xs"><code>className={`w-[${percent}%]`}</code></pre></div>
+                <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4"><strong class="text-emerald-300">Static candidate</strong><pre class="mt-3 overflow-x-auto text-xs"><code>style={{ "--progress": `${percent}%` }}
+className="w-(--progress)"</code></pre></div>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5" style="--progress: 72%">
+                <div class="mb-2 flex justify-between text-sm"><span>Deployment</span><strong class="text-emerald-300">72%</strong></div>
+                <div class="h-3 overflow-hidden rounded-full bg-slate-800"><div class="h-full w-(--progress) rounded-full bg-emerald-400"></div></div>
+            </div>
+            <p class="mt-3 text-sm text-slate-400">Validate or constrain untrusted runtime values. A CSS variable is a data channel, not automatic sanitization.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">11. Promote repetition at the right threshold</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900 text-white"><tr><th class="p-3">Signal</th><th class="p-3">Refactor toward</th></tr></thead>
+                    <tbody class="divide-y divide-slate-800"><tr><td class="p-3">Same value repeats as a design decision</td><td class="p-3"><code>@theme</code> token</td></tr><tr><td class="p-3">Same property behavior repeats</td><td class="p-3"><code>@utility</code></td></tr><tr><td class="p-3">Same selector condition repeats</td><td class="p-3"><code>@custom-variant</code></td></tr><tr><td class="p-3">Complex external-markup selector grows</td><td class="p-3">Layered component CSS</td></tr><tr><td class="p-3">Value changes only at runtime</td><td class="p-3">Static utility plus constrained CSS variable</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">12. Review escape hatches like code</h2>
+            <ul class="space-y-3 text-slate-300">
+                <li><strong class="text-white">Intent:</strong> can a reviewer understand why the exact value or selector exists?</li>
+                <li><strong class="text-white">Scope:</strong> does the selector affect only the intended subtree?</li>
+                <li><strong class="text-white">Detection:</strong> is every class candidate present as a complete static string?</li>
+                <li><strong class="text-white">Type:</strong> does an ambiguous CSS variable include a data-type hint?</li>
+                <li><strong class="text-white">Promotion:</strong> has repeated syntax outgrown its one-off status?</li>
+            </ul>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-6">
+                <h2 class="text-2xl font-bold text-emerald-300 mb-4">🎯 Your Exercise</h2>
+                <p class="text-slate-300 mb-3">Build a runtime analytics card that:</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Receives a dynamic completion percentage without constructing a class name.</li>
+                    <li>Uses a local accent variable for the bar and label.</li>
+                    <li>Uses an explicit color type hint where the namespace is ambiguous.</li>
+                    <li>Styles direct list children with one-off arbitrary variants.</li>
+                    <li>Uses a calculated radius based on a theme variable.</li>
+                </ol>
+                <details class="mt-6 border border-emerald-500/40 rounded-lg bg-slate-950/40 group">
+                    <summary class="cursor-pointer p-4 font-semibold text-emerald-300 group-open:border-b group-open:border-emerald-500/30">View solution</summary>
+                    <div class="p-4 space-y-3">
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">function AnalyticsCard({ percent, metrics }) {
+  const safePercent = Math.min(100, Math.max(0, percent))
+
+  return (
+    &lt;article
+      style={{
+        "--progress": `${safePercent}%`,
+        "--accent": "var(--color-emerald-400)",
+      }}
+      className="rounded-[calc(var(--radius-xl)-1px)] border
+        border-slate-800 bg-slate-900 p-5"
+    &gt;
+      &lt;strong className="text-(color:--accent)"&gt;
+        {safePercent}% complete
+      &lt;/strong&gt;
+
+      &lt;div className="mt-3 h-2 rounded-full bg-slate-800"&gt;
+        &lt;div className="h-full w-(--progress) rounded-full bg-(--accent)" /&gt;
+      &lt;/div&gt;
+
+      &lt;ul className="mt-4 [&amp;&gt;li]:py-2 [&amp;&gt;li+li]:border-t
+        [&amp;&gt;li+li]:border-slate-800"&gt;
+        {metrics.map(metric =&gt; &lt;li key={metric.id}&gt;{metric.label}&lt;/li&gt;)}
+      &lt;/ul&gt;
+    &lt;/article&gt;
+  )
+}</code></pre>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-white mb-3">✅ Recap</h2>
+            <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Arbitrary values replace a utility's value; arbitrary properties supply a declaration.</li>
+                <li>Parentheses are shorthand for a CSS variable wrapped in <code>var()</code>.</li>
+                <li>Type hints disambiguate namespaces when variables hide their eventual CSS type.</li>
+                <li>Arbitrary variants express one-off selectors and compose with built-in conditions.</li>
+                <li>Runtime values belong in constrained CSS variables behind static class candidates.</li>
+                <li>Promote repeated values, behaviors, and selectors into the appropriate Tailwind API.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-28.html" class="text-slate-400 hover:text-white font-medium transition">← Lesson 28</a>
+            <a href="./lesson-30.html" class="inline-flex items-center gap-2 bg-rose-500 hover:bg-rose-400 text-white font-bold px-6 py-3 rounded-xl transition">Start Level 7 →</a>
+        </div>
+    </main>
+</body>
+</html>

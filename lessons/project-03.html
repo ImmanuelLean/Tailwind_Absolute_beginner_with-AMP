@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Project 3 · Pricing Page</title>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans leading-relaxed">
+
+    <nav class="sticky top-0 z-10 bg-slate-950/80 backdrop-blur border-b border-slate-800">
+        <div class="max-w-4xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="./index.html" class="text-slate-400 hover:text-white text-sm font-medium transition">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Project 3 of 4</span>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-6 py-12">
+        <p class="text-amber-400 font-semibold">Phase 4 · Professional Project</p>
+        <h1 class="text-4xl font-extrabold text-white mt-1 mb-4">Pricing Page</h1>
+        <p class="text-lg text-slate-400 mb-10">Three tiers, a highlighted "most popular" plan, check-list features, and a billing toggle — the conversion workhorse of every SaaS.</p>
+
+        <h2 class="text-2xl font-bold text-white mb-4">🔎 What you'll build (live demo)</h2>
+        <div class="rounded-2xl overflow-hidden border border-slate-800 shadow-2xl mb-12 bg-slate-50 text-slate-900 px-6 py-14">
+            <div class="text-center mb-10">
+                <h3 class="text-3xl font-extrabold">Simple, transparent pricing</h3>
+                <p class="mt-2 text-slate-600">Choose the plan that fits. Cancel anytime.</p>
+                <div class="inline-flex mt-6 bg-slate-200 rounded-full p-1 text-sm font-semibold">
+                    <span class="px-4 py-1.5 rounded-full bg-white shadow">Monthly</span>
+                    <span class="px-4 py-1.5 rounded-full text-slate-500">Annual</span>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 items-center">
+                <!-- Starter -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6">
+                    <h4 class="font-bold text-lg">Starter</h4>
+                    <p class="mt-2 text-4xl font-extrabold">$0<span class="text-base font-medium text-slate-500">/mo</span></p>
+                    <p class="text-sm text-slate-600 mt-1">For side projects.</p>
+                    <ul class="mt-6 space-y-2 text-sm">
+                        <li class="flex gap-2"><span class="text-teal-500">✓</span> 1 project</li>
+                        <li class="flex gap-2"><span class="text-teal-500">✓</span> Community support</li>
+                        <li class="flex gap-2"><span class="text-teal-500">✓</span> 1 GB storage</li>
+                    </ul>
+                    <button class="mt-6 w-full border border-slate-300 hover:border-slate-400 font-semibold py-2.5 rounded-lg transition">Get started</button>
+                </div>
+
+                <!-- Pro (featured) -->
+                <div class="bg-slate-900 text-white rounded-2xl p-6 ring-2 ring-teal-500 md:scale-105 shadow-xl relative">
+                    <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-teal-500 text-slate-950 text-xs font-bold px-3 py-1 rounded-full">Most Popular</span>
+                    <h4 class="font-bold text-lg">Pro</h4>
+                    <p class="mt-2 text-4xl font-extrabold">$29<span class="text-base font-medium text-slate-400">/mo</span></p>
+                    <p class="text-sm text-slate-400 mt-1">For growing teams.</p>
+                    <ul class="mt-6 space-y-2 text-sm">
+                        <li class="flex gap-2"><span class="text-teal-400">✓</span> Unlimited projects</li>
+                        <li class="flex gap-2"><span class="text-teal-400">✓</span> Priority support</li>
+                        <li class="flex gap-2"><span class="text-teal-400">✓</span> 100 GB storage</li>
+                        <li class="flex gap-2"><span class="text-teal-400">✓</span> Advanced analytics</li>
+                    </ul>
+                    <button class="mt-6 w-full bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold py-2.5 rounded-lg transition">Start free trial</button>
+                </div>
+
+                <!-- Enterprise -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6">
+                    <h4 class="font-bold text-lg">Enterprise</h4>
+                    <p class="mt-2 text-4xl font-extrabold">Custom</p>
+                    <p class="text-sm text-slate-600 mt-1">For large orgs.</p>
+                    <ul class="mt-6 space-y-2 text-sm">
+                        <li class="flex gap-2"><span class="text-teal-500">✓</span> Everything in Pro</li>
+                        <li class="flex gap-2"><span class="text-teal-500">✓</span> SSO &amp; audit logs</li>
+                        <li class="flex gap-2"><span class="text-teal-500">✓</span> Dedicated manager</li>
+                    </ul>
+                    <button class="mt-6 w-full border border-slate-300 hover:border-slate-400 font-semibold py-2.5 rounded-lg transition">Contact sales</button>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="text-2xl font-bold text-white mb-4">🛠 How it's built</h2>
+
+        <section class="mb-8">
+            <h3 class="text-lg font-bold text-white mb-2">A pricing card</h3>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="bg-white rounded-2xl border p-6"&gt;
+  &lt;p class="text-4xl font-extrabold"&gt;$29&lt;span class="text-base text-slate-500"&gt;/mo&lt;/span&gt;&lt;/p&gt;
+  &lt;ul class="mt-6 space-y-2 text-sm"&gt;
+    &lt;li class="flex gap-2"&gt;&lt;span class="text-teal-500"&gt;✓&lt;/span&gt; Feature&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section class="mb-8">
+            <h3 class="text-lg font-bold text-white mb-2">Featuring the middle plan</h3>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="ring-2 ring-teal-500 md:scale-105 shadow-xl relative"&gt;
+  &lt;span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-teal-500 ..."&gt;Most Popular&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+            <p class="mt-2 text-slate-400 text-sm"><code>ring-2</code> + <code>scale-105</code> + an absolutely-positioned badge make it pop.</p>
+        </section>
+
+        <section class="mb-12">
+            <h3 class="text-lg font-bold text-white mb-2">Responsive grid</h3>
+            <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="grid md:grid-cols-3 gap-6 items-center"&gt;...&lt;/div&gt;</code></pre>
+            <p class="mt-2 text-slate-400 text-sm">Stacks on mobile, three columns from <code>md</code> up.</p>
+        </section>
+
+        <div class="bg-amber-500/10 border border-amber-500/40 rounded-xl p-6 mb-12">
+            <h2 class="text-2xl font-bold text-amber-300 mb-4">🎯 Your Turn</h2>
+            <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                <li>Wire the Monthly/Annual toggle with a little JavaScript to swap prices.</li>
+                <li>Add "save 20%" badges on annual pricing.</li>
+                <li>Add a feature-comparison table below the cards.</li>
+                <li>Add an FAQ section using <code>&lt;details&gt;</code>.</li>
+            </ol>
+            <details class="mt-6 border border-amber-500/40 rounded-lg bg-slate-950/40 group">
+                <summary class="cursor-pointer p-4 font-semibold text-amber-300 group-open:border-b group-open:border-amber-500/30">View solution</summary>
+                <div class="p-4 space-y-5">
+                    <h3 class="font-bold text-amber-200">1–2. Working billing toggle and annual badges</h3>
+                    <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="inline-flex bg-slate-200 rounded-full p-1"&gt;
+  &lt;button data-cycle="monthly" class="billing px-4 py-2 rounded-full bg-white shadow"&gt;Monthly&lt;/button&gt;
+  &lt;button data-cycle="annual" class="billing px-4 py-2 rounded-full"&gt;Annual&lt;/button&gt;
+&lt;/div&gt;
+&lt;article class="mt-6 border rounded-xl p-6"&gt;
+  &lt;h3 class="font-bold"&gt;Pro&lt;/h3&gt;
+  &lt;p&gt;&lt;span id="pro-price" class="text-4xl font-extrabold"&gt;$29&lt;/span&gt;&lt;span id="period"&gt;/mo&lt;/span&gt;&lt;/p&gt;
+  &lt;span id="saving" class="hidden bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full"&gt;Save 20%&lt;/span&gt;
+&lt;/article&gt;
+&lt;script&gt;
+  const prices = { monthly: { price: '$29', period: '/mo' }, annual: { price: '$278', period: '/yr' } };
+  document.querySelectorAll('.billing').forEach(button =&gt; button.addEventListener('click', () =&gt; {
+    const cycle = button.dataset.cycle;
+    document.querySelector('#pro-price').textContent = prices[cycle].price;
+    document.querySelector('#period').textContent = prices[cycle].period;
+    document.querySelector('#saving').classList.toggle('hidden', cycle !== 'annual');
+    document.querySelectorAll('.billing').forEach(item =&gt; item.classList.toggle('bg-white', item === button));
+    document.querySelectorAll('.billing').forEach(item =&gt; item.classList.toggle('shadow', item === button));
+  }));
+&lt;/script&gt;</code></pre>
+                    <h3 class="font-bold text-amber-200">3. Feature comparison</h3>
+                    <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;div class="mt-12 overflow-x-auto"&gt;
+  &lt;table class="w-full text-left border-collapse"&gt;
+    &lt;thead&gt;&lt;tr class="border-b"&gt;&lt;th class="p-3"&gt;Feature&lt;/th&gt;&lt;th class="p-3"&gt;Starter&lt;/th&gt;&lt;th class="p-3"&gt;Pro&lt;/th&gt;&lt;th class="p-3"&gt;Enterprise&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr class="border-b"&gt;&lt;th class="p-3"&gt;Projects&lt;/th&gt;&lt;td class="p-3"&gt;1&lt;/td&gt;&lt;td class="p-3"&gt;Unlimited&lt;/td&gt;&lt;td class="p-3"&gt;Unlimited&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr class="border-b"&gt;&lt;th class="p-3"&gt;Storage&lt;/th&gt;&lt;td class="p-3"&gt;1 GB&lt;/td&gt;&lt;td class="p-3"&gt;100 GB&lt;/td&gt;&lt;td class="p-3"&gt;Custom&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th class="p-3"&gt;SSO&lt;/th&gt;&lt;td class="p-3"&gt;—&lt;/td&gt;&lt;td class="p-3"&gt;—&lt;/td&gt;&lt;td class="p-3"&gt;✓&lt;/td&gt;&lt;/tr&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/div&gt;</code></pre>
+                    <h3 class="font-bold text-amber-200">4. FAQ</h3>
+                    <pre class="bg-slate-900 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code class="text-slate-300">&lt;section class="mt-12 space-y-3"&gt;
+  &lt;h2 class="text-2xl font-bold"&gt;Pricing FAQ&lt;/h2&gt;
+  &lt;details class="border rounded-lg p-4"&gt;&lt;summary class="cursor-pointer font-semibold"&gt;Can I change plans?&lt;/summary&gt;&lt;p class="mt-2"&gt;Yes, upgrade or downgrade at any time.&lt;/p&gt;&lt;/details&gt;
+  &lt;details class="border rounded-lg p-4"&gt;&lt;summary class="cursor-pointer font-semibold"&gt;How is annual billing charged?&lt;/summary&gt;&lt;p class="mt-2"&gt;The discounted yearly total is charged once per year.&lt;/p&gt;&lt;/details&gt;
+&lt;/section&gt;</code></pre>
+                </div>
+            </details>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-slate-800 pt-8">
+            <a href="./project-02.html" class="text-slate-400 hover:text-white font-medium transition">← Previous</a>
+            <a href="./project-04.html" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition">Next: Responsive Portfolio →</a>
+        </div>
+    </main>
+</body>
+</html>

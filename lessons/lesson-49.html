@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="../dist/output.css" rel="stylesheet">
+    <title>Lesson 49 · Migrating Tailwind CSS v3 to v4</title>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans leading-relaxed text-slate-200">
+    <nav class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <a href="./index.html" class="text-sm font-medium text-slate-400 transition hover:text-white">← Course Home</a>
+            <span class="text-xs font-semibold uppercase tracking-widest text-orange-400">Lesson 49 of 50</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+        <p class="font-semibold text-orange-400">Level 9 · Production Engineering</p>
+        <h1 class="mt-1 text-4xl font-extrabold text-white">Migrating Tailwind CSS v3 to v4</h1>
+        <p class="mb-10 mt-4 max-w-4xl text-lg text-slate-400">Treat a major-version migration as a controlled product change. Establish a visual baseline, use Tailwind’s upgrade tool for mechanical work, understand every changed contract, and prove that the final build preserves behavior across routes, states, packages, and supported browsers.</p>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">1. Decide whether the product can move</h2>
+            <p class="mb-4">Tailwind v4 depends on modern CSS features including <code>@property</code> and <code>color-mix()</code>. The framework targets Safari 16.4+, Chrome 111+, and Firefox 128+. If your support policy includes older browsers, remain on Tailwind v3.4 until that policy changes—transpilation cannot safely recreate every v4 behavior.</p>
+            <div class="grid gap-4 md:grid-cols-3">
+                <article class="rounded-xl border border-orange-500/30 bg-orange-500/10 p-5"><p class="text-xs font-bold uppercase tracking-widest text-orange-300">Runtime gate</p><p class="mt-2 font-semibold text-white">Browser support</p><p class="mt-1 text-sm text-slate-300">Compare real analytics and contractual support targets with the v4 minimums.</p></article>
+                <article class="rounded-xl border border-sky-500/30 bg-sky-500/10 p-5"><p class="text-xs font-bold uppercase tracking-widest text-sky-300">Tooling gate</p><p class="mt-2 font-semibold text-white">Node.js 20+</p><p class="mt-1 text-sm text-slate-300">Required by <code>@tailwindcss/upgrade</code>; also verify framework and plugin versions.</p></article>
+                <article class="rounded-xl border border-violet-500/30 bg-violet-500/10 p-5"><p class="text-xs font-bold uppercase tracking-widest text-violet-300">Stylesheet gate</p><p class="mt-2 font-semibold text-white">No Sass, Less, or Stylus</p><p class="mt-1 text-sm text-slate-300">Tailwind v4 is the CSS build tool and is not designed to run with these preprocessors.</p></article>
+            </div>
+            <div class="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-100"><strong>Do not start by changing production dependencies.</strong> Inventory every Tailwind entry stylesheet, JavaScript config, plugin, preset, source package, CSS module, component <code>&lt;style&gt;</code> block, build command, prefix, and use of <code>!important</code>.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">2. Build a rollback-safe migration pipeline</h2>
+            <p class="mb-4">Capture evidence before changing the compiler. A useful baseline includes a locked clean build, build duration and CSS size, console output, representative screenshots, and functional checks for every critical interaction state.</p>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <article class="rounded-lg border border-slate-800 bg-slate-900 p-4"><span class="grid size-8 place-items-center rounded-full bg-orange-500 font-bold text-white">1</span><h3 class="mt-3 font-bold text-white">Baseline</h3><p class="mt-1 text-sm text-slate-400">Lock dependencies and record output, routes, themes, focus, hover, errors, and overlays.</p></article>
+                <article class="rounded-lg border border-slate-800 bg-slate-900 p-4"><span class="grid size-8 place-items-center rounded-full bg-orange-500 font-bold text-white">2</span><h3 class="mt-3 font-bold text-white">Upgrade branch</h3><p class="mt-1 text-sm text-slate-400">Run the official tool in a dedicated branch and inspect every generated change.</p></article>
+                <article class="rounded-lg border border-slate-800 bg-slate-900 p-4"><span class="grid size-8 place-items-center rounded-full bg-orange-500 font-bold text-white">3</span><h3 class="mt-3 font-bold text-white">Repair by category</h3><p class="mt-1 text-sm text-slate-400">Toolchain, CSS entry, theme, sources, plugins, utilities, then visual defaults.</p></article>
+                <article class="rounded-lg border border-slate-800 bg-slate-900 p-4"><span class="grid size-8 place-items-center rounded-full bg-emerald-500 font-bold text-white">4</span><h3 class="mt-3 font-bold text-white">Prove and release</h3><p class="mt-1 text-sm text-slate-400">Run clean production builds, regression suites, browser checks, and staged monitoring.</p></article>
+            </div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">git switch -c upgrade/tailwind-v4
+node --version                 # must be 20+ for the upgrade tool
+npx @tailwindcss/upgrade
+
+# The tool updates dependencies, CSS/config, and template candidates.
+# Review the diff; do not assume an automated migration proves correctness.
+git diff -- package.json postcss.config.* tailwind.config.* src/</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">3. Replace the v3 compiler contract</h2>
+            <div class="grid gap-4 lg:grid-cols-2">
+                <article class="rounded-xl border border-red-500/30 bg-red-500/10 p-5"><h3 class="font-bold text-red-300">v3 CSS entry</h3><pre class="mt-3 overflow-x-auto text-sm text-slate-300"><code>@tailwind base;
+@tailwind components;
+@tailwind utilities;</code></pre></article>
+                <article class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5"><h3 class="font-bold text-emerald-300">v4 CSS entry</h3><pre class="mt-3 overflow-x-auto text-sm text-slate-300"><code>@import "tailwindcss";</code></pre></article>
+            </div>
+            <div class="mt-4 overflow-x-auto rounded-xl border border-slate-800"><table class="w-full min-w-3xl text-left text-sm"><thead class="bg-slate-900 text-white"><tr><th class="p-3">Pipeline</th><th class="p-3">v4 dependency</th><th class="p-3">Migration</th></tr></thead><tbody class="divide-y divide-slate-800"><tr><td class="p-3">PostCSS</td><td class="p-3"><code>@tailwindcss/postcss</code></td><td class="p-3">Replace the <code>tailwindcss</code> plugin; remove <code>postcss-import</code> and <code>autoprefixer</code> when they only served Tailwind.</td></tr><tr><td class="p-3">Vite</td><td class="p-3"><code>@tailwindcss/vite</code></td><td class="p-3">Prefer the dedicated Vite plugin for performance and integration.</td></tr><tr><td class="p-3">CLI</td><td class="p-3"><code>@tailwindcss/cli</code></td><td class="p-3">Change <code>npx tailwindcss</code> to <code>npx @tailwindcss/cli</code>.</td></tr></tbody></table></div>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">// postcss.config.mjs
+export default {
+  plugins: { "@tailwindcss/postcss": {} },
+}
+
+// vite.config.ts
+import { defineConfig } from "vite"
+import tailwindcss from "@tailwindcss/vite"
+export default defineConfig({ plugins: [tailwindcss()] })
+
+# CLI
+npx @tailwindcss/cli -i ./src/app.css -o ./dist/app.css --minify</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">4. Move design tokens into CSS</h2>
+            <p class="mb-4">V4’s source of truth is normally CSS. Theme variables both create utilities and expose runtime custom properties. Move <code>theme.extend</code> values to the matching <code>@theme</code> namespace.</p>
+            <div class="grid gap-4 lg:grid-cols-2">
+                <article class="rounded-xl border border-slate-800 bg-slate-900 p-5"><h3 class="font-bold text-white">Before: <code>tailwind.config.js</code></h3><pre class="mt-3 overflow-x-auto text-sm text-slate-300"><code>export default {
+  content: ["./src/**/*.{html,js}"],
+  theme: {
+    extend: {
+      colors: { brand: "#0f766e" },
+      fontFamily: { display: ["Inter", "sans-serif"] },
+      screens: { "3xl": "120rem" },
+    },
+  },
+}</code></pre></article>
+                <article class="rounded-xl border border-orange-500/30 bg-orange-500/10 p-5"><h3 class="font-bold text-orange-300">After: <code>src/app.css</code></h3><pre class="mt-3 overflow-x-auto text-sm text-slate-300"><code>@import "tailwindcss";
+
+@theme {
+  --color-brand: #0f766e;
+  --font-display: "Inter", sans-serif;
+  --breakpoint-3xl: 120rem;
+}</code></pre></article>
+            </div>
+            <ul class="mt-4 list-inside list-disc space-y-1 text-slate-300">
+                <li>Override one token by redefining it; clear a namespace with syntax such as <code>--color-*: initial</code>.</li>
+                <li>Use <code>@theme inline</code> when a theme value references another variable whose scope matters.</li>
+                <li>Use <code>@theme static</code> only when every variable must be emitted, even if unused.</li>
+                <li>Replace custom CSS <code>theme(colors.brand)</code> calls with <code>var(--color-brand)</code>; <code>theme()</code> is compatibility-only and deprecated.</li>
+                <li><code>resolveConfig</code> is removed. Consume CSS variables directly or read a resolved value with <code>getComputedStyle</code>.</li>
+            </ul>
+            <div class="mt-4 rounded-lg border border-sky-500/30 bg-sky-500/10 p-4 text-sm text-sky-100"><strong>Incremental bridge:</strong> JavaScript config is still accepted when explicitly loaded with <code>@config "../../tailwind.config.js";</code>, and legacy plugins can use <code>@plugin</code>. However, <code>corePlugins</code>, <code>safelist</code>, and <code>separator</code> are not supported.</div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">5. Re-establish source and package boundaries</h2>
+            <p class="mb-4">V4 detects source files automatically, so the old <code>content</code> array usually disappears. Automatic detection still ignores paths such as dependencies and files excluded by <code>.gitignore</code>; shared packages and unusual roots need explicit registration.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">@import "tailwindcss" source("../web");
+@source "../../packages/ui/src";
+
+/* Replace the unsupported v3 safelist option. */
+@source inline("{hover:,focus:}bg-{emerald,amber,red}-{500,600}");</code></pre>
+            <div class="mt-4 grid gap-4 md:grid-cols-2">
+                <article class="rounded-lg border border-slate-800 p-4"><h3 class="font-bold text-white">Keep candidates literal</h3><p class="mt-2 text-sm text-slate-400">Do not build <code>`bg-${color}-500`</code>. Map application state to complete strings such as <code>bg-red-500</code> so detection remains reliable.</p></article>
+                <article class="rounded-lg border border-slate-800 p-4"><h3 class="font-bold text-white">Test the installed artifact</h3><p class="mt-2 text-sm text-slate-400">Pack or install the shared UI package, build the consumer, and verify its selectors—not merely the package source checkout.</p></article>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">6. Translate custom extension points</h2>
+            <p class="mb-4">Native cascade layers no longer turn classes in <code>@layer utilities</code> or <code>@layer components</code> into Tailwind-aware utilities. Register utility behavior explicitly.</p>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">@utility content-auto {
+  content-visibility: auto;
+}
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+}
+
+@custom-variant theme-midnight (&amp;:where([data-theme="midnight"] *));
+
+.third-party-widget {
+  @variant dark { color: var(--color-white); }
+}</code></pre>
+            <p class="mt-3 text-sm text-slate-400">The v3 <code>container.center</code> and <code>container.padding</code> options no longer exist; extend <code>container</code> with <code>@utility</code>. In separately compiled Vue/Svelte/Astro style blocks or CSS modules, add <code>@reference "../../app.css";</code> before using the main theme, custom variants, or <code>@apply</code>. Referencing does not duplicate output.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">7. Audit renamed and removed utility contracts</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-800"><table class="w-full min-w-3xl text-left text-sm"><thead class="bg-slate-900 text-white"><tr><th class="p-3">v3</th><th class="p-3">v4</th><th class="p-3">Why it matters</th></tr></thead><tbody class="divide-y divide-slate-800"><tr><td class="p-3"><code>shadow-sm</code> / <code>shadow</code></td><td class="p-3"><code>shadow-xs</code> / <code>shadow-sm</code></td><td class="p-3">Preserves the old visual size.</td></tr><tr><td class="p-3"><code>rounded-sm</code> / <code>rounded</code></td><td class="p-3"><code>rounded-xs</code> / <code>rounded-sm</code></td><td class="p-3">Bare scale names shifted.</td></tr><tr><td class="p-3"><code>blur-sm</code> / <code>blur</code></td><td class="p-3"><code>blur-xs</code> / <code>blur-sm</code></td><td class="p-3">Also applies to backdrop and drop-shadow scales.</td></tr><tr><td class="p-3"><code>outline-none</code></td><td class="p-3"><code>outline-hidden</code></td><td class="p-3">Preserves forced-colors accessibility; v4 <code>outline-none</code> truly removes the outline.</td></tr><tr><td class="p-3"><code>ring</code></td><td class="p-3"><code>ring-3</code></td><td class="p-3">Preserves v3’s 3px width.</td></tr><tr><td class="p-3"><code>bg-opacity-50</code></td><td class="p-3"><code>bg-black/50</code></td><td class="p-3">All dedicated color-opacity utilities were removed.</td></tr><tr><td class="p-3"><code>flex-shrink-0</code></td><td class="p-3"><code>shrink-0</code></td><td class="p-3">Deprecated aliases were removed.</td></tr></tbody></table></div>
+            <p class="mt-3 text-sm text-slate-400">Also migrate <code>flex-grow-*</code> to <code>grow-*</code>, <code>overflow-ellipsis</code> to <code>text-ellipsis</code>, and old <code>decoration-slice/clone</code> names to <code>box-decoration-slice/clone</code>. Let the upgrade tool rewrite candidates, then search templates, snapshots, Markdown, and strings it may not understand.</p>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">8. Inspect defaults that can change pixels or behavior</h2>
+            <div class="grid gap-3 md:grid-cols-2">
+                <article class="rounded-lg border border-slate-800 p-4"><h3 class="font-bold text-orange-300">Borders and rings</h3><p class="mt-1 text-sm text-slate-400">Default border/divide color is now <code>currentColor</code>. A bare ring is 1px and current color, not 3px blue-500. Specify width and color explicitly.</p></article>
+                <article class="rounded-lg border border-slate-800 p-4"><h3 class="font-bold text-orange-300">Preflight</h3><p class="mt-1 text-sm text-slate-400">Placeholders use current text at 50%; buttons use the default cursor; dialog margins are reset; <code>hidden</code> now wins over display utilities.</p></article>
+                <article class="rounded-lg border border-slate-800 p-4"><h3 class="font-bold text-orange-300">Spacing and dividers</h3><p class="mt-1 text-sm text-slate-400"><code>space-*</code> now sets margin on every child except the last, and <code>divide-*</code> uses the corresponding ending border. Prefer flex/grid <code>gap</code> when possible.</p></article>
+                <article class="rounded-lg border border-slate-800 p-4"><h3 class="font-bold text-orange-300">Gradients</h3><p class="mt-1 text-sm text-slate-400">Variant overrides preserve other gradient stops. Use <code>via-none</code> when intentionally changing a three-stop gradient to two stops.</p></article>
+                <article class="rounded-lg border border-slate-800 p-4"><h3 class="font-bold text-orange-300">Transforms</h3><p class="mt-1 text-sm text-slate-400">Rotate, scale, and translate use individual CSS properties. Reset with <code>scale-none</code>, etc.; custom transition lists must name those properties.</p></article>
+                <article class="rounded-lg border border-slate-800 p-4"><h3 class="font-bold text-orange-300">Hover and transitions</h3><p class="mt-1 text-sm text-slate-400">Hover runs only when the primary input supports hover. Transition utilities now include <code>outline-color</code>.</p></article>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">9. Update syntax that still looks almost correct</h2>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">/* CSS-variable arbitrary value */
+bg-[--brand-color]              → bg-(--brand-color)
+
+/* Spaces in grid/object arbitrary values */
+grid-cols-[max-content,auto]    → grid-cols-[max-content_auto]
+
+/* Important modifier belongs at the end */
+hover:!bg-red-500               → hover:bg-red-500!
+
+/* Prefix is a leading variant */
+tw-bg-red-500 hover:tw-bg-red-600 → tw:bg-red-500 tw:hover:bg-red-600
+
+/* Order-sensitive stacked variants now apply left to right */
+first:*:pt-0                    → *:first:pt-0</code></pre>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">/* Configure global prefix and important behavior at import time. */
+@import "tailwindcss" prefix(tw) important;
+
+/* Theme names remain unprefixed here; generated variables gain --tw-. */
+@theme { --color-brand: #0f766e; }</code></pre>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">10. Verify output, not migration intent</h2>
+            <ol class="grid gap-3 md:grid-cols-2"><li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">Clean build</strong><p class="mt-1 text-sm text-slate-400">Install from the lockfile, build with warnings visible, and compare raw and compressed output.</p></li><li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">Selector smoke tests</strong><p class="mt-1 text-sm text-slate-400">Verify critical, shared-package, prefixed, custom-variant, and safelisted selectors exist.</p></li><li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">Visual matrix</strong><p class="mt-1 text-sm text-slate-400">Compare routes at narrow/desktop widths, themes, focus, hover, validation, dialogs, loading, and empty states.</p></li><li class="rounded-lg border border-slate-800 bg-slate-900 p-4"><strong class="text-orange-300">Browser and interaction tests</strong><p class="mt-1 text-sm text-slate-400">Use every supported engine and include touch behavior, keyboard focus, reduced motion, and forced colors.</p></li></ol>
+            <pre class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">npm ci
+npm run build 2&gt;&amp;1 | tee build.log
+if grep -Ei "warning|error" build.log; then exit 1; fi
+
+# A focused selector check catches missing package/source detection early.
+grep -F '.bg-brand' dist/app.css
+grep -F '.theme-midnight\\:bg-slate-950' dist/app.css</code></pre>
+            <p class="mt-3 text-sm text-slate-400">A size difference is evidence to investigate, not automatically a regression. V4’s generated CSS architecture differs from v3. Explain the delta, prove required candidates exist, and look for duplicate framework output or over-broad sources.</p>
+        </section>
+
+        <section class="mb-12">
+            <div class="rounded-xl border border-orange-500/40 bg-orange-500/10 p-6">
+                <h2 class="mb-4 text-2xl font-bold text-orange-300">🎯 Your Exercise</h2>
+                <p class="mb-3 text-slate-300">Migrate a small v3 storefront package to v4. It currently uses the CLI, a JavaScript theme, a shared UI package, deprecated utilities, and v3 visual defaults.</p>
+                <ol class="list-inside list-decimal space-y-1 text-slate-300">
+                    <li>Replace the directives and CLI package.</li>
+                    <li>Move the brand color and breakpoint to <code>@theme</code>.</li>
+                    <li>Register the shared package source explicitly.</li>
+                    <li>Preserve the card shadow, radius, border, focus ring, and accessible hidden outline.</li>
+                    <li>Replace the unsafe dynamic status class API with complete static candidates.</li>
+                    <li>Write a production verification checklist.</li>
+                </ol>
+                <details class="group mt-6 rounded-lg border border-orange-500/40 bg-slate-950/40">
+                    <summary class="cursor-pointer p-4 font-semibold text-orange-300 group-open:border-b group-open:border-orange-500/30">View complete migration</summary>
+                    <div class="space-y-5 p-4">
+                        <div><h3 class="mb-2 font-bold text-white">Before: v3 files</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">// package.json
+{
+  "scripts": { "build": "tailwindcss -i src/app.css -o dist/app.css -m" },
+  "devDependencies": { "tailwindcss": "^3.4.0" }
+}
+
+// tailwind.config.js
+module.exports = {
+  content: ["./src/**/*.{html,js}"],
+  theme: { extend: {
+    colors: { brand: "#0f766e" },
+    screens: { "3xl": "120rem" },
+  } },
+}
+
+/* src/app.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+&lt;article class="rounded shadow-sm border p-6"&gt;
+  &lt;button class="focus:outline-none focus:ring"&gt;Buy now&lt;/button&gt;
+&lt;/article&gt;
+
+const badge = `bg-${status}-500`</code></pre></div>
+
+                        <div><h3 class="mb-2 font-bold text-white">After: v4 files</h3><pre class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-sm"><code class="text-slate-300">// package.json
+{
+  "scripts": {
+    "build": "npx @tailwindcss/cli -i src/app.css -o dist/app.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.2",
+    "tailwindcss": "^4.3.2"
+  }
+}
+
+/* src/app.css */
+@import "tailwindcss";
+@source "../packages/ui/src";
+
+@theme {
+  --color-brand: #0f766e;
+  --breakpoint-3xl: 120rem;
+}
+
+&lt;article class="rounded-sm shadow-xs border border-gray-200 p-6"&gt;
+  &lt;button class="focus:outline-hidden focus:ring-3 focus:ring-blue-500"&gt;
+    Buy now
+  &lt;/button&gt;
+&lt;/article&gt;
+
+const badgeByStatus = {
+  success: "bg-emerald-500",
+  warning: "bg-amber-500",
+  error: "bg-red-500",
+}
+const badge = badgeByStatus[status] ?? badgeByStatus.warning</code></pre></div>
+
+                        <div><h3 class="mb-2 font-bold text-white">Verification checklist</h3><ul class="list-inside list-disc space-y-1 text-sm text-slate-300"><li>Run a clean Node 20+ install and production build with no ignored warnings.</li><li>Confirm <code>bg-brand</code>, <code>3xl:*</code>, shared-package classes, and every status badge selector exist.</li><li>Compare card shadow, radius, border, focus ring width/color, and forced-colors focus behavior with the v3 baseline.</li><li>Test all storefront routes, themes, responsive widths, validation states, and keyboard/touch interactions in supported browsers.</li><li>Compare CSS transfer size and ensure the app loads exactly one compiled Tailwind stylesheet.</li><li>Deploy to a staging/canary environment, monitor errors and conversion-critical tasks, and retain a tested rollback.</li></ul></div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="mb-3 text-2xl font-bold text-white">✅ Recap</h2>
+            <ul class="list-inside list-disc space-y-1 text-slate-300">
+                <li>Gate v4 on its browser minimums, Node 20+ upgrade tooling, and stylesheet compatibility.</li>
+                <li>Baseline first, run the official upgrade tool on a branch, and review its diff.</li>
+                <li>Use <code>@import "tailwindcss"</code> and the dedicated CLI, PostCSS, or Vite integration.</li>
+                <li>Move tokens into <code>@theme</code>; use <code>@config</code> and <code>@plugin</code> only as incremental bridges.</li>
+                <li>Register non-detected sources and preserve complete, static class candidates.</li>
+                <li>Migrate custom behavior to <code>@utility</code>, <code>@custom-variant</code>, and <code>@reference</code> where appropriate.</li>
+                <li>Audit renamed utilities, changed defaults, syntax shifts, transforms, gradients, and interaction behavior.</li>
+                <li>Ship only after clean builds, selector checks, visual comparison, supported-browser testing, and staged monitoring.</li>
+            </ul>
+        </section>
+
+        <div class="flex items-center justify-between gap-4 border-t border-slate-800 pt-8">
+            <a href="./lesson-48.html" class="font-medium text-slate-400 transition hover:text-white">← Lesson 48</a>
+            <a href="./lesson-50.html" class="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-bold text-white transition hover:bg-orange-400">Lesson 50 →</a>
+        </div>
+    </main>
+</body>
+</html>
